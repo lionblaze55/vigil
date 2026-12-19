@@ -95,8 +95,14 @@ class LivePlayer(private val ctx: Context) {
     /** Mutes or unmutes the camera's sound (used while you talk). */
     fun mute(on: Boolean) = whenReady { c -> c.volume = if (on) 0f else 1f }
 
-    /** Draws the video into [view]; null detaches it. */
-    fun attach(view: TextureView?) = whenReady { c -> if (view != null) c.setVideoTextureView(view) else c.clearVideoSurface() }
+    /** Draws the video into [view]. Calling it again with the same view re-binds it (harmless). */
+    fun attach(view: TextureView) = whenReady { c -> c.setVideoTextureView(view) }
+
+    /**
+     * Stops drawing into [view], but only if it's still the one in use. (A plain "clear surface"
+     * here used to wipe out a newer view that had just been attached, leaving a black picture.)
+     */
+    fun detach(view: TextureView) = whenReady { c -> c.clearVideoTextureView(view) }
 
     private fun whenReady(block: (MediaController) -> Unit) {
         val c = controller

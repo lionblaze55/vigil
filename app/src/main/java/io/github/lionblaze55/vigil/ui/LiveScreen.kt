@@ -270,10 +270,28 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     fun snapshot() { texture?.let { saveSnapshot(ctx, it, cam.name) } }
 
     // ---- digital zoom (pinch); works on every camera ----
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var pan by remember { mutableStateOf(Offset.Zero) }
+    // Zoom and position come back where you left them (saved per camera, see ViewStore).
+    // pan is a share of the window size, not pixels, so it survives rotating the phone.
+    val saved = remember(cam.id) { app.views.get(cam.id) }
+    var zoom by remember(cam.id) { mutableFloatStateOf(saved.zoom.coerceIn(1f, 6f)) }
+    var pan by remember(cam.id) { mutableStateOf(Offset(saved.panX, saved.panY)) }
     fun zoomBy(f: Float) { zoom = (zoom * f).coerceIn(1f, 6f); if (zoom == 1f) pan = Offset.Zero }
+    // Saved half a second after you stop moving, not on every frame of a pinch.
+    LaunchedEffect(cam.id, zoom, pan) {
+        delay(500)
+        app.views.put(cam.id, io.github.lionblaze55.vigil.data.ViewState(zoom, pan.x, pan.y))
+    }
     fun saveCam(block: (CameraConfig) -> CameraConfig) = app.cameras.update(cam.id, block)
+
+    // Re-bind the picture whenever the stream (re)connects or the app comes back to the front.
+    // If the surface got lost along the way (opening straight into a camera at start-up, coming
+    // back from another app), this brings the picture back without leaving and reopening.
+    LaunchedEffect(status, texture) { if (status == LiveStatus.LIVE) texture?.let(player::attach) }
+    DisposableEffect(lifecycle) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) texture?.let(player::attach) }
+        lifecycle.addObserver(obs)
+        onDispose { lifecycle.removeObserver(obs) }
+    }
 
     LaunchedEffect(error) { error?.let { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show(); controls.error.value = null } }
 
@@ -413,16 +431,19 @@ private fun VideoStage(
         // The picture's real shape comes from the stream; a forced shape only changes the window.
         val (w, h) = fitSize(boxW, boxH, player.aspect, cam.fit)
         // Limit panning so the picture's edge never comes into view.
-        fun clampPan(z: Float, p: Offset): Offset {
+        // Pan is kept as a share of the window size; these convert and keep the picture's edge
+        // from coming into view.
+        fun clampPan(z: Float, px: Offset): Offset {
             val maxX = maxOf(0f, (w * z - boxW) / 2); val maxY = maxOf(0f, (h * z - boxH) / 2)
-            return Offset(p.x.coerceIn(-maxX, maxX), p.y.coerceIn(-maxY, maxY))
+            return Offset(px.x.coerceIn(-maxX, maxX) / boxW, px.y.coerceIn(-maxY, maxY) / boxH)
         }
+        fun toPx(p: Offset) = Offset(p.x * boxW, p.y * boxH)
         Box(
             Modifier.fillMaxSize()
                 .pointerInput(Unit) {
                     detectTransformGestures { _, by, z, _ ->
                         val nz = (zoomNow * z).coerceIn(1f, 6f)
-                        onZoom(nz, clampPan(nz, panNow + by))
+                        onZoom(nz, clampPan(nz, toPx(panNow) + by))
                     }
                 }
                 .pointerInput(Unit) {
@@ -435,7 +456,9 @@ private fun VideoStage(
         ) {
             with(density) {
                 val m = Modifier.requiredSize(w.toDp(), h.toDp()).graphicsLayer {
-                    scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y
+                    // Re-clamped here too, so a saved position still fits after a fit or shape change.
+                    val px = toPx(pan).let { o -> val c = clampPan(zoom, o); Offset(c.x * boxW, c.y * boxH) }
+                    scaleX = zoom; scaleY = zoom; translationX = px.x; translationY = px.y
                 }
                 val still = previewFrame(cam.id)
                 if (still != null) androidx.compose.foundation.Image(still, null, m, contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
@@ -465,7 +488,7 @@ private fun VideoSurface(player: LivePlayer, onTexture: (TextureView) -> Unit, m
     AndroidView(
         factory = { c -> TextureView(c).also { player.attach(it); onTexture(it) } },
         modifier = modifier,
-        onRelease = { player.attach(null) },
+        onRelease = { player.detach(it) },
     )
 }
 

@@ -89,6 +89,12 @@ data class CameraConfig(
         else -> withLogin(if (quality == StreamQuality.SUB && subUrl.isNotBlank()) subUrl else mainUrl)
     }
 
+    /**
+     * Only what matters to the recorder: changing how the live view looks (fit, shape, live
+     * quality) or the reported model doesn't restart a recording in progress.
+     */
+    fun recorderKey(): CameraConfig = copy(fit = VideoFit.FILL, ratio = ViewRatio.FULL, liveQuality = StreamQuality.MAIN, model = "")
+
     /** True if this camera has a separate sub stream. */
     val hasSubStream: Boolean get() = kind == CameraKind.AMCREST || subUrl.isNotBlank()
 

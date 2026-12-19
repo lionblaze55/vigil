@@ -163,6 +163,26 @@ inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
     enumValues<E>().firstOrNull { it.name == name } ?: default
 
 // ---------------------------------------------------------------------------------------------
+// Live view zoom and position
+
+/**
+ * Where you left each camera's picture: the digital zoom (1 to 6) and how far it's moved, as a
+ * share of the window size (so it fits again after rotating). Restored when the camera reopens.
+ */
+data class ViewState(val zoom: Float = 1f, val panX: Float = 0f, val panY: Float = 0f)
+
+/** Saves [ViewState] per camera in its own small file, so moving the picture never rewrites the camera list. */
+class ViewStore(ctx: Context) {
+    private val prefs = ctx.getSharedPreferences("view", Context.MODE_PRIVATE)
+
+    fun get(id: String) = ViewState(prefs.getFloat("$id.zoom", 1f), prefs.getFloat("$id.x", 0f), prefs.getFloat("$id.y", 0f))
+
+    fun put(id: String, v: ViewState) {
+        prefs.edit().putFloat("$id.zoom", v.zoom).putFloat("$id.x", v.panX).putFloat("$id.y", v.panY).apply()
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Cameras
 
 /** The saved cameras, in the order shown on the home screen. */

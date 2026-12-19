@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+- Each camera remembers its zoom and where you moved the picture, and opens the same way next
+  time, even after a restart. Double-tap to go back to the whole picture.
+- Fixed a black picture that could appear when Vigil opened straight into the default camera.
+  The picture is now re-attached whenever the stream connects or you come back to the app.
+- Changing a camera's fit, shape or live quality no longer restarts its motion recording.
+
 ## 0.1.0
 - First version.
 - Live view for Amcrest/Dahua cameras (made for the IP4M-1041B) and any RTSP camera: main or

@@ -40,6 +40,9 @@ Tap **Move** to open it above the strip, and again to close it. It holds:
 Pinch to zoom, drag to look around (when zoomed, or when Fill has cropped the picture),
 double-tap to zoom to 2.5× or back. A pill at the top shows the zoom level.
 
+Each camera remembers its zoom and where you moved the picture, so it opens the same way next
+time, even after closing Vigil or restarting the phone. Double-tap to go back to the whole picture.
+
 ## Fit and shape
 
 Each camera remembers its own setting. Change it from the rectangle button on the picture or in

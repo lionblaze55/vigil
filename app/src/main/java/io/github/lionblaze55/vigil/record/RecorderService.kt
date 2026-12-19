@@ -72,9 +72,9 @@ class RecorderService : Service() {
                     (jobs.keys - ids).forEach { jobs.remove(it)?.second?.cancel() }
                     for (cam in wanted) {
                         // Unchanged cameras keep running; a changed one (new address, password) restarts.
-                        if (jobs[cam.id]?.first == cam) continue
+                        if (jobs[cam.id]?.first == cam.recorderKey()) continue
                         jobs[cam.id]?.second?.cancel()
-                        jobs[cam.id] = cam to scope.launch { CameraRecorder(this@RecorderService, cam, app.settings.rec).run() }
+                        jobs[cam.id] = cam.recorderKey() to scope.launch { CameraRecorder(this@RecorderService, cam, app.settings.rec).run() }
                     }
                     if (wanted.isEmpty()) stopSelf()
                 }
