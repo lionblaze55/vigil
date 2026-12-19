@@ -353,22 +353,28 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
                         if (landscape) "Back to portrait" else "Landscape") { setFullscreen(!landscape) }
                 }
 
-                // Bottom: the move panel (when open) and the control strip.
+                // The move panel: above the strip in portrait, at the right edge (under your right
+                // thumb) in landscape so it doesn't cover the middle of the picture.
+                val move = @Composable {
+                    MovePanel(caps.panTilt, caps.opticalZoom, caps.presets, compact = landscape,
+                        onPtz = { controls.ptz(it, settings.ptzSpeed); touched++ },
+                        onOptical = { controls.zoom(it); touched++ }, onDigital = { zoomBy(it); touched++ },
+                        onPreset = { controls.gotoPreset(it); touched++ },
+                        onSavePreset = { n -> controls.savePreset(n) { Toast.makeText(ctx, "Saved as position $n", Toast.LENGTH_SHORT).show() } })
+                }
+                if (landscape) AnimatedVisibility(ptzOpen, Modifier.align(Alignment.CenterEnd).navigationBarsPadding().padding(end = 16.dp, top = 40.dp),
+                    enter = fadeIn(), exit = fadeOut()) { move() }
+
+                // Bottom: the control strip (and the move panel above it in portrait).
                 Column(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
                         .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = if (landscape) Alignment.Start else Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    AnimatedVisibility(ptzOpen, enter = fadeIn(), exit = fadeOut()) {
-                        MovePanel(caps.panTilt, caps.opticalZoom, caps.presets, compact = landscape,
-                            onPtz = { controls.ptz(it, settings.ptzSpeed); touched++ },
-                            onOptical = { controls.zoom(it); touched++ }, onDigital = { zoomBy(it); touched++ },
-                            onPreset = { controls.gotoPreset(it); touched++ },
-                            onSavePreset = { n -> controls.savePreset(n) { Toast.makeText(ctx, "Saved as position $n", Toast.LENGTH_SHORT).show() } })
-                    }
-                    ControlStrip(Modifier.then(if (landscape) Modifier.width(520.dp) else Modifier.fillMaxWidth())) {
+                    if (!landscape) AnimatedVisibility(ptzOpen, enter = fadeIn(), exit = fadeOut()) { move() }
+                    ControlStrip(Modifier.then(if (landscape) Modifier.width(400.dp) else Modifier.fillMaxWidth())) {
                         StripButton(Icons.Default.CameraAlt, "Snapshot", enabled = !player.listenOnly) { snapshot(); touched++ }
                         StripButton(Icons.Default.Headphones, if (player.listenOnly) "Listening" else "Listen", active = player.listenOnly) {
                             player.listen(!player.listenOnly); touched++
@@ -471,31 +477,31 @@ private fun VideoSurface(player: LivePlayer, onTexture: (TextureView) -> Unit, m
  */
 @Composable
 private fun TopBar(cam: CameraConfig, status: LiveStatus, rec: RecStatus?, landscape: Boolean, modifier: Modifier, onBack: () -> Unit, actions: @Composable () -> Unit) {
-    Row(
+    Column(
         modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.65f), Color.Transparent)))
             .statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 22.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, if (landscape) "Back to portrait" else "Back", tint = Color.White) }
-        Column(Modifier.weight(1f)) {
-            Text(cam.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 3.dp)) {
-                when (status) {
-                    LiveStatus.LIVE -> Pill("LIVE", Accent)
-                    LiveStatus.RECONNECTING -> Pill("RETRYING", Danger)
-                    LiveStatus.CONNECTING -> Pill("CONNECTING", Talk)
-                    LiveStatus.IDLE -> {}
-                }
-                if (cam.recording) when {
-                    rec?.state == RecStatus.State.ERROR -> Pill("REC OFFLINE", Danger)
-                    rec?.writing == true -> Pill("REC", Danger)
-                    else -> Pill("ARMED", TextDim)
-                }
-                if (rec?.motion == true) Pill("MOTION", Talk)
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, if (landscape) "Back to portrait" else "Back", tint = Color.White) }
+            Text(cam.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
+        // Status on its own line, so it never gets squeezed by the buttons.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(start = 12.dp, top = 6.dp)) {
+            when (status) {
+                LiveStatus.LIVE -> Pill("LIVE", Accent)
+                LiveStatus.RECONNECTING -> Pill("RETRYING", Danger)
+                LiveStatus.CONNECTING -> Pill("CONNECTING", Talk)
+                LiveStatus.IDLE -> {}
+            }
+            if (cam.recording) when {
+                rec?.state == RecStatus.State.ERROR -> Pill("REC OFFLINE", Danger)
+                rec?.writing == true -> Pill("REC", Danger)
+                else -> Pill("ARMED", TextDim)
+            }
+            if (rec?.motion == true) Pill("MOTION", Talk)
+        }
     }
 }
 

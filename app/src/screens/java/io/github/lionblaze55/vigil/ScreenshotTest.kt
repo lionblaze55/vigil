@@ -51,8 +51,9 @@ class ScreenshotTest {
 
     private fun frame(name: String) = BitmapFactory.decodeStream(javaClass.classLoader!!.getResourceAsStream(name)).asImageBitmap()
 
-    private fun shoot(name: String, content: @Composable () -> Unit) {
+    private fun shoot(name: String, override: CameraConfig? = null, content: @Composable () -> Unit) {
         app.cameras.save(nursery); app.cameras.save(living)
+        override?.let { app.cameras.save(it) }
         val frames = mapOf(nursery.id to frame("frame_night.png"), living.id to frame("frame_day.png"))
         rule.setContent { VigilTheme { CompositionLocalProvider(LocalPreviewFrames provides frames) { content() } } }
         rule.waitForIdle()
@@ -85,7 +86,7 @@ class ScreenshotTest {
     @Test fun liveCameraShape() {
         LiveState.status.value = LiveStatus.LIVE
         val cam = nursery.copy(ratio = io.github.lionblaze55.vigil.data.ViewRatio.AUTO, fit = io.github.lionblaze55.vigil.data.VideoFit.FIT)
-        shoot("live-camera-shape") { LiveScreen(cam, player(false), PipState(), {}, {}, moveOpen = true) }
+        shoot("live-camera-shape", cam) { LiveScreen(cam, player(false), PipState(), {}, {}, moveOpen = true) }
     }
 
     @Test fun liveMotion() {
