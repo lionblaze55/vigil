@@ -24,8 +24,8 @@ minutes or restart the camera.
 ## Black picture but the status says LIVE
 
 Vigil re-attaches the picture whenever the stream connects and whenever you come back to the
-app, which fixes this in most cases (0.1.1 fixed the usual cause: opening straight into the
-default camera at start-up). If it still happens, switch to Listen and back to Watch, and
+app, which fixes this in most cases (0.1.2 fixed the cause of the black picture when opening
+straight into the default camera at start-up). If it still happens, switch to Listen and back to Watch, and
 please open an issue with your phone model.
 
 ## "This phone can't decode the camera's video"

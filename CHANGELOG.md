@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+- Fixed the default camera opening to a black picture (with LIVE showing) at start-up. The
+  picture now goes straight to the player instead of through the media session, so it can't be
+  lost while the app is still starting.
+
 ## 0.1.1
 - Each camera remembers its zoom and where you moved the picture, and opens the same way next
   time, even after a restart. Double-tap to go back to the whole picture.

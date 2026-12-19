@@ -41,7 +41,10 @@ app/src/main/java/io/github/lionblaze55/vigil/
 Watching and listening go through **ExoPlayer** inside `LiveService`, a Media3
 `MediaSessionService`. The screens talk to it through a `MediaController` (`ui/LivePlayer.kt`).
 Running playback in a media session is what lets sound continue with the screen off or in another
-app, with the standard media notification. Listen mode disables the video track.
+app, with the standard media notification. Listen mode disables the video track. The video
+surface is the one exception: the live screen hands its TextureView straight to the service's
+ExoPlayer (`LiveState.player`, same process and thread), because the controller's cross-process
+surface hand-off could be lost at start-up and leave a black picture.
 
 Recording doesn't use ExoPlayer, because ExoPlayer can't save streams. `RtspClient` opens a
 second RTSP connection and the frames go to disk untouched:

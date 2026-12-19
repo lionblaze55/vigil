@@ -27,6 +27,10 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.live.LiveService
+import io.github.lionblaze55.vigil.live.LiveState
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 class LivePlayer(private val ctx: Context) {
     private var controller: MediaController? = null
@@ -57,6 +61,9 @@ class LivePlayer(private val ctx: Context) {
     }
 
     fun connect() {
+        // Whenever the service's player appears (first start, or after the service restarted),
+        // give it the current view.
+        scope.launch { LiveState.player.collect { p -> view?.let { p?.setVideoTextureView(it) } } }
         val token = SessionToken(ctx, ComponentName(ctx, LiveService::class.java))
         val future = MediaController.Builder(ctx, token).buildAsync()
         future.addListener({
@@ -69,6 +76,7 @@ class LivePlayer(private val ctx: Context) {
     }
 
     fun release() {
+        scope.cancel()
         controller?.removeListener(listener)
         controller?.release()
         controller = null
@@ -95,14 +103,26 @@ class LivePlayer(private val ctx: Context) {
     /** Mutes or unmutes the camera's sound (used while you talk). */
     fun mute(on: Boolean) = whenReady { c -> c.volume = if (on) 0f else 1f }
 
-    /** Draws the video into [view]. Calling it again with the same view re-binds it (harmless). */
-    fun attach(view: TextureView) = whenReady { c -> c.setVideoTextureView(view) }
+    // ---- the picture ----
+    // The video surface goes straight to the service's ExoPlayer (LiveState.player), not through
+    // the MediaController: the controller's cross-process surface hand-off could be lost when the
+    // app opened straight into a camera, leaving a black picture with the status still LIVE.
 
-    /**
-     * Stops drawing into [view], but only if it's still the one in use. (A plain "clear surface"
-     * here used to wipe out a newer view that had just been attached, leaving a black picture.)
-     */
-    fun detach(view: TextureView) = whenReady { c -> c.clearVideoTextureView(view) }
+    /** The view the picture should be drawn into, kept so a new or restarted player gets it too. */
+    private var view: TextureView? = null
+    private val scope = MainScope()
+
+    /** Draws the video into [view]. Calling it again with the same view re-binds it. */
+    fun attach(view: TextureView) {
+        this.view = view
+        LiveState.player.value?.setVideoTextureView(view)
+    }
+
+    /** Stops drawing into [view], but only if it's still the one in use. */
+    fun detach(view: TextureView) {
+        LiveState.player.value?.clearVideoTextureView(view)
+        if (this.view === view) this.view = null
+    }
 
     private fun whenReady(block: (MediaController) -> Unit) {
         val c = controller

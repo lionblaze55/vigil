@@ -65,6 +65,13 @@ object LiveState {
     val level: StateFlow<Float> = _level
 
     internal fun setLevel(v: Float) { _level.value = v }
+
+    /**
+     * The service's ExoPlayer, while the service exists. The live screen hands its video surface
+     * to this player directly (same app, same thread) instead of through the MediaController,
+     * whose cross-process surface hand-off could be missed at start-up and leave a black picture.
+     */
+    val player = MutableStateFlow<ExoPlayer?>(null)
 }
 
 @OptIn(UnstableApi::class)
@@ -112,6 +119,7 @@ class LiveService : MediaSessionService() {
 
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+        LiveState.player.value = player
         session = MediaSession.Builder(this, player)
             .setSessionActivity(open)
             .setCallback(object : MediaSession.Callback {
@@ -130,6 +138,7 @@ class LiveService : MediaSessionService() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        LiveState.player.value = null
         session?.run { player.release(); release() }
         session = null
         LiveState.status.value = LiveStatus.IDLE
