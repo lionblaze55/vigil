@@ -56,11 +56,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             VigilTheme {
-                val stack = remember { mutableStateListOf<Screen>(Screen.Home).apply { start?.let { add(Screen.Live(it.id)) } } }
+                val listenAtStart = start != null && settingsAtStart.startMode == io.github.lionblaze55.vigil.data.StartMode.LISTEN
+                // Watching opens the live screen; listening starts the sound and stays on the camera
+                // list, where the Listening bar shows it.
+                val stack = remember { mutableStateListOf<Screen>(Screen.Home).apply { if (start != null && !listenAtStart) add(Screen.Live(start.id)) } }
                 val player = rememberLivePlayer()
                 // Listening as the start mode: begin in sound only for the default camera.
                 androidx.compose.runtime.LaunchedEffect(Unit) {
-                    if (start != null && settingsAtStart.startMode == io.github.lionblaze55.vigil.data.StartMode.LISTEN) player.play(start, listen = true)
+                    if (listenAtStart) player.play(start!!, listen = true)
                 }
                 val cams by app.cameras.cameras.collectAsState()
                 val settings by app.settings.app.collectAsState()
