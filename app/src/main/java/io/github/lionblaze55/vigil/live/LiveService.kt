@@ -72,6 +72,13 @@ object LiveState {
      * whose cross-process surface hand-off could be missed at start-up and leave a black picture.
      */
     val player = MutableStateFlow<ExoPlayer?>(null)
+
+    /**
+     * True once a video frame has actually been drawn since the stream (re)started. The live
+     * screen uses it as a safety net: LIVE with sound but no picture for a few seconds means the
+     * video got stuck, and the stream is restarted.
+     */
+    val hasPicture = MutableStateFlow(false)
 }
 
 @OptIn(UnstableApi::class)
@@ -99,7 +106,10 @@ class LiveService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(false)
             .build()
         player.addListener(object : Player.Listener {
+            override fun onRenderedFirstFrame() { LiveState.hasPicture.value = true }
+
             override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_IDLE) LiveState.hasPicture.value = false
                 when (state) {
                     Player.STATE_READY -> { retries = 0; LiveState.error.value = null; LiveState.status.value = LiveStatus.LIVE }
                     Player.STATE_BUFFERING -> if (LiveState.status.value != LiveStatus.RECONNECTING) LiveState.status.value = LiveStatus.CONNECTING

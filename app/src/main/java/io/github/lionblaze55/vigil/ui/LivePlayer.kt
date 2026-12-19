@@ -84,20 +84,46 @@ class LivePlayer(private val ctx: Context) {
 
     /** Starts [cam] (if it isn't already playing), in watch or listen mode. */
     fun play(cam: CameraConfig, listen: Boolean = false) = whenReady { c ->
-        if (cameraId != cam.id || c.playbackState == Player.STATE_IDLE || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != cam.rtspUrl(cam.liveQuality)) {
-            c.setMediaItem(LiveService.cameraItem(cam.id, cam.name, cam.rtspUrl(cam.liveQuality)))
+        val url = cam.rtspUrl(cam.liveQuality)
+        val fresh = cameraId != cam.id || c.playbackState == Player.STATE_IDLE || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != url
+        if (fresh) {
+            // A new stream: set the mode first, so it starts with or without video from the outset.
+            c.trackSelectionParameters = c.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, listen).build()
+            LiveState.hasPicture.value = false
+            c.setMediaItem(LiveService.cameraItem(cam.id, cam.name, url))
             c.prepare()
-        }
-        listen(listen)
+        } else listen(listen)
         c.play()
     }
 
     /** Stops playback completely (and with it the background notification). */
     fun stop() = whenReady { c -> c.stop(); c.clearMediaItems(); c.volume = 1f }
 
-    /** Switches between picture + sound and sound only. */
+    /**
+     * Switches between picture + sound and sound only.
+     *
+     * Going to sound only just turns the video track off. Coming back restarts the stream with
+     * video on: ExoPlayer's RTSP source doesn't reliably resume a track that was turned off
+     * mid-stream, which left the sound playing over a black picture (typically after leaving the
+     * app or turning the screen off and coming back). A restart takes about a second.
+     */
     fun listen(on: Boolean) = whenReady { c ->
+        val videoOff = C.TRACK_TYPE_VIDEO in c.trackSelectionParameters.disabledTrackTypes
+        if (on == videoOff) return@whenReady
         c.trackSelectionParameters = c.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, on).build()
+        if (on) LiveState.hasPicture.value = false
+        else if (c.playbackState != Player.STATE_IDLE) restart(c)
+    }
+
+    /** Restarts the current stream (the safety net calls this when the picture is stuck). */
+    fun reload() = whenReady { c -> if (c.currentMediaItem != null) restart(c) }
+
+    private fun restart(c: MediaController) {
+        LiveState.hasPicture.value = false
+        c.stop()
+        c.prepare()
+        c.play()
+        view?.let { LiveState.player.value?.setVideoTextureView(it) }
     }
 
     /** Mutes or unmutes the camera's sound (used while you talk). */

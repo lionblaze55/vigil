@@ -23,10 +23,11 @@ minutes or restart the camera.
 
 ## Black picture but the status says LIVE
 
-Vigil re-attaches the picture whenever the stream connects and whenever you come back to the
-app, which fixes this in most cases (0.1.2 fixed the cause of the black picture when opening
-straight into the default camera at start-up). If it still happens, switch to Listen and back to Watch, and
-please open an issue with your phone model.
+Vigil watches for this: if the stream is live but no picture has been drawn for 5 seconds, it
+restarts the stream by itself. Coming back from another app or from screen-off also restarts the
+video, because the RTSP player can't always resume a picture that was switched off while you were
+away. If it still happens, switch to Listen and back to Watch, and please open an issue with your
+phone model.
 
 ## "This phone can't decode the camera's video"
 

@@ -287,6 +287,17 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     // If the surface got lost along the way (opening straight into a camera at start-up, coming
     // back from another app), this brings the picture back without leaving and reopening.
     LaunchedEffect(status, texture) { if (status == LiveStatus.LIVE) texture?.let(player::attach) }
+    // Safety net: LIVE and meant to show video, but no frame drawn for 5 s means the picture is
+    // stuck. Restart the stream (the same thing backing out and reopening the camera did).
+    val hasPicture by LiveState.hasPicture.collectAsState()
+    val isPreview = previewFrame(cam.id) != null // screenshot tests draw a still, never a frame
+    LaunchedEffect(status, player.listenOnly, hasPicture, pip.active) {
+        if (status == LiveStatus.LIVE && !player.listenOnly && !hasPicture && !isPreview) {
+            delay(5_000)
+            texture?.let(player::attach)
+            player.reload()
+        }
+    }
     DisposableEffect(lifecycle) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) texture?.let(player::attach) }
         lifecycle.addObserver(obs)

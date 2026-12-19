@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+- Fixed the picture staying black after switching apps or turning the screen off and on. Coming
+  back from sound only now restarts the stream with video, because the RTSP player doesn't
+  reliably resume a video track that was turned off mid-stream.
+- Safety net: if the stream says LIVE but no picture has appeared after 5 seconds, Vigil
+  restarts it by itself.
+
 ## 0.1.2
 - Fixed the default camera opening to a black picture (with LIVE showing) at start-up. The
   picture now goes straight to the player instead of through the media session, so it can't be
