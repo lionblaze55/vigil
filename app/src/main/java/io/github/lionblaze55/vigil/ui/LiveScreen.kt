@@ -331,7 +331,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
                     ) {
                         GlassButton(if (player.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                             if (player.muted) "Unmute" else "Mute", active = player.muted) { player.mute(!player.muted); touched++ }
-                        Box {
+                        if (!player.listenOnly) Box {
                             var menu by remember { mutableStateOf(false) }
                             GlassButton(Icons.Default.AspectRatio, "Fit and shape") { menu = true; touched++ }
                             FitMenu(menu, cam.fit, cam.ratio, full, { menu = false },
@@ -390,25 +390,11 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
             val h = minOf(maxWidth / aspect, maxStage)
             Stage(Modifier.fillMaxWidth().height(h), full = false)
         }
+        // Middle: pan, tilt and zoom, centred in whatever room the picture leaves.
         Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
-            // The dock: what you reach for most, Talk in the middle under your thumb.
-            Card {
-                Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-                    RoundButton(Icons.Default.CameraAlt, "Snapshot", ::snapshot, size = 50.dp, enabled = !player.listenOnly)
-                    RoundButton(Icons.Default.Headphones, if (player.listenOnly) "Listening" else "Listen", { player.listen(!player.listenOnly) },
-                        size = 50.dp, active = player.listenOnly)
-                    TalkButton(talk != null, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk)
-                    RoundButton(Icons.Default.FiberManualRecord, if (cam.recording) "Recording" else "Record", ::toggleRecord,
-                        size = 50.dp, active = cam.recording, tint = Danger)
-                    RoundButton(Icons.Default.Tune, "Camera", { controls.loadCameraSettings(); sheet = true }, size = 50.dp)
-                }
-                if (cam.recording) RecordLine(recStatus)
-            }
-            // Pan, tilt and zoom.
             Card {
                 Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (caps.panTilt) "Pan & tilt" else "Zoom", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -429,6 +415,22 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
                         if (caps.presets) Presets(controls::gotoPreset) { n -> controls.savePreset(n) { Toast.makeText(ctx, "Saved as position $n", Toast.LENGTH_SHORT).show() } }
                     }
                 }
+            }
+        }
+        // Bottom: the dock, under your thumb. Talk is raised in the middle.
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Surface1)
+                .navigationBarsPadding().padding(top = 14.dp, bottom = 12.dp),
+        ) {
+            if (cam.recording) RecordLine(recStatus)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+                RoundButton(Icons.Default.CameraAlt, "Snapshot", ::snapshot, size = 50.dp, enabled = !player.listenOnly)
+                RoundButton(Icons.Default.Headphones, if (player.listenOnly) "Listening" else "Listen", { player.listen(!player.listenOnly) },
+                    size = 50.dp, active = player.listenOnly)
+                TalkButton(talk != null, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk)
+                RoundButton(Icons.Default.FiberManualRecord, if (cam.recording) "Recording" else "Record", ::toggleRecord,
+                    size = 50.dp, active = cam.recording, tint = Danger)
+                RoundButton(Icons.Default.Tune, "Camera", { controls.loadCameraSettings(); sheet = true }, size = 50.dp)
             }
         }
     }
@@ -478,7 +480,7 @@ private fun VideoStage(
                 val m = Modifier.requiredSize(w.toDp(), h.toDp()).graphicsLayer {
                     scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y
                 }
-                val still = LocalPreviewFrame.current
+                val still = previewFrame(cam.id)
                 if (still != null) androidx.compose.foundation.Image(still, null, m, contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
                 else VideoSurface(player, onTexture, m)
             }
@@ -588,7 +590,7 @@ private fun RecordLine(rec: RecStatus?) {
         else -> "Waiting for motion. Clips loop to your set length." to TextDim
     }
     Text(text, color = color, fontSize = 13.sp, textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp))
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
@@ -688,25 +690,26 @@ fun ListeningView(name: String, modifier: Modifier = Modifier, level: Float? = n
     val lvl = level ?: live
     val t = rememberInfiniteTransition(label = "breathe")
     val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3200), RepeatMode.Restart), label = "phase")
-    Box(modifier.fillMaxSize().background(Color(0xFF070A0E)), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val c = center
-            val base = size.minDimension * 0.16f
-            for (i in 0 until 3) {
-                val p = (phase + i / 3f) % 1f
-                drawCircle(Accent.copy(alpha = (1 - p) * 0.22f), base + p * size.minDimension * 0.34f, c, style = Stroke(2.dp.toPx()))
-            }
-            drawCircle(Accent.copy(alpha = 0.12f + lvl * 0.3f), base * (1f + lvl * 0.6f + 0.03f * sin(phase * 6.283f)), c)
-        }
+    BoxWithConstraints(modifier.fillMaxSize().background(Color(0xFF070A0E)), contentAlignment = Alignment.Center) {
+        // Rings take the top part of the space, the words sit under them.
+        val ringBox = minOf(maxHeight * 0.62f, maxWidth * 0.6f)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Default.Headphones, null, tint = Accent, modifier = Modifier.size(34.dp))
-            Spacer(Modifier.height(8.dp))
+            Box(Modifier.size(ringBox), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val r = size.minDimension / 2
+                    for (i in 0 until 3) {
+                        val p = (phase + i / 3f) % 1f
+                        drawCircle(Accent.copy(alpha = (1 - p) * 0.28f), r * (0.36f + p * 0.64f), center, style = Stroke(2.dp.toPx()))
+                    }
+                    drawCircle(Accent.copy(alpha = 0.14f + lvl * 0.3f), r * 0.34f * (1f + lvl * 0.45f + 0.03f * sin(phase * 6.283f)), center)
+                }
+                Icon(Icons.Default.Headphones, null, tint = Accent, modifier = Modifier.size(ringBox * 0.2f))
+            }
             Text("Listening to $name", color = TextMain, style = MaterialTheme.typography.titleMedium)
             Text("Keeps playing with the screen off", color = TextDim, fontSize = 13.sp)
         }
     }
 }
-
 
 /** Stream quality, fit and shape, night vision and privacy, in a sheet from the bottom. */
 @OptIn(ExperimentalMaterial3Api::class)

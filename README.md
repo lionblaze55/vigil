@@ -1,0 +1,71 @@
+# Vigil
+
+Vigil is a free and open-source Android app for your own IP cameras. Watch, listen with the
+screen off, talk through the camera, pan and tilt, and keep a loop of motion recordings, all
+directly over your home network. It's made for the Amcrest IP4M-1041B and works with other
+Amcrest and Dahua cameras and any RTSP camera.
+
+No cloud, no account, no ads, no trackers.
+
+**[Website](https://lionblaze55.github.io/vigil/)** ·
+**[Download the latest APK](https://github.com/lionblaze55/vigil/releases/latest)** ·
+**[Wiki](https://lionblaze55.github.io/vigil/wiki/)** ·
+[Changelog](CHANGELOG.md)
+
+<p>
+  <img src="site/assets/shots/live.webp" width="220" alt="Live view">
+  <img src="site/assets/shots/listen.webp" width="220" alt="Listen mode">
+  <img src="site/assets/shots/home.webp" width="220" alt="Camera list">
+</p>
+
+Needs Android 8.0 or newer.
+
+## Features
+
+- **Live view:** high or light stream, pinch and double-tap zoom, fit and shape options per
+  camera, full screen with controls that fade, and picture-in-picture.
+- **Listen:** sound only, keeps playing with the screen off or in another app, with a sound meter.
+- **Talk:** tap or hold to talk through the camera's speaker. The camera mutes while you speak.
+- **Pan and tilt:** a joystick, four saved positions, and lens zoom on cameras that have one.
+- **Motion recording:** a loop of the last hour of motion (or however long you set), overwriting
+  the oldest. Before- and after-motion time, clip length, quality, sound, storage cap and the
+  motion source are all adjustable. Keep, share or save clips to the gallery.
+- **Camera controls:** night vision and privacy mode on Amcrest and Dahua cameras.
+- **Other cameras:** anything with RTSP can be watched, heard and recorded; ONVIF cameras also get
+  pan, tilt and zoom.
+- **Updates:** checks GitHub for new versions and installs them in a tap. You can turn it off.
+
+## Install
+
+1. Download the APK from [releases](https://github.com/lionblaze55/vigil/releases/latest) on your
+   phone and open it.
+2. Tap **Add camera**, choose Amcrest / Dahua, enter the camera's IP address and login, and tap
+   **Test connection**.
+
+See [Getting started](docs/Getting-started.md) for finding the camera's address and setting up
+other brands.
+
+## Documentation
+
+The [wiki](https://lionblaze55.github.io/vigil/wiki/) (the files in [docs/](docs/)) covers using
+the app, every recording setting, troubleshooting, how the code is put together, building,
+testing and releasing.
+
+## Building
+
+```
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+```
+
+Details in [Building and testing](docs/Building-and-testing.md).
+
+## Support
+
+Vigil is free. If it's useful to you, you can support it on
+[Ko-fi](https://ko-fi.com/lionblaze55). Bugs and ideas go in
+[issues](https://github.com/lionblaze55/vigil/issues).
+
+## License
+
+[GPL-3.0](LICENSE). Vigil isn't made by or affiliated with Amcrest or Dahua.

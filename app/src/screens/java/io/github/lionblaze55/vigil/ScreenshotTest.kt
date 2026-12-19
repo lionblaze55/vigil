@@ -27,7 +27,7 @@ import io.github.lionblaze55.vigil.ui.ClipsScreen
 import io.github.lionblaze55.vigil.ui.HomeScreen
 import io.github.lionblaze55.vigil.ui.LivePlayer
 import io.github.lionblaze55.vigil.ui.LiveScreen
-import io.github.lionblaze55.vigil.ui.LocalPreviewFrame
+import io.github.lionblaze55.vigil.ui.LocalPreviewFrames
 import io.github.lionblaze55.vigil.ui.PipState
 import io.github.lionblaze55.vigil.ui.SettingsScreen
 import io.github.lionblaze55.vigil.ui.VigilTheme
@@ -51,10 +51,10 @@ class ScreenshotTest {
 
     private fun frame(name: String) = BitmapFactory.decodeStream(javaClass.classLoader!!.getResourceAsStream(name)).asImageBitmap()
 
-    private fun shoot(name: String, still: String = "frame_night.png", content: @Composable () -> Unit) {
+    private fun shoot(name: String, content: @Composable () -> Unit) {
         app.cameras.save(nursery); app.cameras.save(living)
-        val img = frame(still)
-        rule.setContent { VigilTheme { CompositionLocalProvider(LocalPreviewFrame provides img) { content() } } }
+        val frames = mapOf(nursery.id to frame("frame_night.png"), living.id to frame("frame_day.png"))
+        rule.setContent { VigilTheme { CompositionLocalProvider(LocalPreviewFrames provides frames) { content() } } }
         rule.waitForIdle()
         // Draw the window straight into a bitmap (the same way Aquilo's screenshot tests do).
         val view = rule.activity.window.decorView
@@ -92,7 +92,7 @@ class ScreenshotTest {
     @Config(qualifiers = "w860dp-h400dp-land-xhdpi")
     @Test fun landscape() {
         LiveState.status.value = LiveStatus.LIVE
-        shoot("live-landscape", "frame_day.png") { LiveScreen(living, LivePlayer(app).apply { preview(living.id, living.name, false) }, PipState(), {}, {}) }
+        shoot("live-landscape") { LiveScreen(living, LivePlayer(app).apply { preview(living.id, living.name, false) }, PipState(), {}, {}) }
     }
 
     @Test fun settings() = shoot("settings") { SettingsScreen {} }

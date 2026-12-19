@@ -53,5 +53,8 @@ private val type = Typography(
     labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
 )
 
+/** Material theme plus a light default text colour, so plain Text() is readable on the dark background. */
 @Composable
-fun VigilTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme, typography = type, content = content)
+fun VigilTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme, typography = type) {
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides TextMain, content = content)
+}

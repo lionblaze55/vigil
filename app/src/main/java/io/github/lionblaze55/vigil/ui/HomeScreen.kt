@@ -238,7 +238,7 @@ private fun EmptyState(onAdd: () -> Unit) {
  */
 @Composable
 private fun rememberSnapshot(cam: CameraConfig): ImageBitmap? {
-    LocalPreviewFrame.current?.let { return it }
+    previewFrame(cam.id)?.let { return it }
     var img by remember(cam.id) { mutableStateOf(SnapshotCache[cam.id]) }
     LaunchedEffect(cam) {
         val driver = driverFor(cam)
