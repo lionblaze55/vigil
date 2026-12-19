@@ -126,7 +126,9 @@ def fix_links(page_html, in_wiki):
         kind = "tree" if clean.endswith("/") or "." not in posixpath.basename(clean) else "blob"
         return f'href="{REPO_URL}/{kind}/main/{clean}{anchor}"'
 
-    return re.sub(r'href="([^"]+)"', repl, page_html)
+    page_html = re.sub(r'href="([^"]+)"', repl, page_html)
+    # Images in docs/ point at ../site/assets/ (so they show on GitHub too); on the site that's assets/.
+    return page_html.replace('src="../site/assets/', f'src="{"../" if in_wiki else ""}assets/')
 
 
 def first_heading(text, fallback):

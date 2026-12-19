@@ -82,7 +82,7 @@ section h2 { font-size: 30px; margin: 0 0 14px; letter-spacing: -.01em; }
 .prose blockquote { margin: 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: #c6cedb; background: var(--s1); border-radius: 0 10px 10px 0; }
 .prose .headerlink { opacity: 0; margin-left: 6px; color: var(--dim); }
 .prose h2:hover .headerlink, .prose h3:hover .headerlink { opacity: 1; }
-.prose img { border-radius: 12px; border: 1px solid var(--line); }
+.prose img { border-radius: 16px; border: 1px solid var(--line); max-width: 300px; }
 .release-card { background: var(--s1); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 14px 0; }
 .release-card summary { display: flex; justify-content: space-between; cursor: pointer; }
 .release-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }

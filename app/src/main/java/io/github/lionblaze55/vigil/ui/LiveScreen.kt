@@ -319,7 +319,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
         // The video window. Full screen by default; a fixed shape puts the window at the top.
         val shape = cam.ratio.value ?: if (cam.ratio == ViewRatio.AUTO) player.aspect else null
         val window = if (landscape || shape == null) Modifier.fillMaxSize()
-            else Modifier.fillMaxWidth().statusBarsPadding().padding(top = 64.dp).aspectRatio(shape.coerceIn(0.5f, 2.6f))
+            else Modifier.fillMaxWidth().statusBarsPadding().padding(top = 104.dp).aspectRatio(shape.coerceIn(0.5f, 2.6f)) // below the top bar
         Box(window) {
             if (player.listenOnly) ListeningView(cam.name)
             else VideoStage(player, cam, zoom, pan, { z, p -> zoom = z; pan = p; touched++ },
