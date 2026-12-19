@@ -1,60 +1,73 @@
 # Live view
 
-Tap a camera to open it. The picture takes the top of the screen, and the controls sit
-underneath in two cards.
+Tap a camera to open it. The picture fills the screen and the controls float on top of it.
+Tap the picture to hide them and see the whole view; tap again to bring them back.
 
 ![Live view](../site/assets/shots/live.webp)
 
-## On the picture
+## Top bar
 
-- **Top:** back, the camera's name and model, and status. `LIVE` means the stream is playing;
-  `RETRYING` means the connection dropped and Vigil is reconnecting. `ARMED` means motion
-  recording is on, `REC` that a clip is being written right now, and `MOTION` that motion is happening.
-- **Bottom right:** mute, fit and shape (the rectangle), and full screen.
-- **Gestures:** pinch to zoom (up to 6×), drag to look around while zoomed, double-tap to zoom to
-  2.5× or back to the whole picture. A pill shows the zoom level.
+- **Left:** back, the camera's name and its status: `LIVE`, `CONNECTING` or `RETRYING` for the
+  stream; `ARMED` when motion recording is on, `REC` while a clip is being written,
+  `REC OFFLINE` if the recorder can't reach the camera; `MOTION` while there's movement.
+- **Right:** mute, fit and shape, camera settings (live quality, night vision, privacy mode,
+  edit), and rotate to landscape.
 
-## The dock
+## Control strip
+
+The bar along the bottom, the same in portrait and landscape:
 
 | Button | What it does |
 |---|---|
 | Snapshot | Saves the picture as it is on screen to Pictures/Vigil |
 | Listen | Sound only. See [Listening and talk](Listening-and-talk.md) |
-| Talk (centre) | Talk through the camera's speaker |
+| Talk (raised, centre) | Talk through the camera's speaker |
 | Record | Turns motion recording on or off for this camera |
-| Camera | Live picture quality, fit and shape, night vision, privacy mode, edit |
+| Move | Opens the pan/tilt panel (Zoom on cameras without a motor) |
 
-While recording is on, a line under the dock says what the recorder is doing.
+## Move panel
 
-## Pan & tilt
+Tap **Move** to open it above the strip, and again to close it. It holds:
 
-Drag the pad, or press near its edge, and the camera turns that way in one of eight directions.
-Let go and it stops. The speed is in Settings › Live view › Pan/tilt speed.
+- **Positions 1 to 4:** tap to go there, hold to save the current view as that number.
+- **The pad:** drag, or press near its edge, and the camera turns that way in one of eight
+  directions. Let go and it stops. Speed is in Settings › Live view › Pan/tilt speed.
+- **Zoom + / −:** cameras with a zoom lens move the lens while you hold. Cameras without one
+  (like the IP4M-1041B) zoom the picture digitally, 1.5× per tap up to 6×.
 
-Next to it are the zoom buttons and four saved positions. Tap a number to move there; hold it to
-save the current view as that number. Cameras with a zoom lens get "Lens zoom · hold": hold + or −
-to move the lens. Cameras without one (like the IP4M-1041B) zoom the picture digitally instead.
+## Gestures
+
+Pinch to zoom, drag to look around (when zoomed, or when Fill has cropped the picture),
+double-tap to zoom to 2.5× or back. A pill at the top shows the zoom level.
 
 ## Fit and shape
 
 Each camera remembers its own setting. Change it from the rectangle button on the picture or in
 the Camera sheet.
 
-- **Shape** is the shape of the video window: **Auto** follows the camera's picture, or force
-  16:9, 4:3, 1:1, 3:4 (tall) or 21:9. In full screen the window is the whole screen.
+- **Shape** is the shape of the video window. **Full screen** (the default) uses the whole
+  screen. **Camera's shape**, 16:9, 4:3, 1:1 and 3:4 put a window of that shape at the top, with
+  the controls below it over a dark background. In landscape the window is always the whole screen.
 - **Fit** is how the picture fills the window when the shapes differ:
   - **Fit** shows the whole picture with black bars,
   - **Fill (crop)** fills the window and trims the edges,
   - **Stretch** fills the window and squashes the picture to fit.
 
-Fill is handy in full screen on a long phone, where Fit leaves bars on both sides. Stretch helps
-if a camera reports the wrong shape.
+The default is **Full screen** with **Fill**, so the camera covers the screen even with the phone
+upright; drag to see the cropped sides. For the whole picture at once, choose **Fit**, or Shape
+**Camera's shape**. Stretch helps if a camera reports the wrong shape.
 
-## Full screen
+## Landscape
 
-Tap the full-screen button or rotate the phone. The picture fills the screen with the dock on
-the left and the pan/tilt pad on the right, so each thumb has a job. The controls fade after four
-seconds; tap the picture to bring them back. Back (or the exit button) returns to portrait.
+Rotate the phone or tap the rotate button. The picture fills the screen with the same top bar
+and control strip, and the controls fade after four seconds. Back (or the exit button) returns to
+portrait.
+
+## Opening a camera when Vigil starts
+
+Settings › Start-up › **Open on start** picks a camera to open straight away, and **Open it**
+chooses watching or listening. You can also switch on **Open when Vigil starts** on a camera's
+edit page.
 
 ## Leaving the app
 

@@ -30,7 +30,9 @@ jobs:
       - name: Render screens
         run: |
           set -o pipefail
-          ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log
+          # Robolectric downloads Android jars on first use; try twice in case Maven Central hiccups.
+          ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log ||
+            ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log
       - name: Publish to the screenshots branch
         if: always()
         run: |

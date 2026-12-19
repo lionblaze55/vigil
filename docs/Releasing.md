@@ -51,7 +51,7 @@ Locally, `./gradlew assembleRelease` reads the same names from environment varia
 
 ## The website
 
-`site/build.py` builds the site and the **Website** workflow publishes it to GitHub Pages
+`site/build.py` builds the site and the **Website** workflow publishes it to the `gh-pages` branch, which GitHub Pages serves,
 whenever `site/`, `docs/`, `CHANGELOG.md` or `README.md` change, and after each release.
 
 - Landing page: `site/pages/index.html`; shared header and footer: `site/template.html`.

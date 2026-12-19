@@ -39,6 +39,7 @@ camera on your network and never uploads anything.
 
 ## Next
 
-- Tap the camera to open the [live view](Live-view.md).
+- Tap the camera to open the [live view](Live-view.md). To have it open by itself when Vigil starts,
+  switch on **Open when Vigil starts** on its edit page.
 - Tap **Listen** on its card to hear the room with the screen off ([Listening and talk](Listening-and-talk.md)).
 - Tap **Record motion** to start the [motion loop](Motion-recording.md).
