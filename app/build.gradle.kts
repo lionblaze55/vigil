@@ -1,0 +1,95 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+/** True when screenshot tests were asked for: ./gradlew testDebugUnitTest -Pscreens */
+val screens = project.hasProperty("screens")
+
+android {
+    namespace = "io.github.lionblaze55.vigil"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "io.github.lionblaze55.vigil"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    // Release signing. CI passes the keystore through environment variables (repo secrets);
+    // without them, release builds fall back to the debug key so they still install.
+    // See docs/Releasing.md.
+    val ksFile = System.getenv("VIGIL_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (ksFile != null) create("release") {
+            storeFile = ksFile
+            storePassword = System.getenv("VIGIL_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("VIGIL_KEY_ALIAS")
+            keyPassword = System.getenv("VIGIL_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    buildFeatures { compose = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.isReturnDefaultValues = true
+        unitTests.all {
+            it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            it.maxHeapSize = "3g"
+        }
+    }
+    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    if (screens) {
+        sourceSets["test"].java.srcDir("src/screens/java")
+        sourceSets["test"].resources.srcDir("src/screens/resources")
+    }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    val media3 = "1.5.1"
+    implementation(composeBom)
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.9.0")
+    // Live view and listening: ExoPlayer with its RTSP module, run inside a MediaSessionService
+    // so audio keeps playing with the screen off.
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-exoplayer-rtsp:$media3")
+    implementation("androidx.media3:media3-session:$media3")
+    implementation("androidx.media3:media3-ui:$media3")
+
+    testImplementation("junit:junit:4.13.2")
+    // Screenshot tests (src/screens/) render every screen with Robolectric. They need large
+    // downloads from Maven Central, so they only run with -Pscreens (CI does this).
+    if (screens) {
+        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        testImplementation("androidx.test:core:1.6.1")
+    }
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}

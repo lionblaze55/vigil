@@ -1,0 +1,140 @@
+/*
+ * A camera as Vigil stores it, and the stream addresses built from it.
+ *
+ * Three kinds of camera:
+ *   AMCREST  Amcrest and Dahua cameras (the IP4M-1041B and its many siblings). Vigil knows their
+ *            HTTP API, so you get pan/tilt, presets, two-way talk, the camera's own motion events,
+ *            night vision and privacy mode. Only the IP address and login are needed.
+ *   ONVIF    Any ONVIF camera: you paste its RTSP address, and pan/tilt/zoom goes through ONVIF.
+ *   RTSP     Anything else that streams RTSP: watch, listen and record. No camera controls.
+ */
+package io.github.lionblaze55.vigil.data
+
+import android.net.Uri
+import org.json.JSONObject
+import java.util.UUID
+
+/** What Vigil knows how to control on a camera. See the file comment. */
+enum class CameraKind(val label: String, val blurb: String) {
+    AMCREST("Amcrest / Dahua", "Pan/tilt, presets, talk, motion events, night vision"),
+    ONVIF("ONVIF camera", "Stream plus pan/tilt/zoom over ONVIF"),
+    RTSP("Other RTSP camera", "Watch, listen and record"),
+}
+
+/**
+ * How the picture fills the video window when their shapes differ.
+ * FIT shows the whole picture (with bars), FILL crops it to cover the window, STRETCH distorts it.
+ */
+enum class VideoFit(val label: String) { FIT("Fit"), FILL("Fill (crop)"), STRETCH("Stretch") }
+
+/**
+ * The shape of the video window on the live screen. AUTO follows the camera's picture; the others
+ * force a shape (useful if a camera reports the wrong one, or to see more on a tall phone).
+ * [value] is width / height. In full screen the window is the screen and this is ignored.
+ */
+enum class ViewRatio(val label: String, val value: Float?) {
+    AUTO("Auto (camera)", null), WIDE("16:9", 16f / 9f), CLASSIC("4:3", 4f / 3f),
+    SQUARE("1:1", 1f), TALL("3:4", 3f / 4f), CINEMA("21:9", 21f / 9f),
+}
+
+/** Which of the camera's two streams to use. Main is full resolution, sub is a small, light one. */
+enum class StreamQuality(val label: String) { MAIN("High (main stream)"), SUB("Light (sub stream)") }
+
+/**
+ * One camera. [password] is kept out of the plain settings file: [CameraStore] saves it
+ * encrypted with a key that never leaves the phone's keystore.
+ */
+data class CameraConfig(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String = "Camera",
+    val kind: CameraKind = CameraKind.AMCREST,
+    /** IP address or host name, like 192.168.1.50. Use the camera's wired (Ethernet) address. */
+    val host: String = "",
+    val httpPort: Int = 80,
+    val rtspPort: Int = 554,
+    val user: String = "admin",
+    val password: String = "",
+    /** Channel number on the camera (1 for single cameras; NVRs have more). */
+    val channel: Int = 1,
+    /** ONVIF/RTSP only: the full RTSP address of the main stream. */
+    val mainUrl: String = "",
+    /** ONVIF/RTSP only: the sub stream's address, if it has one. */
+    val subUrl: String = "",
+    /** Stream used for live view. */
+    val liveQuality: StreamQuality = StreamQuality.MAIN,
+    /** True while motion recording should run for this camera. */
+    val recording: Boolean = false,
+    /** The model the camera reported when last tested, like "IP4M-1041B". Shown in the list. */
+    val model: String = "",
+    /** How the live picture fills its window (see [VideoFit]). */
+    val fit: VideoFit = VideoFit.FIT,
+    /** The live video window's shape (see [ViewRatio]). */
+    val ratio: ViewRatio = ViewRatio.AUTO,
+) {
+    /** True if the camera has enough filled in to connect. */
+    val isComplete: Boolean
+        get() = when (kind) {
+            CameraKind.AMCREST -> host.isNotBlank()
+            else -> mainUrl.isNotBlank()
+        }
+
+    /** The RTSP address for [quality], with the login filled in. Falls back to main if there is no sub stream. */
+    fun rtspUrl(quality: StreamQuality): String = when (kind) {
+        CameraKind.AMCREST -> {
+            // Dahua firmware: subtype=0 is the main stream, subtype=1 the sub stream.
+            val sub = if (quality == StreamQuality.SUB) 1 else 0
+            "rtsp://${userInfo()}@$host:$rtspPort/cam/realmonitor?channel=$channel&subtype=$sub"
+        }
+        else -> withLogin(if (quality == StreamQuality.SUB && subUrl.isNotBlank()) subUrl else mainUrl)
+    }
+
+    /** True if this camera has a separate sub stream. */
+    val hasSubStream: Boolean get() = kind == CameraKind.AMCREST || subUrl.isNotBlank()
+
+    /** Host for HTTP/ONVIF control: the Amcrest host, or the host part of the RTSP address. */
+    val controlHost: String
+        get() = if (kind == CameraKind.AMCREST) host else runCatching { Uri.parse(mainUrl).host }.getOrNull().orEmpty()
+
+    /** `user:password`, percent-encoded so passwords with @ or : don't break the address. */
+    private fun userInfo() = Uri.encode(user) + ":" + Uri.encode(password)
+
+    /** [url] with this camera's login added, unless it already has one. */
+    private fun withLogin(url: String): String {
+        if (url.isBlank() || user.isBlank()) return url
+        val schemeEnd = url.indexOf("://")
+        if (schemeEnd < 0) return url
+        val rest = url.substring(schemeEnd + 3)
+        if (rest.substringBefore('/').contains('@')) return url
+        return url.substring(0, schemeEnd + 3) + userInfo() + "@" + rest
+    }
+
+    /** Settings as JSON, without the password. */
+    fun toJson(): JSONObject = JSONObject()
+        .put("id", id).put("name", name).put("kind", kind.name).put("host", host)
+        .put("httpPort", httpPort).put("rtspPort", rtspPort).put("user", user).put("channel", channel)
+        .put("mainUrl", mainUrl).put("subUrl", subUrl).put("liveQuality", liveQuality.name)
+        .put("recording", recording).put("model", model)
+        .put("fit", fit.name).put("ratio", ratio.name)
+
+    companion object {
+        /** Reads what [toJson] wrote. Unknown or missing values get their defaults. */
+        fun fromJson(o: JSONObject, password: String): CameraConfig = CameraConfig(
+            id = o.optString("id").ifEmpty { UUID.randomUUID().toString() },
+            name = o.optString("name", "Camera"),
+            kind = runCatching { CameraKind.valueOf(o.optString("kind")) }.getOrDefault(CameraKind.RTSP),
+            host = o.optString("host"),
+            httpPort = o.optInt("httpPort", 80),
+            rtspPort = o.optInt("rtspPort", 554),
+            user = o.optString("user", "admin"),
+            password = password,
+            channel = o.optInt("channel", 1),
+            mainUrl = o.optString("mainUrl"),
+            subUrl = o.optString("subUrl"),
+            liveQuality = runCatching { StreamQuality.valueOf(o.optString("liveQuality")) }.getOrDefault(StreamQuality.MAIN),
+            recording = o.optBoolean("recording"),
+            model = o.optString("model"),
+            fit = enumOr(o.optString("fit"), VideoFit.FIT),
+            ratio = enumOr(o.optString("ratio"), ViewRatio.AUTO),
+        )
+    }
+}

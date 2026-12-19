@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Vigil mark: a watchful eye. Two lids and a lens, all inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#7BE0C3" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M30,54 Q54,30 78,54 Q54,78 30,54 Z" />
+    <path android:fillColor="#7BE0C3" android:pathData="M54,44 a10,10 0 1,0 0.01,0 Z" />
+    <path android:fillColor="#0B0E13" android:pathData="M57,48 a3,3 0 1,0 0.01,0 Z" />
+</vector>

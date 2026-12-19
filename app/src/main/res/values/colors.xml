@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same values as ui/Theme.kt. The window background shows for a moment before Compose draws. -->
+    <color name="bg">#FF0B0E13</color>
+    <color name="accent">#FF7BE0C3</color>
+</resources>

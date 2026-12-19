@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files Vigil shares with other apps through its FileProvider:
+     downloaded updates (with the installer) and recorded clips (with the share sheet). -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+    <external-files-path name="clips" path="Movies/" />
+</paths>

@@ -1,0 +1,40 @@
+# Renders every screen with Robolectric (src/screens/) and publishes the PNGs to the
+# "screenshots" branch, replacing what was there. The website and README use copies of them
+# from site/assets/shots/ (see docs/Releasing.md for refreshing those).
+name: Screenshots
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/src/**", "app/build.gradle.kts", ".github/workflows/screenshots.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Render screens
+        run: ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*'
+      - name: Publish to the screenshots branch
+        run: |
+          commit=$(git rev-parse --short HEAD)
+          mkdir -p /tmp/shots && cp app/build/screens/*.png /tmp/shots/
+          cd /tmp/shots
+          git init -q -b screenshots
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Screenshots of $commit"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots

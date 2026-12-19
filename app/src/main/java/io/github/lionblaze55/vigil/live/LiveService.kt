@@ -1,0 +1,212 @@
+/*
+ * Plays a camera's live stream. It runs as a Media3 MediaSessionService, which is what lets the
+ * sound keep going when you switch apps or turn the screen off: Android sees a media session and
+ * shows the usual media notification (with play/pause) instead of killing the stream.
+ *
+ * The screens talk to it through a MediaController (see LiveConnection.kt):
+ *   - play a camera:   setMediaItem(cameraItem(...)); prepare(); play()
+ *   - listen only:     disable the video track, so no video is decoded or drawn (easy on the
+ *                      battery with the screen off)
+ *   - mute for talk:   volume = 0
+ *
+ * If the connection drops (camera reboots, Wi-Fi blips) it reconnects by itself, waiting
+ * 1, 2, 4... up to 15 seconds between tries, for as long as you're still watching or listening.
+ */
+package io.github.lionblaze55.vigil.live
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.audio.TeeAudioProcessor
+import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
+import androidx.media3.exoplayer.rtsp.RtspMediaSource
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import io.github.lionblaze55.vigil.MainActivity
+import io.github.lionblaze55.vigil.R
+import io.github.lionblaze55.vigil.VigilApp
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.sqrt
+
+/** Where the live stream is at, for the status pill on the live screen. */
+enum class LiveStatus { IDLE, CONNECTING, LIVE, RECONNECTING }
+
+/** Live state shared between the service and the screens (same process, so a plain object works). */
+object LiveState {
+    val status = MutableStateFlow(LiveStatus.IDLE)
+    /** The last connection error, shown under the status while reconnecting. */
+    val error = MutableStateFlow<String?>(null)
+    /** Sound level from the camera, 0..1, smoothed. Drives the listening meter. */
+    private val _level = MutableStateFlow(0f)
+    val level: StateFlow<Float> = _level
+
+    internal fun setLevel(v: Float) { _level.value = v }
+}
+
+@OptIn(UnstableApi::class)
+class LiveService : MediaSessionService() {
+    private var session: MediaSession? = null
+    private lateinit var player: ExoPlayer
+    private val main = Handler(Looper.getMainLooper())
+    private var retries = 0
+
+    override fun onCreate() {
+        super.onCreate()
+        val settings = (application as VigilApp).settings.app.value
+        val buffer = settings.liveBufferMs.coerceIn(200, 4000)
+        // Small buffers keep the picture close to real time. ExoPlayer's defaults (several
+        // seconds) are tuned for movies, not cameras.
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(buffer * 2 + 500, buffer * 2 + 3000, buffer, buffer * 2)
+            .build()
+        player = ExoPlayer.Builder(this, LevelRenderers(this))
+            .setLoadControl(load)
+            .setMediaSourceFactory(CameraSourceFactory(this))
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
+            // Keeps Wi-Fi and the CPU awake while playing, so listening survives screen-off.
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setHandleAudioBecomingNoisy(false)
+            .build()
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                when (state) {
+                    Player.STATE_READY -> { retries = 0; LiveState.error.value = null; LiveState.status.value = LiveStatus.LIVE }
+                    Player.STATE_BUFFERING -> if (LiveState.status.value != LiveStatus.RECONNECTING) LiveState.status.value = LiveStatus.CONNECTING
+                    Player.STATE_IDLE, Player.STATE_ENDED -> if (player.playerError == null) LiveState.status.value = LiveStatus.IDLE
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                LiveState.error.value = friendlyError(error)
+                if (!player.playWhenReady) { LiveState.status.value = LiveStatus.IDLE; return }
+                LiveState.status.value = LiveStatus.RECONNECTING
+                val wait = (1000L shl retries.coerceAtMost(4)).coerceAtMost(15_000L)
+                retries++
+                main.postDelayed({ if (player.playWhenReady && player.playerError != null) player.prepare() }, wait)
+            }
+        })
+
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+        session = MediaSession.Builder(this, player)
+            .setSessionActivity(open)
+            .setCallback(object : MediaSession.Callback {
+                // Media items arrive from the controller without their URI (Media3 strips it for
+                // safety). We put the RTSP address in requestMetadata.mediaUri and restore it here.
+                override fun onAddMediaItems(s: MediaSession, c: MediaSession.ControllerInfo, items: MutableList<MediaItem>): ListenableFuture<MutableList<MediaItem>> =
+                    Futures.immediateFuture(items.map { it.buildUpon().setUri(it.requestMetadata.mediaUri).build() }.toMutableList())
+            })
+            .build()
+        setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this)
+            .setChannelId(VigilApp.CHANNEL_LIVE).setChannelName(R.string.app_name).build()
+            .apply { setSmallIcon(R.drawable.ic_notification) })
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+
+    override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
+        session?.run { player.release(); release() }
+        session = null
+        LiveState.status.value = LiveStatus.IDLE
+        LiveState.setLevel(0f)
+        super.onDestroy()
+    }
+
+    /** Turns ExoPlayer's error codes into something a person can act on. */
+    private fun friendlyError(e: PlaybackException): String = when (e.errorCode) {
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "Can't reach the camera. Is it on the same network?"
+        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "The camera refused the login"
+        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> "This phone can't decode the camera's video. Try the light stream."
+        else -> e.message ?: "Stream error"
+    }
+
+    companion object {
+        /** A media item for camera [id], titled [name] in the media notification. */
+        fun cameraItem(id: String, name: String, url: String): MediaItem = MediaItem.Builder()
+            .setMediaId(id)
+            .setUri(url)
+            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(android.net.Uri.parse(url)).build())
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(name).setArtist("Vigil · live").setIsPlayable(true).build())
+            .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(500).build())
+            .build()
+    }
+}
+
+/**
+ * Builds RTSP sources with the current settings (TCP or UDP), read each time a camera is opened
+ * so a change in Settings applies to the next stream without restarting anything.
+ */
+@OptIn(UnstableApi::class)
+private class CameraSourceFactory(private val ctx: Context) : MediaSource.Factory {
+    private fun rtsp(): RtspMediaSource.Factory {
+        val tcp = (ctx.applicationContext as VigilApp).settings.app.value.rtspTcp
+        return RtspMediaSource.Factory().setForceUseRtpTcp(tcp).setTimeoutMs(8_000)
+    }
+    override fun setDrmSessionManagerProvider(p: DrmSessionManagerProvider) = this
+    override fun setLoadErrorHandlingPolicy(p: LoadErrorHandlingPolicy) = this
+    override fun getSupportedTypes(): IntArray = intArrayOf(C.CONTENT_TYPE_RTSP)
+    override fun createMediaSource(item: MediaItem): MediaSource = rtsp().createMediaSource(item)
+}
+
+/**
+ * ExoPlayer's normal renderers plus a tap on the decoded audio that measures loudness for the
+ * listening meter. The tap only reads the samples; what you hear is untouched.
+ */
+@OptIn(UnstableApi::class)
+private class LevelRenderers(ctx: Context) : DefaultRenderersFactory(ctx) {
+    override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
+        DefaultAudioSink.Builder(context)
+            .setAudioProcessors(arrayOf<AudioProcessor>(TeeAudioProcessor(LevelMeter)))
+            .build()
+}
+
+/** Computes the RMS level of each audio buffer and smooths it (fast attack, slow release). */
+@OptIn(UnstableApi::class)
+private object LevelMeter : TeeAudioProcessor.AudioBufferSink {
+    private var smooth = 0f
+    private var pcm16 = true
+
+    override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
+        pcm16 = encoding == C.ENCODING_PCM_16BIT
+        smooth = 0f
+    }
+
+    override fun handleBuffer(buffer: ByteBuffer) {
+        if (!pcm16 || buffer.remaining() < 2) return
+        val b = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+        var sum = 0.0
+        var n = 0
+        while (b.remaining() >= 2) { val s = b.short / 32768.0; sum += s * s; n++ }
+        // Map RMS to 0..1 on a gentle curve, so quiet rooms still move the meter a little.
+        val rms = sqrt(sum / n).toFloat()
+        val v = (sqrt(rms) * 1.6f).coerceIn(0f, 1f)
+        smooth = if (v > smooth) v else smooth * 0.9f + v * 0.1f
+        LiveState.setLevel(smooth)
+    }
+}
