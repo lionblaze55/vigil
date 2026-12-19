@@ -61,8 +61,9 @@ class ClipWriter(
         val slot = if (s.video) 0 else 1
         var t = s.ptsUs - firstUs
         if (t < 0) return // audio from just before the first key frame
-        // MediaMuxer needs rising timestamps per track; nudge duplicates forward by 1 µs.
-        if (t <= lastUs[slot]) t = lastUs[slot] + 1
+        // Audio timestamps must rise; nudge duplicates forward by 1 µs. Video is left alone:
+        // with B-frames (rare on cameras) display times legitimately go back and forth.
+        if (!s.video && t <= lastUs[slot]) t = lastUs[slot] + 1
         lastUs[slot] = t
         if (s.video) lastVideoUs = s.ptsUs
         info.set(0, s.data.size, t, if (s.key && s.video) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)

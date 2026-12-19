@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -24,7 +24,16 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Build and test
-        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon assembleDebug testDebugUnitTest 2>&1 | tee /tmp/build.log
+      - name: Publish the log to the ci-logs branch
+        if: failure() && github.event_name != 'pull_request'
+        run: |
+          mkdir -p /tmp/logs && cp /tmp/build.log /tmp/logs/ && cp -r app/build/test-results /tmp/logs/ 2>/dev/null || true
+          cd /tmp/logs && git init -q -b ci-logs && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Build log"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs
       - uses: actions/upload-artifact@v4
         with:
           name: vigil-debug-apk

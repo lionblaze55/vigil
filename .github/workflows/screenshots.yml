@@ -28,11 +28,18 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Render screens
-        run: ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*'
-      - name: Publish to the screenshots branch
         run: |
+          set -o pipefail
+          ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log
+      - name: Publish to the screenshots branch
+        if: always()
+        run: |
+          # The log and test reports go along with the pictures, so failures can be read without
+          # signing in to GitHub.
           commit=$(git rev-parse --short HEAD)
-          mkdir -p /tmp/shots && cp app/build/screens/*.png /tmp/shots/
+          mkdir -p /tmp/shots && cp app/build/screens/*.png /tmp/shots/ 2>/dev/null || true
+          cp /tmp/render.log /tmp/shots/ 2>/dev/null || true
+          cp -r app/build/test-results /tmp/shots/ 2>/dev/null || true
           cd /tmp/shots
           git init -q -b screenshots
           git add -A
