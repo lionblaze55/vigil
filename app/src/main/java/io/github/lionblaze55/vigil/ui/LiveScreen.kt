@@ -66,6 +66,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,6 +97,9 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.OpenWith
+import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
@@ -178,7 +182,7 @@ class PipState {
 }
 
 @Composable
-fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: () -> Unit, onEdit: () -> Unit) {
+fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: () -> Unit, onEdit: () -> Unit, moveOpen: Boolean = false) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext as VigilApp
     val settings by app.settings.app.collectAsState()
@@ -293,7 +297,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     DisposableEffect(Unit) { onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } }
     BackHandler(enabled = landscape) { setFullscreen(false) }
 
-    // Controls over the picture fade out in full screen; any touch brings them back for 4 s.
+    // Tap the picture to hide or show the controls. In landscape they also fade after 4 s.
     var overlay by remember { mutableStateOf(true) }
     var touched by remember { mutableIntStateOf(0) }
     LaunchedEffect(landscape, overlay, touched, talk != null) {
@@ -301,136 +305,83 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     }
     LaunchedEffect(landscape) { overlay = true }
 
+    // Pan/tilt panel: opened from the Move button, like Amcrest View Pro's PTZ panel.
+    var ptzOpen by remember { mutableStateOf(moveOpen) }
+
     // Picture-in-picture: just the picture.
     if (pip.active) {
         VideoStage(player, cam, 1f, Offset.Zero, { _, _ -> }, {}, onTexture = { texture = it }, Modifier.fillMaxSize())
         return
     }
 
-    // The picture, with everything drawn on top of it. Used by both layouts.
-    @Composable
-    fun Stage(modifier: Modifier, full: Boolean) {
-        Box(modifier.background(Color.Black)) {
+    // ---- one layout for both orientations: the picture fills the screen, controls float on it ----
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        // The video window. Full screen by default; a fixed shape puts the window at the top.
+        val shape = cam.ratio.value ?: if (cam.ratio == ViewRatio.AUTO) player.aspect else null
+        val window = if (landscape || shape == null) Modifier.fillMaxSize()
+            else Modifier.fillMaxWidth().statusBarsPadding().padding(top = 64.dp).aspectRatio(shape.coerceIn(0.5f, 2.6f))
+        Box(window) {
             if (player.listenOnly) ListeningView(cam.name)
             else VideoStage(player, cam, zoom, pan, { z, p -> zoom = z; pan = p; touched++ },
-                onTap = { if (full) { overlay = !overlay; touched++ } }, onTexture = { texture = it }, Modifier.fillMaxSize())
-
-            if (status == LiveStatus.RECONNECTING || status == LiveStatus.CONNECTING || (status == LiveStatus.IDLE && liveError != null)) {
-                StatusNote(
-                    if (status == LiveStatus.CONNECTING) "Connecting to ${cam.name}…" else liveError ?: "Reconnecting…",
-                    Modifier.align(Alignment.Center),
-                )
-            }
-            AnimatedVisibility(overlay || !full, Modifier.matchParentSize(), enter = fadeIn(), exit = fadeOut()) {
-                Box(Modifier.fillMaxSize()) {
-                    TopOverlay(cam, status, recStatus, full, onBack = { if (full) setFullscreen(false) else onBack() })
-                    Row(
-                        Modifier.align(if (full) Alignment.TopEnd else Alignment.BottomEnd)
-                            .then(if (full) Modifier.padding(top = 52.dp) else Modifier).padding(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        GlassButton(if (player.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                            if (player.muted) "Unmute" else "Mute", active = player.muted) { player.mute(!player.muted); touched++ }
-                        if (!player.listenOnly) Box {
-                            var menu by remember { mutableStateOf(false) }
-                            GlassButton(Icons.Default.AspectRatio, "Fit and shape") { menu = true; touched++ }
-                            FitMenu(menu, cam.fit, cam.ratio, full, { menu = false },
-                                onFit = { f -> saveCam { it.copy(fit = f) } }, onRatio = { r -> saveCam { it.copy(ratio = r) } })
-                        }
-                        GlassButton(if (full) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                            if (full) "Exit full screen" else "Full screen") { setFullscreen(!full) }
-                    }
-                    if (zoom > 1.01f && !player.listenOnly) {
-                        Pill("%.1f×  ·  double-tap to reset".format(zoom), Accent, dot = false,
-                            modifier = Modifier.align(if (full) Alignment.TopCenter else Alignment.BottomStart)
-                                .padding(top = if (full) 60.dp else 0.dp).padding(12.dp))
-                    }
-                }
-            }
+                onTap = { overlay = !overlay; touched++ }, onTexture = { texture = it }, Modifier.fillMaxSize())
         }
-    }
+        if (player.listenOnly) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { overlay = !overlay } })
 
-    if (landscape) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            Stage(Modifier.fillMaxSize(), full = true)
-            AnimatedVisibility(overlay, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-                Row(
-                    Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
-                        .padding(horizontal = 28.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.Bottom,
+        if (status == LiveStatus.RECONNECTING || status == LiveStatus.CONNECTING || (status == LiveStatus.IDLE && liveError != null)) {
+            StatusNote(if (status == LiveStatus.CONNECTING) "Connecting to ${cam.name}…" else liveError ?: "Reconnecting…", Modifier.align(Alignment.Center))
+        }
+        if (zoom > 1.01f && !player.listenOnly) {
+            Pill("%.1f×  ·  double-tap to reset".format(zoom), Accent, dot = false,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp))
+        }
+
+        AnimatedVisibility(overlay, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
+            Box(Modifier.fillMaxSize()) {
+                // Top: back, name and status; mute, fit, camera settings and rotate on the right.
+                TopBar(cam, status, recStatus, landscape, Modifier.align(Alignment.TopCenter),
+                    onBack = { if (landscape) setFullscreen(false) else onBack() }) {
+                    GlassButton(if (player.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                        if (player.muted) "Unmute" else "Mute", active = player.muted) { player.mute(!player.muted); touched++ }
+                    if (!player.listenOnly) Box {
+                        var menu by remember { mutableStateOf(false) }
+                        GlassButton(Icons.Default.AspectRatio, "Fit and shape") { menu = true; touched++ }
+                        FitMenu(menu, cam.fit, cam.ratio, landscape, { menu = false },
+                            onFit = { f -> saveCam { it.copy(fit = f) } }, onRatio = { r -> saveCam { it.copy(ratio = r) } })
+                    }
+                    GlassButton(Icons.Default.Tune, "Camera settings") { controls.loadCameraSettings(); sheet = true }
+                    GlassButton(if (landscape) Icons.Default.FullscreenExit else Icons.Default.ScreenRotation,
+                        if (landscape) "Back to portrait" else "Landscape") { setFullscreen(!landscape) }
+                }
+
+                // Bottom: the move panel (when open) and the control strip.
+                Column(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
+                        .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    // Left: the dock. Right: pan/tilt and zoom, so both thumbs have a job.
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        GlassButton(Icons.Default.CameraAlt, "Snapshot", size = 48.dp, enabled = !player.listenOnly) { snapshot(); touched++ }
-                        GlassButton(Icons.Default.Headphones, "Listen only", size = 48.dp, active = player.listenOnly) { player.listen(!player.listenOnly); touched++ }
-                        TalkButton(talk != null, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk, size = 64.dp, showLabel = false)
-                        GlassButton(Icons.Default.FiberManualRecord, if (cam.recording) "Stop recording" else "Record", size = 48.dp,
-                            active = cam.recording, tint = Danger) { toggleRecord(); touched++ }
+                    AnimatedVisibility(ptzOpen, enter = fadeIn(), exit = fadeOut()) {
+                        MovePanel(caps.panTilt, caps.opticalZoom, caps.presets, compact = landscape,
+                            onPtz = { controls.ptz(it, settings.ptzSpeed); touched++ },
+                            onOptical = { controls.zoom(it); touched++ }, onDigital = { zoomBy(it); touched++ },
+                            onPreset = { controls.gotoPreset(it); touched++ },
+                            onSavePreset = { n -> controls.savePreset(n) { Toast.makeText(ctx, "Saved as position $n", Toast.LENGTH_SHORT).show() } })
                     }
-                    Spacer(Modifier.weight(1f))
-                    if (caps.panTilt) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            ZoomButtons(caps.opticalZoom, onOptical = controls::zoom, onDigital = ::zoomBy, vertical = true)
-                            PtzPad(onMove = { controls.ptz(it, settings.ptzSpeed); touched++ }, size = 132.dp, modifier = Modifier.alpha(0.92f))
+                    ControlStrip(Modifier.then(if (landscape) Modifier.width(520.dp) else Modifier.fillMaxWidth())) {
+                        StripButton(Icons.Default.CameraAlt, "Snapshot", enabled = !player.listenOnly) { snapshot(); touched++ }
+                        StripButton(Icons.Default.Headphones, if (player.listenOnly) "Listening" else "Listen", active = player.listenOnly) {
+                            player.listen(!player.listenOnly); touched++
                         }
-                    } else ZoomButtons(caps.opticalZoom, onOptical = controls::zoom, onDigital = ::zoomBy, vertical = true)
-                }
-            }
-        }
-        if (sheet) CameraSheet(cam, controls, { sheet = false }, { sheet = false; onEdit() }, ::saveCam, player)
-        return
-    }
-
-    // ---- portrait ----
-    Column(Modifier.fillMaxSize().background(Bg)) {
-        val maxStage = LocalConfiguration.current.screenHeightDp.dp * 0.58f
-        val aspect = (cam.ratio.value ?: player.aspect).coerceIn(0.5f, 2.6f)
-        BoxWithConstraints(Modifier.fillMaxWidth().background(Color.Black).statusBarsPadding()) {
-            // As wide as the screen, unless that would make a tall shape take over the page.
-            val h = minOf(maxWidth / aspect, maxStage)
-            Stage(Modifier.fillMaxWidth().height(h), full = false)
-        }
-        // Middle: pan, tilt and zoom, centred in whatever room the picture leaves.
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Card {
-                Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (caps.panTilt) "Pan & tilt" else "Zoom", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text(if (caps.panTilt) "Drag the pad" else "Pinch the picture too", color = TextDim, fontSize = 12.sp)
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = if (caps.panTilt) Arrangement.SpaceEvenly else Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (caps.panTilt) PtzPad(onMove = { controls.ptz(it, settings.ptzSpeed) }, size = 164.dp)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            ZoomButtons(caps.opticalZoom, onOptical = controls::zoom, onDigital = ::zoomBy)
-                            Spacer(Modifier.height(4.dp))
-                            Text(if (caps.opticalZoom) "Lens zoom · hold" else "Zoom", color = TextDim, fontSize = 11.sp)
+                        TalkButton(talk != null, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk)
+                        StripButton(Icons.Default.FiberManualRecord, if (cam.recording) "Recording" else "Record", active = cam.recording, tint = Danger) {
+                            toggleRecord(); touched++
                         }
-                        if (caps.presets) Presets(controls::gotoPreset) { n -> controls.savePreset(n) { Toast.makeText(ctx, "Saved as position $n", Toast.LENGTH_SHORT).show() } }
+                        StripButton(if (caps.panTilt) Icons.Default.OpenWith else Icons.Default.ZoomIn, if (caps.panTilt) "Move" else "Zoom", active = ptzOpen) {
+                            ptzOpen = !ptzOpen; touched++
+                        }
                     }
                 }
-            }
-        }
-        // Bottom: the dock, under your thumb. Talk is raised in the middle.
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Surface1)
-                .navigationBarsPadding().padding(top = 14.dp, bottom = 12.dp),
-        ) {
-            if (cam.recording) RecordLine(recStatus)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-                RoundButton(Icons.Default.CameraAlt, "Snapshot", ::snapshot, size = 50.dp, enabled = !player.listenOnly)
-                RoundButton(Icons.Default.Headphones, if (player.listenOnly) "Listening" else "Listen", { player.listen(!player.listenOnly) },
-                    size = 50.dp, active = player.listenOnly)
-                TalkButton(talk != null, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk)
-                RoundButton(Icons.Default.FiberManualRecord, if (cam.recording) "Recording" else "Record", ::toggleRecord,
-                    size = 50.dp, active = cam.recording, tint = Danger)
-                RoundButton(Icons.Default.Tune, "Camera", { controls.loadCameraSettings(); sheet = true }, size = 50.dp)
             }
         }
     }
@@ -440,7 +391,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
 
 /**
  * The video inside its window, sized by the camera's fit setting, with pinch to zoom, drag to pan
- * when zoomed, and double-tap to zoom in or out.
+ * when zoomed or cropped, and double-tap to zoom in or out.
  */
 @Composable
 private fun VideoStage(
@@ -513,37 +464,97 @@ private fun VideoSurface(player: LivePlayer, onTexture: (TextureView) -> Unit, m
 }
 
 /** Back button, camera name and status pills along the top of the picture. */
+
+/**
+ * The top bar over the picture: back, the camera's name with its status pills underneath, and
+ * the [actions] (round see-through buttons) on the right.
+ */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.TopOverlay(cam: CameraConfig, status: LiveStatus, rec: RecStatus?, full: Boolean, onBack: () -> Unit) {
+private fun TopBar(cam: CameraConfig, status: LiveStatus, rec: RecStatus?, landscape: Boolean, modifier: Modifier, onBack: () -> Unit, actions: @Composable () -> Unit) {
     Row(
-        Modifier.align(Alignment.TopStart).fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
-            .padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 14.dp),
+        modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.65f), Color.Transparent)))
+            .statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, if (full) "Exit full screen" else "Back", tint = Color.White) }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, if (landscape) "Back to portrait" else "Back", tint = Color.White) }
         Column(Modifier.weight(1f)) {
             Text(cam.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            if (cam.model.isNotBlank()) Text(cam.model, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (rec?.motion == true) Pill("MOTION", Talk)
-            if (cam.recording) Pill(if (rec?.writing == true) "REC" else "ARMED", if (rec?.writing == true) Danger else TextDim)
-            when (status) {
-                LiveStatus.LIVE -> Pill("LIVE", Accent)
-                LiveStatus.RECONNECTING -> Pill("RETRYING", Danger)
-                else -> {}
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 3.dp)) {
+                when (status) {
+                    LiveStatus.LIVE -> Pill("LIVE", Accent)
+                    LiveStatus.RECONNECTING -> Pill("RETRYING", Danger)
+                    LiveStatus.CONNECTING -> Pill("CONNECTING", Talk)
+                    LiveStatus.IDLE -> {}
+                }
+                if (cam.recording) when {
+                    rec?.state == RecStatus.State.ERROR -> Pill("REC OFFLINE", Danger)
+                    rec?.writing == true -> Pill("REC", Danger)
+                    else -> Pill("ARMED", TextDim)
+                }
+                if (rec?.motion == true) Pill("MOTION", Talk)
             }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
+    }
+}
+
+/** The see-through rounded bar along the bottom that holds the main buttons. */
+@Composable
+private fun ControlStrip(modifier: Modifier, content: @Composable () -> Unit) {
+    Row(
+        modifier.clip(RoundedCornerShape(30.dp)).background(Glass).border(1.dp, GlassLine, RoundedCornerShape(30.dp))
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
+/** A button in the control strip: icon with a small label under it. */
+@Composable
+private fun StripButton(icon: ImageVector, label: String, active: Boolean = false, tint: Color = Accent, enabled: Boolean = true, onClick: () -> Unit) {
+    Column(
+        Modifier.width(62.dp).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(if (active) tint else Color.Transparent), contentAlignment = Alignment.Center) {
+            Icon(icon, label, tint = when { !enabled -> Color.White.copy(alpha = 0.3f); active -> OnAccent; else -> Color.White }, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(label, color = if (enabled) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.3f), fontSize = 11.sp, maxLines = 1)
+    }
+}
+
+/**
+ * Pan/tilt, zoom and saved positions in one see-through panel, opened from Move. Cameras without
+ * a motor just get the zoom buttons.
+ */
+@Composable
+private fun MovePanel(
+    panTilt: Boolean, optical: Boolean, presets: Boolean, compact: Boolean,
+    onPtz: (io.github.lionblaze55.vigil.camera.PtzDir?) -> Unit, onOptical: (Boolean?) -> Unit, onDigital: (Float) -> Unit,
+    onPreset: (Int) -> Unit, onSavePreset: (Int) -> Unit,
+) {
+    Row(
+        Modifier.clip(RoundedCornerShape(26.dp)).background(Glass).border(1.dp, GlassLine, RoundedCornerShape(26.dp)).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (presets) Presets(onPreset, onSavePreset)
+        if (panTilt) PtzPad(onMove = onPtz, size = if (compact) 132.dp else 156.dp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ZoomButtons(optical, onOptical, onDigital)
+            Spacer(Modifier.height(4.dp))
+            Text(if (optical) "Lens" else "Zoom", color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
         }
     }
 }
 
-/** A round, see-through button for use on top of the picture. */
 @Composable
 private fun GlassButton(icon: ImageVector, label: String, size: Dp = 38.dp, active: Boolean = false, tint: Color = Accent, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(if (active) tint else Color.Black.copy(alpha = 0.45f))
-            .border(1.dp, Color.White.copy(alpha = if (active) 0f else 0.15f), CircleShape)
+        Modifier.size(size).clip(CircleShape).background(if (active) tint else Glass)
+            .border(1.dp, if (active) tint else GlassLine, CircleShape)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -581,103 +592,83 @@ private fun StatusNote(text: String, modifier: Modifier) {
 }
 
 /** The line under the dock while recording is on: what the recorder is doing. */
+
+/**
+ * The Talk button, raised in the middle of the control strip. Tap to start and again to stop,
+ * or (with "Hold to talk") hold it down like a walkie-talkie. A ring follows your voice level.
+ */
 @Composable
-private fun RecordLine(rec: RecStatus?) {
-    val (text, color) = when {
-        rec == null || rec.state == RecStatus.State.CONNECTING -> "Recorder connecting…" to TextDim
-        rec.state == RecStatus.State.ERROR -> (rec.message ?: "Recorder can't reach the camera") to Danger
-        rec.writing -> "Recording a motion clip" to Danger
-        else -> "Waiting for motion. Clips loop to your set length." to TextDim
+private fun TalkButton(on: Boolean, level: Float, hold: Boolean, supported: Boolean, start: () -> Unit, stop: () -> Unit, size: Dp = 60.dp) {
+    val ring by animateFloatAsState(if (on) 1f + level * 0.5f else 1f, tween(90), label = "voice")
+    // The hold gesture outlives recompositions, so it reads the latest callbacks through these.
+    val onStart by rememberUpdatedState(start)
+    val onStop by rememberUpdatedState(stop)
+    Column(Modifier.width(76.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
+            if (on) Box(Modifier.size(size).scale(ring).clip(CircleShape).background(Talk.copy(alpha = 0.3f)))
+            Box(
+                Modifier.size(size).clip(CircleShape).background(if (on) Talk else Color.White.copy(alpha = if (supported) 0.16f else 0.06f))
+                    .border(1.dp, if (on) Talk else Color.White.copy(alpha = 0.25f), CircleShape)
+                    .then(
+                        if (!supported) Modifier
+                        else if (hold) Modifier.pointerInput(Unit) { awaitEachGesture { awaitFirstDown(); onStart(); waitForUpOrCancellation(); onStop() } }
+                        else Modifier.clickable { if (on) stop() else start() },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Default.Mic, "Talk", tint = when { !supported -> Color.White.copy(alpha = 0.3f); on -> Color.Black; else -> Color.White },
+                    modifier = Modifier.size(size * 0.45f))
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(when { !supported -> "No talk"; on -> if (hold) "Talking…" else "Tap to stop"; hold -> "Hold to talk"; else -> "Talk" },
+            color = if (on) Talk else Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1)
     }
-    Text(text, color = color, fontSize = 13.sp, textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
 }
+
+/**
+ * Zoom + and −, stacked. With a zoom lens they drive the lens while held; otherwise each tap
+ * zooms the picture digitally (the IP4M-1041B has a fixed lens).
+ */
+@Composable
+private fun ZoomButtons(optical: Boolean, onOptical: (Boolean?) -> Unit, onDigital: (Float) -> Unit) {
+    Column(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).border(1.dp, GlassLine, CircleShape)) {
+        for ((icon, tele) in listOf(Icons.Default.Add to true, Icons.Default.Remove to false)) {
+            Box(
+                Modifier.size(48.dp).then(
+                    if (optical) Modifier.pointerInput(Unit) { awaitEachGesture { awaitFirstDown(); onOptical(tele); waitForUpOrCancellation(); onOptical(null) } }
+                    else Modifier.clickable { onDigital(if (tele) 1.5f else 1 / 1.5f) },
+                ),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, if (tele) "Zoom in" else "Zoom out", tint = Color.White) }
+        }
+    }
+}
+
+/** Saved positions 1 to 4, stacked. Tap to go there, long-press to save the current view. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun Presets(go: (Int) -> Unit, save: (Int) -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (n in 1..4) {
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).border(1.dp, GlassLine, CircleShape)
+                    .combinedClickable(onClick = { go(n) }, onLongClick = { save(n) }),
+                contentAlignment = Alignment.Center,
+            ) { Text("$n", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp) }
+        }
+        Text("hold\nto save", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 10.sp)
+    }
+}
+
+/** See-through fill and edge for everything floating over the picture. */
+private val Glass = Color(0xB3101419)
+private val GlassLine = Color.White.copy(alpha = 0.14f)
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
-}
-
-/**
- * The big Talk button. Tap to start and again to stop, or (with "Hold to talk") hold it down
- * like a walkie-talkie. A ring around it follows your voice level.
- */
-@Composable
-private fun TalkButton(
-    on: Boolean, level: Float, hold: Boolean, supported: Boolean,
-    start: () -> Unit, stop: () -> Unit, size: Dp = 76.dp, showLabel: Boolean = true,
-) {
-    val ring by animateFloatAsState(if (on) 1f + level * 0.5f else 1f, tween(90), label = "voice")
-    // The hold gesture outlives recompositions, so it reads the latest callbacks through these.
-    val onStart by androidx.compose.runtime.rememberUpdatedState(start)
-    val onStop by androidx.compose.runtime.rememberUpdatedState(stop)
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(contentAlignment = Alignment.Center) {
-            if (on) Box(Modifier.size(size).scale(ring).clip(CircleShape).background(Talk.copy(alpha = 0.25f)))
-            Box(
-                Modifier.size(size).clip(CircleShape).background(if (on) Talk else Surface2).border(1.dp, if (on) Talk else Line, CircleShape)
-                    .then(
-                        if (!supported) Modifier
-                        else if (hold) Modifier.pointerInput(Unit) {
-                            awaitEachGesture { awaitFirstDown(); onStart(); waitForUpOrCancellation(); onStop() }
-                        } else Modifier.clickable { if (on) stop() else start() },
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.Mic, "Talk", tint = when { !supported -> TextDim.copy(alpha = 0.4f); on -> Color.Black; else -> TextMain },
-                    modifier = Modifier.size(size * 0.42f))
-            }
-        }
-        if (showLabel) {
-            Spacer(Modifier.height(6.dp))
-            Text(when { !supported -> "No talk"; on -> if (hold) "Talking…" else "Tap to stop"; hold -> "Hold to talk"; else -> "Talk" },
-                color = if (on) Talk else TextDim, fontSize = 12.sp)
-        }
-    }
-}
-
-/**
- * Zoom + and −. With a zoom lens they drive the lens while held; otherwise each tap zooms the
- * picture in or out digitally (the IP4M-1041B has a fixed lens).
- */
-@Composable
-private fun ZoomButtons(optical: Boolean, onOptical: (Boolean?) -> Unit, onDigital: (Float) -> Unit, vertical: Boolean = false) {
-    val shape = CircleShape
-    val buttons = @Composable {
-        // In a vertical stack + goes on top.
-        for ((icon, tele) in if (vertical) listOf(Icons.Default.Add to true, Icons.Default.Remove to false) else listOf(Icons.Default.Remove to false, Icons.Default.Add to true)) {
-            Box(
-                Modifier.size(if (vertical) 48.dp else 54.dp, if (vertical) 48.dp else 44.dp).then(
-                    if (optical) Modifier.pointerInput(Unit) { awaitEachGesture { awaitFirstDown(); onOptical(tele); waitForUpOrCancellation(); onOptical(null) } }
-                    else Modifier.clickable { onDigital(if (tele) 1.5f else 1 / 1.5f) },
-                ),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, if (tele) "Zoom in" else "Zoom out", tint = if (vertical) Color.White else TextMain) }
-        }
-    }
-    val m = Modifier.clip(shape).background(if (vertical) Color.Black.copy(alpha = 0.45f) else Surface2)
-        .border(1.dp, if (vertical) Color.White.copy(alpha = 0.15f) else Line, shape)
-    if (vertical) Column(m) { buttons() } else Row(m) { buttons() }
-}
-
-/** Saved positions 1 to 4. Tap to go there, long-press to save the current view. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun Presets(go: (Int) -> Unit, save: (Int) -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (n in 1..4) {
-                Box(
-                    Modifier.size(36.dp).clip(CircleShape).background(Surface2).border(1.dp, Line, CircleShape)
-                        .combinedClickable(onClick = { go(n) }, onLongClick = { save(n) }),
-                    contentAlignment = Alignment.Center,
-                ) { Text("$n", color = TextMain, fontWeight = FontWeight.Medium) }
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text("Positions · hold to save", color = TextDim, fontSize = 11.sp)
-    }
 }
 
 /**

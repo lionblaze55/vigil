@@ -32,8 +32,15 @@ enum class BackgroundMode(val label: String) {
     PIP("Keep watching in a small window"),
 }
 
+/** How the default camera opens when Vigil starts. */
+enum class StartMode(val label: String) { WATCH("Watching"), LISTEN("Listening") }
+
 /** App-wide settings, edited on the Settings screen. */
 data class AppSettings(
+    /** Camera to open when the app starts, or "" to start on the camera list. */
+    val startCamera: String = "",
+    /** Whether the default camera opens with the picture or sound only. */
+    val startMode: StartMode = StartMode.WATCH,
     /** Leaving the app while watching: stop, or carry on with sound only. */
     val background: BackgroundMode = BackgroundMode.LISTEN,
     /** Hold the Talk button to speak (walkie-talkie). Off: tap once to start, again to stop. */
@@ -99,6 +106,7 @@ class SettingsStore(ctx: Context) {
     fun updateApp(block: (AppSettings) -> AppSettings) {
         val s = block(_app.value)
         prefs.edit()
+            .putString("startCamera", s.startCamera).putString("startMode", s.startMode.name)
             .putString("background", s.background.name).putBoolean("holdToTalk", s.holdToTalk)
             .putBoolean("muteWhileTalking", s.muteWhileTalking).putFloat("talkGain", s.talkGain)
             .putInt("ptzSpeed", s.ptzSpeed).putBoolean("keepScreenOn", s.keepScreenOn)
@@ -120,6 +128,8 @@ class SettingsStore(ctx: Context) {
 
     private fun loadApp() = AppSettings().let { d ->
         AppSettings(
+            startCamera = prefs.getString("startCamera", d.startCamera) ?: "",
+            startMode = enumOr(prefs.getString("startMode", null), d.startMode),
             background = enumOr(prefs.getString("background", null), d.background),
             holdToTalk = prefs.getBoolean("holdToTalk", d.holdToTalk),
             muteWhileTalking = prefs.getBoolean("muteWhileTalking", d.muteWhileTalking),

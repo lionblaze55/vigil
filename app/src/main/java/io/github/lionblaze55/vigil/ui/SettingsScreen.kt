@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import io.github.lionblaze55.vigil.VigilApp
 import io.github.lionblaze55.vigil.data.BackgroundMode
 import io.github.lionblaze55.vigil.data.MotionSource
+import io.github.lionblaze55.vigil.data.StartMode
 import io.github.lionblaze55.vigil.data.StreamQuality
 import io.github.lionblaze55.vigil.record.ClipLibrary
 import io.github.lionblaze55.vigil.update.AppUpdater
@@ -76,6 +77,18 @@ fun SettingsScreen(onBack: () -> Unit) {
             Text("Settings", style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp)) {
+            SectionTitle("Start-up")
+            Card {
+                val cams by app.cameras.cameras.collectAsState()
+                val choices = listOf("") + cams.map { it.id }
+                ChoiceRow("Open on start", null, s.startCamera.takeIf { id -> cams.any { it.id == id } } ?: "", choices,
+                    { id -> cams.firstOrNull { it.id == id }?.name ?: "Camera list" }) { v -> app.settings.updateApp { it.copy(startCamera = v) } }
+                if (s.startCamera.isNotEmpty()) {
+                    Divider()
+                    ChoiceRow("Open it", null, s.startMode, StartMode.entries, { it.label }) { v -> app.settings.updateApp { it.copy(startMode = v) } }
+                }
+            }
+
             SectionTitle("Live view")
             Card {
                 ChoiceRow("When you leave the app", null, s.background, BackgroundMode.entries, { it.label }) { v -> app.settings.updateApp { it.copy(background = v) } }

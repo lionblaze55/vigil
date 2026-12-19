@@ -28,13 +28,14 @@ enum class CameraKind(val label: String, val blurb: String) {
 enum class VideoFit(val label: String) { FIT("Fit"), FILL("Fill (crop)"), STRETCH("Stretch") }
 
 /**
- * The shape of the video window on the live screen. AUTO follows the camera's picture; the others
- * force a shape (useful if a camera reports the wrong one, or to see more on a tall phone).
- * [value] is width / height. In full screen the window is the screen and this is ignored.
+ * The shape of the video window on the live screen. FULL (the default) uses the whole screen with
+ * the controls floating over the picture. AUTO follows the camera's picture shape, and the others
+ * force a shape; those put the window at the top of the screen. [value] is width / height. In
+ * landscape the window is always the whole screen.
  */
 enum class ViewRatio(val label: String, val value: Float?) {
-    AUTO("Auto (camera)", null), WIDE("16:9", 16f / 9f), CLASSIC("4:3", 4f / 3f),
-    SQUARE("1:1", 1f), TALL("3:4", 3f / 4f), CINEMA("21:9", 21f / 9f),
+    FULL("Full screen", null), AUTO("Camera's shape", null), WIDE("16:9", 16f / 9f), CLASSIC("4:3", 4f / 3f),
+    SQUARE("1:1", 1f), TALL("3:4", 3f / 4f),
 }
 
 /** Which of the camera's two streams to use. Main is full resolution, sub is a small, light one. */
@@ -66,10 +67,10 @@ data class CameraConfig(
     val recording: Boolean = false,
     /** The model the camera reported when last tested, like "IP4M-1041B". Shown in the list. */
     val model: String = "",
-    /** How the live picture fills its window (see [VideoFit]). */
-    val fit: VideoFit = VideoFit.FIT,
+    /** How the live picture fills its window (see [VideoFit]). Fill: the camera covers the screen. */
+    val fit: VideoFit = VideoFit.FILL,
     /** The live video window's shape (see [ViewRatio]). */
-    val ratio: ViewRatio = ViewRatio.AUTO,
+    val ratio: ViewRatio = ViewRatio.FULL,
 ) {
     /** True if the camera has enough filled in to connect. */
     val isComplete: Boolean
@@ -133,8 +134,8 @@ data class CameraConfig(
             liveQuality = runCatching { StreamQuality.valueOf(o.optString("liveQuality")) }.getOrDefault(StreamQuality.MAIN),
             recording = o.optBoolean("recording"),
             model = o.optString("model"),
-            fit = enumOr(o.optString("fit"), VideoFit.FIT),
-            ratio = enumOr(o.optString("ratio"), ViewRatio.AUTO),
+            fit = enumOr(o.optString("fit"), VideoFit.FILL),
+            ratio = enumOr(o.optString("ratio"), ViewRatio.FULL),
         )
     }
 }

@@ -41,6 +41,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +84,14 @@ fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
     var test by remember { mutableStateOf<TestResult?>(null) }
     var showPw by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val settings by app.settings.app.collectAsState()
+    var isDefault by remember { mutableStateOf(existing != null && settings.startCamera == existing.id) }
+    fun save() {
+        app.cameras.save(c)
+        // Default camera: set it to this one, or clear it if this one was the default.
+        if (isDefault) app.settings.updateApp { it.copy(startCamera = c.id) }
+        else if (settings.startCamera == c.id) app.settings.updateApp { it.copy(startCamera = "") }
+    }
 
     fun runTest() {
         test = TestResult.Running
@@ -114,7 +123,7 @@ fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextMain) }
             Text(if (existing == null) "Add camera" else "Edit camera", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = { app.cameras.save(c); onDone() }, enabled = c.isComplete) {
+            TextButton(onClick = { save(); onDone() }, enabled = c.isComplete) {
                 Text("Save", color = if (c.isComplete) Accent else TextDim, fontWeight = FontWeight.SemiBold)
             }
         }
@@ -157,6 +166,9 @@ fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
             }
             Text("Saved encrypted on this phone. Vigil only talks to the camera on your network.", color = TextDim, fontSize = 12.sp,
                 modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+
+            Spacer(Modifier.height(12.dp))
+            Card { SwitchRow("Open when Vigil starts", "Makes this the default camera. Change how it opens in Settings", isDefault) { isDefault = it } }
 
             Spacer(Modifier.height(20.dp))
             Row(

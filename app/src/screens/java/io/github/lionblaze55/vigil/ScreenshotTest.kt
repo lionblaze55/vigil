@@ -77,6 +77,17 @@ class ScreenshotTest {
         shoot("live") { LiveScreen(nursery, player(false), PipState(), {}, {}) }
     }
 
+    @Test fun liveMove() {
+        LiveState.status.value = LiveStatus.LIVE
+        shoot("live-move") { LiveScreen(nursery, player(false), PipState(), {}, {}, moveOpen = true) }
+    }
+
+    @Test fun liveCameraShape() {
+        LiveState.status.value = LiveStatus.LIVE
+        val cam = nursery.copy(ratio = io.github.lionblaze55.vigil.data.ViewRatio.AUTO, fit = io.github.lionblaze55.vigil.data.VideoFit.FIT)
+        shoot("live-camera-shape") { LiveScreen(cam, player(false), PipState(), {}, {}, moveOpen = true) }
+    }
+
     @Test fun liveMotion() {
         LiveState.status.value = LiveStatus.LIVE
         RecorderState.set(nursery.id, RecStatus(RecStatus.State.WATCHING, motion = true, writing = true))
@@ -92,7 +103,7 @@ class ScreenshotTest {
     @Config(qualifiers = "w860dp-h400dp-land-xhdpi")
     @Test fun landscape() {
         LiveState.status.value = LiveStatus.LIVE
-        shoot("live-landscape") { LiveScreen(living, LivePlayer(app).apply { preview(living.id, living.name, false) }, PipState(), {}, {}) }
+        shoot("live-landscape") { LiveScreen(living, LivePlayer(app).apply { preview(living.id, living.name, false) }, PipState(), {}, {}, moveOpen = true) }
     }
 
     @Test fun settings() = shoot("settings") { SettingsScreen {} }

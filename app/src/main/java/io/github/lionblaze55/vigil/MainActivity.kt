@@ -45,13 +45,23 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         val app = application as VigilApp
+        // The default camera opens straight away on a fresh start (not when Android recreates the
+        // activity, and not if the camera was removed).
+        val settingsAtStart = app.settings.app.value
+        val start = app.settings.app.value.let { st ->
+            app.cameras.cameras.value.firstOrNull { it.id == st.startCamera && it.isComplete }?.takeIf { savedInstanceState == null }
+        }
         // If Android stopped the recorder (low memory, update), opening the app brings it back.
         RecorderService.sync(this)
 
         setContent {
             VigilTheme {
-                val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
+                val stack = remember { mutableStateListOf<Screen>(Screen.Home).apply { start?.let { add(Screen.Live(it.id)) } } }
                 val player = rememberLivePlayer()
+                // Listening as the start mode: begin in sound only for the default camera.
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    if (start != null && settingsAtStart.startMode == io.github.lionblaze55.vigil.data.StartMode.LISTEN) player.play(start, listen = true)
+                }
                 val cams by app.cameras.cameras.collectAsState()
                 val settings by app.settings.app.collectAsState()
                 fun go(s: Screen) { stack += s }
