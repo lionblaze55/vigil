@@ -1,0 +1,56 @@
+# Troubleshooting
+
+## Can't connect / "Can't reach the camera"
+
+- The phone must be on the same network as the camera (or connected to it by VPN). Mobile data
+  on its own won't reach a camera at home.
+- Check the address: open `http://<camera address>` in the phone's browser. If the camera's
+  login page appears, the address is right.
+- If the address changed after a power cut, give the camera a fixed address in your router.
+- Ports: 80 for HTTP and 554 for RTSP unless you changed them in the camera.
+
+## "The camera didn't accept the username or password"
+
+Use the camera's own login (the one for its web page), usually `admin`. Amcrest cloud accounts
+don't work here. After several wrong passwords, Amcrest cameras lock logins for a while; wait 30
+minutes or restart the camera.
+
+## Picture but no sound
+
+- The camera's audio may be off. Edit the camera, tap Test connection, and if it says the sound
+  is switched off, tap **Turn the camera's sound on**.
+- Check the mute button on the picture and the phone's media volume.
+
+## "This phone can't decode the camera's video"
+
+Older or budget phones may not decode 4MP H.265. Switch the live picture to **Light (sub stream)**
+in the Camera sheet, or set the camera's main stream to H.264.
+
+## The picture is delayed or stutters
+
+Settings › Live view › Delay vs smoothness: lower is closer to real time, higher rides out weak
+Wi-Fi. If the camera is on Wi-Fi, the light stream helps a lot.
+
+## Listening stops with the screen off
+
+- Give Vigil unrestricted battery use: Settings › Recording › Run without battery limits.
+- Some phone makers (Samsung, Xiaomi, OnePlus, Huawei) also have their own app sleeping lists.
+  Take Vigil off them. [dontkillmyapp.com](https://dontkillmyapp.com) has steps for each phone.
+
+## Talk doesn't work
+
+- Talk is for Amcrest and Dahua cameras only.
+- Allow the microphone when Android asks (or in Android's app settings for Vigil).
+- Only one app can talk to the camera at a time. Close the Amcrest app if it's in a talk session.
+- Some doorbells (like the AD410) ignore talk over HTTP; that's a camera limitation.
+
+## Recording shows OFFLINE
+
+The recorder can't reach the camera. It retries by itself with growing gaps (up to a minute).
+Check the camera's address and network. The card shows the reason underneath.
+
+## No motion clips appear
+
+- With "Camera's motion alerts", motion detection must be on in the camera's own settings.
+- Try **Detect on this phone** to see if the camera's events are the problem.
+- Check the loop length isn't tiny and that the storage cap isn't already full of kept clips.

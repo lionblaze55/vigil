@@ -87,7 +87,8 @@ dependencies {
     // Screenshot tests (src/screens/) render every screen with Robolectric. They need large
     // downloads from Maven Central, so they only run with -Pscreens (CI does this).
     if (screens) {
-        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("org.robolectric:robolectric:4.17")
+        testImplementation("org.robolectric:nativeruntime-dist-compat:1.0.17")
         testImplementation("androidx.compose.ui:ui-test-junit4")
         testImplementation("androidx.test:core:1.6.1")
     }

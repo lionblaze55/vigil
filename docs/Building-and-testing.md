@@ -1,0 +1,53 @@
+# Building and testing
+
+## Build
+
+You need JDK 17 or newer and the Android SDK (platform 35). Then:
+
+```
+./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease        # signed if the VIGIL_KEYSTORE variables are set (see Releasing)
+```
+
+Or open the folder in Android Studio.
+
+## Unit tests
+
+```
+./gradlew testDebugUnitTest
+```
+
+They run on the JVM in a few seconds, with no device and no network:
+
+| Test | Covers |
+|---|---|
+| `ProtocolTest` | Digest login (checked against RFC 2617's example), G.711, Amcrest event and config parsing, SDP, ONVIF XML |
+| `RecordingTest` | SPS picture sizes, H.264 FU-A and STAP-A, AAC packets, RTP clock wrap, the motion gate's pre/post-roll and splitting, the loop budget, the motion grid |
+| `RtspIntegrationTest` | A fake camera in the test asks for Digest login and plays real RTP captured from ffmpeg (H.264 + AAC and H.265 + G.711). Every frame must come back whole |
+| `UiLogicTest` | Fit/fill/stretch sizes, joystick directions, the updater's version comparison and release notes |
+
+`RtspIntegrationTest` also writes the rebuilt video to `app/build/rtsp-test/`; `ffprobe` on
+those files should report 75 frames at 1280 × 720.
+
+## Screenshot tests
+
+`app/src/screens/` renders each screen with Robolectric into `app/build/screens/*.png`, with
+still pictures standing in for live video. They download large Robolectric jars, so they only
+run when asked:
+
+```
+./gradlew testDebugUnitTest -Pscreens --tests '*ScreenshotTest*'
+```
+
+The **Screenshots** workflow runs them on every push and publishes the PNGs to the
+`screenshots` branch. The website's images are WebP copies of those (see [Releasing](Releasing.md)).
+
+## Testing with a real camera
+
+Things the tests can't cover: playback, talk and recording on a device. A quick check after
+changes:
+
+1. Add the camera and run Test connection.
+2. Open the live view, pan, zoom, switch to Listen, lock the phone for a minute.
+3. Talk, and listen near the camera.
+4. Turn on Record, walk past the camera, and check the clip in Clips plays with sound.
