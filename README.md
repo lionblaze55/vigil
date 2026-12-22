@@ -2,8 +2,11 @@
 
 Vigil is a free and open-source Android app for your own IP cameras. Watch, listen with the
 screen off, talk through the camera, pan and tilt, and keep a loop of motion recordings, all
-directly over your home network. It's made for the Amcrest IP4M-1041B and works with other
-Amcrest and Dahua cameras and any RTSP camera.
+directly over your home network.
+
+It works with any camera that streams RTSP. ONVIF cameras also get pan, tilt and zoom, and
+Amcrest and Dahua cameras get everything, including two-way talk and the camera's own motion
+alerts.
 
 No cloud, no account, no ads, no trackers.
 
@@ -31,16 +34,16 @@ Needs Android 8.0 or newer.
   the oldest. Before- and after-motion time, clip length, quality, sound, storage cap and the
   motion source are all adjustable. Keep, share or save clips to the gallery.
 - **Camera controls:** night vision and privacy mode on Amcrest and Dahua cameras.
-- **Other cameras:** anything with RTSP can be watched, heard and recorded; ONVIF cameras also get
-  pan, tilt and zoom.
+- **Works with most cameras:** anything with RTSP can be watched, heard and recorded; ONVIF
+  cameras also get pan, tilt and zoom; Amcrest and Dahua cameras get the full set.
 - **Updates:** checks GitHub for new versions and installs them in a tap. You can turn it off.
 
 ## Install
 
 1. Download the APK from [releases](https://github.com/lionblaze55/vigil/releases/latest) on your
    phone and open it.
-2. Tap **Add camera**, choose Amcrest / Dahua, enter the camera's IP address and login, and tap
-   **Test connection**.
+2. Tap **Add camera**, choose the kind (RTSP, ONVIF, or Amcrest / Dahua), enter the camera's
+   address and login, and tap **Test connection**.
 
 See [Getting started](docs/Getting-started.md) for finding the camera's address and setting up
 other brands.
@@ -68,4 +71,8 @@ Vigil is free. If it's useful to you, you can support it on
 
 ## License
 
-[GPL-3.0](LICENSE). Vigil isn't made by or affiliated with Amcrest or Dahua.
+Vigil is [GPL-3.0](LICENSE). It uses open-source libraries under the Apache 2.0 licence; the
+list is in the app under Settings › About › Open-source licences.
+
+Vigil isn't made by or affiliated with any camera maker. Brand names are only used to say which
+cameras it works with.

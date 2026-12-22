@@ -334,7 +334,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     }
     LaunchedEffect(landscape) { overlay = true }
 
-    // Pan/tilt panel: opened from the Move button, like Amcrest View Pro's PTZ panel.
+    // Pan/tilt panel: hidden until you tap Move, so the picture stays clear the rest of the time.
     var ptzOpen by remember { mutableStateOf(moveOpen) }
 
     // Picture-in-picture: just the picture.

@@ -14,10 +14,10 @@ Vigil needs Android 8.0 or newer. It doesn't need Google Play Services.
 Vigil connects straight to the camera, so your phone has to be on the same network (or reach it
 through a VPN). You need the camera's IP address:
 
-- **Router:** your router's admin page lists connected devices. Look for the Amcrest or the
-  camera's serial number.
-- **Amcrest View Pro / Amcrest Smart Home app:** Device settings › Device info (or Network).
-- **Amcrest IP Config tool** on a computer finds every Amcrest camera on the network.
+- **Router:** your router's admin page lists connected devices. Look for the camera's brand or
+  serial number.
+- **The camera maker's app** usually shows it under the device's settings or network info.
+- **ONVIF Device Manager** (free, for Windows) finds ONVIF cameras on the network.
 
 If the camera is plugged in with a network cable, use that **wired** address. It's steadier than
 Wi-Fi. It's a good idea to give the camera a fixed address (a DHCP reservation in your router),
@@ -26,10 +26,14 @@ so it doesn't change after a power cut.
 ## Add the camera
 
 1. Tap **Add camera**.
-2. Choose the kind. For the IP4M-1041B and other Amcrest or Dahua cameras, choose
-   **Amcrest / Dahua**.
-3. Enter a name, the IP address, the username (usually `admin`) and the camera's password.
-   The ports default to 80 (HTTP) and 554 (RTSP), which is right unless you changed them.
+2. Choose the kind:
+   - **RTSP camera** for anything with an RTSP stream. You paste its stream address
+     ([Other cameras](Other-cameras.md) lists the usual ones by brand).
+   - **ONVIF camera** for most brands, if you want pan, tilt and zoom too.
+   - **Amcrest / Dahua** for those cameras and other Dahua-made models. Only the IP address is
+     needed, and you get every feature.
+3. Enter a name, the address, the username (often `admin`) and the camera's password. For
+   Amcrest / Dahua the ports default to 80 (HTTP) and 554 (RTSP).
 4. Tap **Test connection**. Vigil logs in and shows the model, firmware, the video codec and
    whether the camera's sound is on. If the sound is off, tap **Turn the camera's sound on**.
 5. Tap **Save**.

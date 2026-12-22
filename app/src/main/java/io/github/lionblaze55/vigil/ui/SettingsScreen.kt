@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.lionblaze55.vigil.VigilApp
 import io.github.lionblaze55.vigil.data.BackgroundMode
 import io.github.lionblaze55.vigil.data.MotionSource
@@ -64,6 +65,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var release by remember { mutableStateOf<AppUpdater.Release?>(null) }
     var checking by remember { mutableStateOf(false) }
+    var licenses by remember { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) } // bumps to refresh the "last checked" line
     val used by produceState(0L, r) { value = withContext(Dispatchers.IO) { ClipLibrary.totalBytes(ctx) } }
     val pm = ctx.getSystemService(PowerManager::class.java)
@@ -192,12 +194,17 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Row2("Source code", "github.com/lionblaze55/vigil", onClick = { open("https://github.com/lionblaze55/vigil") })
                 Divider()
                 Row2("Support development", "ko-fi.com/lionblaze55", onClick = { open("https://ko-fi.com/lionblaze55") })
+                Divider()
+                Row2("Open-source licences", "The libraries Vigil is built on", onClick = { licenses = true })
             }
+            Text("Vigil isn't made by or affiliated with any camera maker. Brand names are only used to say which cameras it works with.",
+                color = TextDim, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 12.dp))
             Spacer(Modifier.height(32.dp))
         }
     }
 
     release?.let { UpdateDialog(it, showNever = false, onDismiss = { release = null }) }
+    if (licenses) LicensesDialog { licenses = false }
 }
 
 private fun minutes(m: Int) = if (m < 60) "$m min" else if (m % 60 == 0) "${m / 60} h" else "${m / 60} h ${m % 60} min"

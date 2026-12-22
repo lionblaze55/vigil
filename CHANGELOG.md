@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4
+- Open-source licences screen (Settings › About), with the full Apache 2.0 text for the
+  libraries Vigil uses.
+- Vigil is now described as an app for any RTSP camera, with ONVIF and Amcrest/Dahua extras,
+  in the app, the website, the README and the wiki. Adding a camera starts on the general RTSP
+  kind.
+- A note that Vigil isn't affiliated with any camera maker, in the app, on the site and in the
+  README.
+
 ## 0.1.3
 - Fixed the picture staying black after switching apps or turning the screen off and on. Coming
   back from sound only now restarts the stream with video, because the RTSP player doesn't

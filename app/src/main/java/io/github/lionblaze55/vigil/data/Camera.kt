@@ -1,12 +1,12 @@
 /*
  * A camera as Vigil stores it, and the stream addresses built from it.
  *
- * Three kinds of camera:
- *   AMCREST  Amcrest and Dahua cameras (the IP4M-1041B and its many siblings). Vigil knows their
- *            HTTP API, so you get pan/tilt, presets, two-way talk, the camera's own motion events,
- *            night vision and privacy mode. Only the IP address and login are needed.
- *   ONVIF    Any ONVIF camera: you paste its RTSP address, and pan/tilt/zoom goes through ONVIF.
- *   RTSP     Anything else that streams RTSP: watch, listen and record. No camera controls.
+ * Three kinds of camera, from most general to most complete:
+ *   RTSP     Anything that streams RTSP: watch, listen and record. No camera controls.
+ *   ONVIF    Most brands: you paste its RTSP address, and pan/tilt/zoom goes through ONVIF.
+ *   AMCREST  Amcrest and Dahua cameras (like the IP4M-1041B) and other Dahua-made models. Vigil
+ *            knows their HTTP API, so you get pan/tilt, presets, two-way talk, the camera's own
+ *            motion events, night vision and privacy mode. Only the IP address and login are needed.
  */
 package io.github.lionblaze55.vigil.data
 
@@ -16,9 +16,9 @@ import java.util.UUID
 
 /** What Vigil knows how to control on a camera. See the file comment. */
 enum class CameraKind(val label: String, val blurb: String) {
-    AMCREST("Amcrest / Dahua", "Pan/tilt, presets, talk, motion events, night vision"),
-    ONVIF("ONVIF camera", "Stream plus pan/tilt/zoom over ONVIF"),
-    RTSP("Other RTSP camera", "Watch, listen and record"),
+    RTSP("RTSP camera", "Any camera with an RTSP stream: watch, listen and record"),
+    ONVIF("ONVIF camera", "Most brands: the stream plus pan, tilt and zoom over ONVIF"),
+    AMCREST("Amcrest / Dahua", "Every feature: pan/tilt, positions, talk, the camera's motion alerts, night vision"),
 }
 
 /**
@@ -48,7 +48,7 @@ enum class StreamQuality(val label: String) { MAIN("High (main stream)"), SUB("L
 data class CameraConfig(
     val id: String = UUID.randomUUID().toString(),
     val name: String = "Camera",
-    val kind: CameraKind = CameraKind.AMCREST,
+    val kind: CameraKind = CameraKind.RTSP,
     /** IP address or host name, like 192.168.1.50. Use the camera's wired (Ethernet) address. */
     val host: String = "",
     val httpPort: Int = 80,

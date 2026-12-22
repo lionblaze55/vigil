@@ -27,6 +27,9 @@ it for much smaller clips.
 
 ## ONVIF
 
+Vigil uses standard ONVIF calls, but it hasn't been through ONVIF's conformance testing, so it
+isn't "ONVIF certified" and different brands may behave a little differently.
+
 The ONVIF port is usually 80, but some brands use 8000, 8080 or 2020 (Tapo). ONVIF logins are
 time-sensitive: if the camera's clock is far off, it refuses the login. Setting the camera's time
 (or turning on NTP) fixes that. Some cameras need ONVIF switched on, or an ONVIF user created, in

@@ -1,14 +1,14 @@
 # Vigil wiki
 
 Vigil is a free, open-source Android app for watching, listening to and talking through your own
-IP cameras over your home network. It was built for the **Amcrest IP4M-1041B** and supports the
-full feature set of Amcrest and Dahua cameras. It also works with any camera that streams RTSP.
+IP cameras over your home network. It works with any camera that streams RTSP. ONVIF cameras also
+get pan, tilt and zoom, and Amcrest and Dahua cameras get the full feature set, including talk.
 
 ## Using Vigil
 
 - [Getting started](Getting-started.md): install, find your camera's address, add it.
-- [Amcrest IP4M-1041B](Amcrest-IP4M-1041B.md): what works on this model and the camera settings worth checking.
-- [Other cameras](Other-cameras.md): ONVIF and plain RTSP cameras, and their stream addresses.
+- [Other cameras](Other-cameras.md): ONVIF and RTSP cameras from any brand, and their stream addresses.
+- [Amcrest IP4M-1041B](Amcrest-IP4M-1041B.md): the most complete example, with the camera settings worth checking.
 - [Live view](Live-view.md): the controls, zoom, fit and shape, full screen and picture-in-picture.
 - [Listening and talk](Listening-and-talk.md): sound only with the screen off, and two-way talk.
 - [Motion recording](Motion-recording.md): how the loop works and what every setting does.
@@ -22,7 +22,7 @@ full feature set of Amcrest and Dahua cameras. It also works with any camera tha
 
 ## At a glance
 
-| | Amcrest / Dahua | ONVIF | Other RTSP |
+| | Amcrest / Dahua | ONVIF | RTSP |
 |---|---|---|---|
 | Watch and listen | Yes | Yes | Yes |
 | Listen with the screen off | Yes | Yes | Yes |
@@ -34,3 +34,6 @@ full feature set of Amcrest and Dahua cameras. It also works with any camera tha
 | Night vision, privacy mode | Yes | No | No |
 
 Pinch-to-zoom on the picture works on every camera.
+
+Vigil isn't made by or affiliated with any camera maker. Brand names are only used to say which
+cameras it works with.

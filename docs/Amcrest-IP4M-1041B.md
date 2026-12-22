@@ -1,7 +1,8 @@
 # Amcrest IP4M-1041B
 
 The IP4M-1041B (Amcrest ProHD 4MP indoor pan/tilt, black; the white one is the IP4M-1041W) is the
-camera Vigil was built around. Everything in Vigil works with it.
+most complete example of what Vigil can do: everything works with it. Most other Amcrest and
+Dahua cameras behave the same way.
 
 | Feature | How Vigil does it |
 |---|---|
@@ -43,3 +44,6 @@ Most Amcrest, Dahua, Lorex and other Dahua-made cameras use the same API, so the
 works. Vigil asks the camera what its motor can do when you open the live view, so cameras with a
 zoom lens get lens zoom, and fixed cameras don't show the pan/tilt pad. Doorbells and NVR
 channels work for viewing; set the **Channel** field for NVRs.
+
+Vigil isn't made by or affiliated with Amcrest or Dahua. Their names are only used to say which
+cameras it works with.

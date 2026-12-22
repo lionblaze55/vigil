@@ -33,7 +33,7 @@ app/src/main/java/io/github/lionblaze55/vigil/
 │   ├── ClipWriter.kt       MP4 writing with MediaMuxer; G.711 → AAC
 │   └── ClipLibrary.kt      files, names and the loop budget
 ├── update/AppUpdater.kt    GitHub release check, download, install (shared with Aquilo)
-└── ui/                     Compose screens and parts
+└── ui/                     Compose screens and parts (Licenses.kt: the open-source licences screen)
 ```
 
 ## Live view: two paths

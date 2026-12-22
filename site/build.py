@@ -39,8 +39,8 @@ REPO_URL = f"https://github.com/{REPO}"
 WIKI = [
     ("Home", "Overview"),
     ("Getting-started", "Getting started"),
-    ("Amcrest-IP4M-1041B", "Amcrest IP4M-1041B"),
     ("Other-cameras", "Other cameras"),
+    ("Amcrest-IP4M-1041B", "Amcrest IP4M-1041B"),
     ("Live-view", "Live view"),
     ("Listening-and-talk", "Listening and talk"),
     ("Motion-recording", "Motion recording"),
