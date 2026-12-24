@@ -8,7 +8,7 @@ Dahua cameras behave the same way.
 |---|---|
 | Live picture | RTSP, main stream (up to 2688 × 1520, H.264 or H.265) or the light sub stream |
 | Sound | The camera's microphone, in the RTSP stream (AAC or G.711) |
-| Two-way talk | Your voice as G.711 A-law, sent to `audio.cgi` over HTTP |
+| Two-way talk | Your voice over the RTSP speaker channel, or `audio.cgi` over HTTP as a fallback |
 | Pan and tilt | `ptz.cgi`, eight directions, speed set in Settings |
 | Zoom | The lens is fixed, so zoom is digital: pinch, double-tap or + / − |
 | Saved positions | Presets 1 to 4 (`GotoPreset`, `SetPreset`) |

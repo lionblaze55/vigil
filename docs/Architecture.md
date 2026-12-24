@@ -13,14 +13,15 @@ app/src/main/java/io/github/lionblaze55/vigil/
 │   └── Stores.kt        settings and camera stores; passwords encrypted with the Keystore
 ├── net/                 HTTP to cameras
 │   ├── DigestAuth.kt    HTTP Digest login (cameras use it for HTTP and RTSP)
-│   └── CameraHttp.kt    GET, long-lived streams, and the talk upload
+│   └── CameraHttp.kt    GET, long-lived streams, and the HTTP talk upload
 ├── camera/              camera controls behind one interface
 │   ├── CameraDriver.kt  the interface and its capability flags
 │   ├── AmcrestDriver.kt Amcrest/Dahua CGI API: PTZ, events, talk, night, privacy
+│   ├── TalkSinks.kt     the two ways to the speaker: RTSP backchannel and HTTP
 │   └── OnvifDriver.kt   ONVIF SOAP: PTZ and snapshots
 ├── live/                watching and listening
 │   ├── LiveService.kt   MediaSessionService with ExoPlayer (keeps audio going screen-off)
-│   ├── Talk.kt          mic → G.711 → camera speaker
+│   ├── Talk.kt          mic → camera speaker, and the speaker test
 │   └── G711.kt          A-law / u-law
 ├── record/              motion recording
 │   ├── RecorderService.kt  foreground service, one CameraRecorder per camera

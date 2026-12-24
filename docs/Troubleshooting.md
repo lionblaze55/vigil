@@ -48,9 +48,13 @@ Wi-Fi. If the camera is on Wi-Fi, the light stream helps a lot.
 ## Talk doesn't work
 
 - Talk is for Amcrest and Dahua cameras only.
+- Run **Test the camera's speaker** in Camera settings on the live screen. If the three beeps don't
+  play, switch **Talk through** to the other method and test again
+  ([Testing the speaker](Listening-and-talk.md#testing-the-speaker)).
 - Allow the microphone when Android asks (or in Android's app settings for Vigil).
 - Only one app can talk to the camera at a time. Close the Amcrest app if it's in a talk session.
-- Some doorbells (like the AD410) ignore talk over HTTP; that's a camera limitation.
+- Some firmware (the AD410 doorbell's, for one) accepts talk over HTTP and never plays it. Use the
+  RTSP speaker channel there.
 
 ## Recording shows OFFLINE
 

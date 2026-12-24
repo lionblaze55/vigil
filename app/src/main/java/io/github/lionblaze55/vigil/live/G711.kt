@@ -32,6 +32,16 @@ object G711 {
         return (if (v and 0x80 != 0) t else -t).toShort()
     }
 
+    /** One 16-bit PCM sample to u-law. */
+    fun linearToUlaw(pcm: Short): Byte {
+        var s = pcm.toInt()
+        val sign = if (s < 0) 0x80 else 0
+        if (s < 0) s = -s
+        s = minOf(s, 32635) + 0x84 // the codec's bias, which makes the segments powers of two
+        val seg = (31 - Integer.numberOfLeadingZeros(s)) - 7
+        return (sign or (seg shl 4) or ((s shr (seg + 3)) and 0x0F)).inv().toByte()
+    }
+
     /** One u-law byte to 16-bit PCM. */
     fun ulawToLinear(u: Byte): Short {
         val v = (u.toInt() and 0xFF).inv() and 0xFF
@@ -39,7 +49,4 @@ object G711 {
         t = t shl ((v and 0x70) shr 4)
         return (if (v and 0x80 != 0) 0x84 - t else t - 0x84).toShort()
     }
-
-    /** Encodes [n] samples of [pcm] into [out] (which must hold at least [n] bytes). */
-    fun encodeAlaw(pcm: ShortArray, n: Int, out: ByteArray) { for (i in 0 until n) out[i] = linearToAlaw(pcm[i]) }
 }

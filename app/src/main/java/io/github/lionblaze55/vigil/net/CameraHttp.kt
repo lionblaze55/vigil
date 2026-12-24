@@ -10,8 +10,9 @@ package io.github.lionblaze55.vigil.net
 
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.net.URL
 import java.util.Base64
 
@@ -55,28 +56,28 @@ class CameraHttp(
     fun openStream(path: String, readTimeoutMs: Int): HttpURLConnection = open("GET", path, 8_000, readTimeoutMs)
 
     /**
-     * Starts a POST to [path] whose body is written over time (two-way talk). Returns the
-     * connection and its output stream; close the stream, then disconnect, to finish.
+     * Starts a POST to [path] whose body is written over time (talk over HTTP). Returns the
+     * socket: write the body to it, and close it to finish.
      *
-     * Dahua firmware expects a Content-Length up front and ignores chunked uploads, so like the
-     * official apps we announce a huge length ([declaredLength]) and simply stop sending when done.
+     * The API wants a Content-Length up front and doesn't take chunked uploads, so a huge length is
+     * announced and sending simply stops when done (its own documentation does the same). A plain
+     * socket is used because HttpURLConnection won't let us read an early refusal while uploading.
      */
-    fun openUpload(path: String, contentType: String, declaredLength: Long = 9_999_999L): Pair<HttpURLConnection, OutputStream> {
-        // Make sure we have a fresh challenge first; an upload can't be retried after a 401
-        // because its body has already been streamed.
-        if (!basicOnly) refreshChallenge()
-        val conn = (URL(base + path).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = 8_000
-            readTimeout = 0
-            useCaches = false
-            setFixedLengthStreamingMode(declaredLength)
-            setRequestProperty("Content-Type", contentType)
-            setRequestProperty("Connection", "keep-alive")
-            authHeader("POST", path)?.let { setRequestProperty("Authorization", it) }
+    fun openUpload(path: String, contentType: String, declaredLength: Long = 9_999_999L): Socket {
+        // An empty POST first, to get a login challenge: the real body can't be sent twice.
+        val probe = post(path, contentType, 0)
+        try {
+            probe.soTimeout = 8_000
+            val head = probe.getInputStream().bufferedReader().lineSequence().takeWhile { it.isNotEmpty() }.toList()
+            if (head.firstOrNull()?.contains(" 401") == true) {
+                val auth = head.firstOrNull { it.startsWith("WWW-Authenticate:", ignoreCase = true) }?.substringAfter(':')?.trim()
+                DigestChallenge.parse(auth)?.let { challenge = it; basicOnly = false }
+                    ?: run { if (auth?.startsWith("Basic", ignoreCase = true) == true) basicOnly = true }
+            }
+        } finally {
+            probe.close()
         }
-        return conn to conn.outputStream
+        return post(path, contentType, declaredLength)
     }
 
     // ---- internals ----
@@ -110,20 +111,19 @@ class CameraHttp(
         throw AuthException("The camera didn't accept the username or password")
     }
 
-    /** Fetches a fresh Digest challenge by making a cheap request that the camera will 401. */
-    private fun refreshChallenge() {
-        val conn = (URL("$base/cgi-bin/magicBox.cgi?action=getDeviceType").openConnection() as HttpURLConnection)
+    /** Connects and sends the headers of a POST announcing [length] bytes, logged in if we can be. */
+    private fun post(path: String, contentType: String, length: Long): Socket {
+        val socket = Socket()
         try {
-            conn.connectTimeout = 8_000; conn.readTimeout = 8_000
-            if (conn.responseCode == 401) {
-                val h = conn.getHeaderField("WWW-Authenticate")
-                DigestChallenge.parse(h)?.let { challenge = it } ?: run { if (h?.startsWith("Basic", true) == true) basicOnly = true }
-            }
-            conn.errorStream?.close()
-        } catch (_: IOException) {
-            // Fall through: the upload itself will report the real problem.
-        } finally {
-            conn.disconnect()
+            socket.connect(InetSocketAddress(host, port), 8_000)
+            socket.tcpNoDelay = true
+            val auth = authHeader("POST", path)?.let { "Authorization: $it\r\n" }.orEmpty()
+            socket.getOutputStream().write(("POST $path HTTP/1.1\r\nHost: $host:$port\r\n$auth" +
+                "Content-Type: $contentType\r\nContent-Length: $length\r\n\r\n").toByteArray())
+            return socket
+        } catch (e: IOException) {
+            socket.close()
+            throw e
         }
     }
 

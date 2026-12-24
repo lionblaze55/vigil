@@ -157,6 +157,7 @@ import io.github.lionblaze55.vigil.camera.driverFor
 import io.github.lionblaze55.vigil.data.BackgroundMode
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.data.StreamQuality
+import io.github.lionblaze55.vigil.data.TalkPath
 import io.github.lionblaze55.vigil.data.VideoFit
 import io.github.lionblaze55.vigil.data.ViewRatio
 import io.github.lionblaze55.vigil.live.LiveState
@@ -189,7 +190,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     // Always the saved version, so fit/shape/record changes show up immediately.
     val cam = app.cameras.cameras.collectAsState().value.firstOrNull { it.id == camIn.id } ?: camIn
     val scope = rememberCoroutineScope()
-    val controls = remember(cam.id, cam.host, cam.user, cam.password, cam.mainUrl) { CameraControls(driverFor(cam), scope) }
+    val controls = remember(cam.id, cam.host, cam.user, cam.password, cam.mainUrl, cam.talkPath) { CameraControls(driverFor(cam), scope) }
     val caps = controls.driver.caps
     val status by LiveState.status.collectAsState()
     val liveError by LiveState.error.collectAsState()
@@ -201,8 +202,12 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     // ---- start playing, and decide what happens when the app goes to the background ----
     LaunchedEffect(cam.id) {
         if (player.cameraId != cam.id || !player.playing) player.play(cam, listen = false)
-        // Probe once so caps (like optical zoom) match this exact model.
+    }
+    // Probe each new driver once, so caps (like optical zoom) match this exact model. Changing
+    // Talk through makes a new driver too, with the camera sheet still open: refill its values.
+    LaunchedEffect(controls) {
         withContext(Dispatchers.IO) { runCatching { controls.driver.probe() } }
+        if (sheet) controls.loadCameraSettings()
     }
     pip.allowed = !player.listenOnly && settings.background == BackgroundMode.PIP
     pip.aspect = cam.ratio.value ?: player.aspect
@@ -239,17 +244,25 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
     var talk by remember { mutableStateOf<TalkSession?>(null) }
     val silence = remember { MutableStateFlow(0f) }
     val talkLevel by (talk?.level ?: silence).collectAsState()
+    val notReady = remember { MutableStateFlow(false) }
+    val talkReady by (talk?.ready ?: notReady).collectAsState()
+    var unmuteAfterTalk by remember { mutableStateOf(false) }
     fun stopTalk() {
+        if (talk == null) return
         talk?.stop(); talk = null
-        if (settings.muteWhileTalking) player.mute(false)
+        // Only undo our own mute: if you'd muted the camera yourself, it stays muted.
+        if (unmuteAfterTalk) { player.mute(false); unmuteAfterTalk = false }
     }
     fun startTalk() {
         if (talk != null) return
-        if (settings.muteWhileTalking) player.mute(true)
-        talk = TalkSession(controls.driver, settings.talkGain) { e ->
+        if (settings.muteWhileTalking && !player.muted) { player.mute(true); unmuteAfterTalk = true }
+        var session: TalkSession? = null
+        session = TalkSession(controls.driver, settings.talkGain) { e ->
             controls.error.value = "Talk failed: ${e.message ?: "the camera didn't answer"}"
-            scope.launch { stopTalk() }
-        }.also { it.start() }
+            scope.launch { if (talk === session) stopTalk() }
+        }
+        talk = session
+        session.start()
     }
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) startTalk() else controls.error.value = "Talk needs the microphone permission"
@@ -258,7 +271,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startTalk()
         else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
-    DisposableEffect(Unit) { onDispose { talk?.stop() } }
+    DisposableEffect(Unit) { onDispose { stopTalk() } } // also gives the camera's sound back
 
     // ---- record ----
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -408,7 +421,7 @@ fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: (
                         StripButton(Icons.Default.Headphones, if (player.listenOnly) "Listening" else "Listen", active = player.listenOnly) {
                             player.listen(!player.listenOnly); touched++
                         }
-                        TalkButton(talk != null, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk)
+                        TalkButton(talk != null, talkReady, talkLevel, settings.holdToTalk, caps.talk, ::talkPressed, ::stopTalk)
                         StripButton(Icons.Default.FiberManualRecord, if (cam.recording) "Recording" else "Record", active = cam.recording, tint = Danger) {
                             toggleRecord(); touched++
                         }
@@ -636,9 +649,10 @@ private fun StatusNote(text: String, modifier: Modifier) {
 /**
  * The Talk button, raised in the middle of the control strip. Tap to start and again to stop,
  * or (with "Hold to talk") hold it down like a walkie-talkie. A ring follows your voice level.
+ * Until [ready] the camera is still being connected, so wait for the label before speaking.
  */
 @Composable
-private fun TalkButton(on: Boolean, level: Float, hold: Boolean, supported: Boolean, start: () -> Unit, stop: () -> Unit, size: Dp = 60.dp) {
+private fun TalkButton(on: Boolean, ready: Boolean, level: Float, hold: Boolean, supported: Boolean, start: () -> Unit, stop: () -> Unit, size: Dp = 60.dp) {
     val ring by animateFloatAsState(if (on) 1f + level * 0.5f else 1f, tween(90), label = "voice")
     // The hold gesture outlives recompositions, so it reads the latest callbacks through these.
     val onStart by rememberUpdatedState(start)
@@ -651,7 +665,12 @@ private fun TalkButton(on: Boolean, level: Float, hold: Boolean, supported: Bool
                     .border(1.dp, if (on) Talk else Color.White.copy(alpha = 0.25f), CircleShape)
                     .then(
                         if (!supported) Modifier
-                        else if (hold) Modifier.pointerInput(Unit) { awaitEachGesture { awaitFirstDown(); onStart(); waitForUpOrCancellation(); onStop() } }
+                        else if (hold) Modifier.pointerInput(Unit) { awaitEachGesture {
+                            // Until the finger lifts, even if it slides off the button.
+                            awaitFirstDown()
+                            onStart()
+                            try { do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed }) } finally { onStop() }
+                        } }
                         else Modifier.clickable { if (on) stop() else start() },
                     ),
                 contentAlignment = Alignment.Center,
@@ -661,7 +680,7 @@ private fun TalkButton(on: Boolean, level: Float, hold: Boolean, supported: Bool
             }
         }
         Spacer(Modifier.height(3.dp))
-        Text(when { !supported -> "No talk"; on -> if (hold) "Talking…" else "Tap to stop"; hold -> "Hold to talk"; else -> "Talk" },
+        Text(when { !supported -> "No talk"; on && !ready -> "Connecting…"; on -> if (hold) "Talking…" else "Tap to stop"; hold -> "Hold to talk"; else -> "Talk" },
             color = if (on) Talk else Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1)
     }
 }
@@ -765,6 +784,11 @@ private fun CameraSheet(
             ChoiceRow("Shape", null, cam.ratio, ViewRatio.entries, { it.label }) { r -> save { it.copy(ratio = r) } }
             if (caps.nightVision) ChoiceRow("Night vision", night?.label ?: "…", night ?: NightMode.AUTO, NightMode.entries, { it.label }, controls::setNight)
             if (caps.privacyMode) SwitchRow("Privacy mode", "Turns the lens away and stops the picture", privacy == true) { controls.setPrivacy(it) }
+            if (caps.talk) {
+                val test by controls.speakerTest.collectAsState()
+                Row2("Test the camera's speaker", test ?: "Plays three beeps through the camera", onClick = controls::testSpeaker)
+                ChoiceRow("Talk through", null, cam.talkPath, TalkPath.entries, { it.label }) { p -> save { it.copy(talkPath = p) } }
+            }
             Row2("Edit camera", "Address, login, name", onClick = onEdit)
         }
     }

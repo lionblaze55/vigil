@@ -24,6 +24,7 @@ They run on the JVM in a few seconds, with no device and no network:
 | `ProtocolTest` | Digest login (checked against RFC 2617's example), G.711, Amcrest event and config parsing, SDP, ONVIF XML |
 | `RecordingTest` | SPS picture sizes, H.264 FU-A and STAP-A, AAC packets, RTP clock wrap, the motion gate's pre/post-roll and splitting, the loop budget, the motion grid |
 | `RtspIntegrationTest` | A fake camera in the test asks for Digest login and plays real RTP captured from ffmpeg (H.264 + AAC and H.265 + G.711). Every frame must come back whole |
+| `TalkTest` | Fake cameras with a speaker take the speaker test's beeps over RTSP (G.711 and L16) and HTTP, with Digest login. The decoded audio must match. Also refusals, and G.711 against ffmpeg |
 | `UiLogicTest` | Fit/fill/stretch sizes, joystick directions, the updater's version comparison and release notes |
 
 `RtspIntegrationTest` also writes the rebuilt video to `app/build/rtsp-test/`; `ffprobe` on

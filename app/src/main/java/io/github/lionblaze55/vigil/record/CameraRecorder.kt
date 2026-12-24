@@ -106,7 +106,7 @@ class CameraRecorder(
             ?: throw UnsupportedOperationException(
                 if (tracks.any { it.media == "video" }) "Only H.264 and H.265 video can be recorded" else "The stream has no video")
         val aTrack = if (!rec.audio) null else tracks.firstOrNull {
-            it.media == "audio" && (it.codec == "MPEG4-GENERIC" || it.codec == "PCMA" || it.codec == "PCMU")
+            it.media == "audio" && it.direction != "sendonly" && (it.codec == "MPEG4-GENERIC" || it.codec == "PCMA" || it.codec == "PCMU")
         }
         runInterruptible(Dispatchers.IO) {
             client.setup(vTrack, 0)

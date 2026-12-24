@@ -12,6 +12,7 @@ package io.github.lionblaze55.vigil.data
 
 import android.net.Uri
 import org.json.JSONObject
+import java.net.URLEncoder
 import java.util.UUID
 
 /** What Vigil knows how to control on a camera. See the file comment. */
@@ -37,6 +38,9 @@ enum class ViewRatio(val label: String, val value: Float?) {
     FULL("Full screen", null), AUTO("Camera's shape", null), WIDE("16:9", 16f / 9f), CLASSIC("4:3", 4f / 3f),
     SQUARE("1:1", 1f), TALL("3:4", 3f / 4f),
 }
+
+/** How your voice gets to the camera's speaker (Amcrest/Dahua). See camera/TalkSinks.kt. */
+enum class TalkPath(val label: String) { AUTO("Automatic"), RTSP("RTSP speaker channel"), HTTP("HTTP (older cameras)") }
 
 /** Which of the camera's two streams to use. Main is full resolution, sub is a small, light one. */
 enum class StreamQuality(val label: String) { MAIN("High (main stream)"), SUB("Light (sub stream)") }
@@ -71,6 +75,8 @@ data class CameraConfig(
     val fit: VideoFit = VideoFit.FILL,
     /** The live video window's shape (see [ViewRatio]). */
     val ratio: ViewRatio = ViewRatio.FULL,
+    /** How talk reaches the speaker (see [TalkPath]). */
+    val talkPath: TalkPath = TalkPath.AUTO,
 ) {
     /** True if the camera has enough filled in to connect. */
     val isComplete: Boolean
@@ -93,17 +99,22 @@ data class CameraConfig(
      * Only what matters to the recorder: changing how the live view looks (fit, shape, live
      * quality) or the reported model doesn't restart a recording in progress.
      */
-    fun recorderKey(): CameraConfig = copy(fit = VideoFit.FILL, ratio = ViewRatio.FULL, liveQuality = StreamQuality.MAIN, model = "")
+    fun recorderKey(): CameraConfig = copy(fit = VideoFit.FILL, ratio = ViewRatio.FULL, liveQuality = StreamQuality.MAIN, model = "", talkPath = TalkPath.AUTO)
 
     /** True if this camera has a separate sub stream. */
     val hasSubStream: Boolean get() = kind == CameraKind.AMCREST || subUrl.isNotBlank()
+
+    /** The RTSP address to open the speaker track on. [onvif] asks for the ONVIF flavour of the stream. */
+    fun talkUrl(onvif: Boolean): String = rtspUrl(StreamQuality.MAIN) + if (onvif) "&unicast=true&proto=Onvif" else ""
 
     /** Host for HTTP/ONVIF control: the Amcrest host, or the host part of the RTSP address. */
     val controlHost: String
         get() = if (kind == CameraKind.AMCREST) host else runCatching { Uri.parse(mainUrl).host }.getOrNull().orEmpty()
 
     /** `user:password`, percent-encoded so passwords with @ or : don't break the address. */
-    private fun userInfo() = Uri.encode(user) + ":" + Uri.encode(password)
+    private fun userInfo() = percentEncode(user) + ":" + percentEncode(password)
+
+    private fun percentEncode(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     /** [url] with this camera's login added, unless it already has one. */
     private fun withLogin(url: String): String {
@@ -121,7 +132,7 @@ data class CameraConfig(
         .put("httpPort", httpPort).put("rtspPort", rtspPort).put("user", user).put("channel", channel)
         .put("mainUrl", mainUrl).put("subUrl", subUrl).put("liveQuality", liveQuality.name)
         .put("recording", recording).put("model", model)
-        .put("fit", fit.name).put("ratio", ratio.name)
+        .put("fit", fit.name).put("ratio", ratio.name).put("talkPath", talkPath.name)
 
     companion object {
         /** Reads what [toJson] wrote. Unknown or missing values get their defaults. */
@@ -142,6 +153,7 @@ data class CameraConfig(
             model = o.optString("model"),
             fit = enumOr(o.optString("fit"), VideoFit.FILL),
             ratio = enumOr(o.optString("ratio"), ViewRatio.FULL),
+            talkPath = enumOr(o.optString("talkPath"), TalkPath.AUTO),
         )
     }
 }

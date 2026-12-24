@@ -50,10 +50,14 @@ data class ProbeResult(
     val caps: Caps = Caps(),
 )
 
-/** A one-way voice link to the camera's speaker. Write G.711 A-law bytes at 8 kHz, then close. */
+/** A one-way voice link to the camera's speaker. Write mono 16-bit PCM at [rate], then close. */
 interface TalkSink {
-    /** Sends [len] bytes of A-law audio. Blocks while the network catches up. */
-    fun write(alaw: ByteArray, len: Int)
+    /** Samples per second the camera wants. */
+    val rate: Int
+    /** How the audio travels, for the speaker test's result, like "RTSP, PCMA 8000 Hz". */
+    val via: String
+    /** Encodes and sends [len] samples. Throws IOException if the camera hung up or refused. */
+    fun write(pcm: ShortArray, len: Int)
     fun close()
 }
 

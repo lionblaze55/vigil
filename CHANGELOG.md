@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.5
+- Talk now uses the camera's RTSP speaker channel, and only falls back to the old HTTP way if the
+  camera doesn't have one. Some cameras accept audio over HTTP without an error and never play it.
+- New speaker test in Camera settings: plays three beeps through the camera and says how they were
+  sent. Next to it, Talk through lets you pick the method yourself.
+- Talk says "Connecting…" until your voice is really going out, and now reports it when the camera
+  refuses or drops the audio, or when Android is blocking the microphone.
+- Your last word isn't cut off any more, and holding the button keeps working if your finger slides
+  off it.
+- If you had muted the camera yourself, it stays muted after you talk.
+
 ## 0.1.4
 - Open-source licences screen (Settings › About), with the full Apache 2.0 text for the
   libraries Vigil uses.

@@ -28,63 +28,65 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URI
 import java.net.URLDecoder
+import java.nio.ByteBuffer
 import java.util.Base64
 
-/** One track from the SDP. */
-data class SdpTrack(
-    /** "video" or "audio". */
-    val media: String,
+/** One way a track can be encoded. */
+data class SdpFormat(
     val payloadType: Int,
-    /** Codec name from a=rtpmap, upper case: H264, H265, MPEG4-GENERIC, PCMA, PCMU... */
+    /** Codec name from a=rtpmap, upper case: H264, H265, MPEG4-GENERIC, PCMA, PCMU, L16... */
     val codec: String,
     val clockRate: Int,
     val channels: Int,
     /** a=fmtp parameters, keys lower case. */
     val fmtp: Map<String, String>,
-    /** a=control: the track's URL, absolute or relative to the base. */
-    val control: String,
 )
 
-/** Parses the bits of an SDP description that recording needs. */
+/** One track from the SDP. The codec properties are those of its first (preferred) format. */
+data class SdpTrack(
+    /** "video" or "audio". */
+    val media: String,
+    val formats: List<SdpFormat>,
+    /** a=control: the track's URL, absolute or relative to the base. */
+    val control: String,
+    /** "recvonly" from the camera to us (the default), "sendonly" for the camera's speaker. */
+    val direction: String,
+) {
+    val payloadType get() = formats[0].payloadType
+    val codec get() = formats[0].codec
+    val clockRate get() = formats[0].clockRate
+    val channels get() = formats[0].channels
+    val fmtp get() = formats[0].fmtp
+}
+
+/** Parses the bits of an SDP description that recording and talk need. */
 object Sdp {
     fun parse(sdp: String): List<SdpTrack> {
-        val tracks = mutableListOf<SdpTrack>()
-        var media: String? = null
-        var pt = -1
-        var codec = ""; var clock = 90000; var ch = 1
-        var fmtp = emptyMap<String, String>(); var control = ""
-        fun flush() {
-            if (media != null && pt >= 0) {
-                // Static payload types that may come without an rtpmap line.
-                val c = codec.ifEmpty { when (pt) { 0 -> "PCMU"; 8 -> "PCMA"; else -> "" } }
-                val rate = if (codec.isEmpty() && (pt == 0 || pt == 8)) 8000 else clock
-                tracks += SdpTrack(media!!, pt, c, rate, ch, fmtp, control)
-            }
+        // One block of lines per "m=" line; what comes before the first describes the session.
+        val blocks = mutableListOf<MutableList<String>>()
+        for (line in sdp.lineSequence().map { it.trim() }) {
+            if (line.startsWith("m=")) blocks += mutableListOf(line) else blocks.lastOrNull()?.add(line)
         }
-        for (raw in sdp.lineSequence()) {
-            val line = raw.trim()
-            when {
-                line.startsWith("m=") -> {
-                    flush()
-                    val f = line.substring(2).split(' ')
-                    media = f.getOrNull(0); pt = f.getOrNull(3)?.toIntOrNull() ?: -1
-                    codec = ""; clock = 90000; ch = 1; fmtp = emptyMap(); control = ""
-                }
-                media == null -> {}
-                line.startsWith("a=rtpmap:") -> {
-                    // a=rtpmap:96 H264/90000   or   a=rtpmap:97 MPEG4-GENERIC/16000/1
-                    val v = line.substringAfter(' ').split('/')
-                    codec = v[0].uppercase(); clock = v.getOrNull(1)?.toIntOrNull() ?: clock
-                    ch = v.getOrNull(2)?.toIntOrNull() ?: 1
-                }
-                line.startsWith("a=fmtp:") -> fmtp = line.substringAfter(' ').split(';')
-                    .mapNotNull { p -> p.trim().takeIf { it.contains('=') }?.let { it.substringBefore('=').lowercase() to it.substringAfter('=') } }
-                    .toMap()
-                line.startsWith("a=control:") -> control = line.substringAfter("a=control:")
-            }
+        return blocks.mapNotNull(::track)
+    }
+
+    private fun track(lines: List<String>): SdpTrack? {
+        val m = lines[0].substring(2).split(' ')
+        fun attr(name: String) = lines.filter { it.startsWith("a=$name:") }.map { it.substringAfter(':') }
+        val rtpmap = attr("rtpmap").associate { it.substringBefore(' ') to it.substringAfter(' ').trim() }
+        val fmtp = attr("fmtp").associate { it.substringBefore(' ') to it.substringAfter(' ') }
+        val formats = m.drop(3).mapNotNull { id ->
+            val pt = id.toIntOrNull() ?: return@mapNotNull null
+            // a=rtpmap:96 H264/90000   or   a=rtpmap:97 MPEG4-GENERIC/16000/1
+            // Payload types 0 and 8 are fixed by the RTP standard and may come without one.
+            val map = (rtpmap[id] ?: when (pt) { 0 -> "PCMU/8000"; 8 -> "PCMA/8000"; else -> "" }).split('/')
+            SdpFormat(pt, map[0].uppercase(), map.getOrNull(1)?.toIntOrNull() ?: 90000, map.getOrNull(2)?.toIntOrNull() ?: 1,
+                fmtp[id].orEmpty().split(';').map { it.trim() }.filter { '=' in it }
+                    .associate { it.substringBefore('=').lowercase() to it.substringAfter('=') })
         }
-        flush()
-        return tracks
+        if (formats.isEmpty()) return null
+        val direction = listOf("sendonly", "sendrecv", "inactive").firstOrNull { "a=$it" in lines } ?: "recvonly"
+        return SdpTrack(m[0], formats, attr("control").firstOrNull().orEmpty(), direction)
     }
 }
 
@@ -95,7 +97,12 @@ class RtpPacket(val payload: ByteArray, val offset: Int, val length: Int, val ti
  * A connection to one RTSP stream. Call [describe], [setup] for each wanted track, [play], then
  * [readPacket] in a loop. [close] from another thread unblocks a read in progress.
  */
-class RtspClient(url: String, private val timeoutMs: Int = 10_000) : Closeable {
+class RtspClient(
+    url: String,
+    private val timeoutMs: Int = 10_000,
+    /** Ask for the camera's speaker track too (ONVIF "backchannel"), for two-way talk. */
+    private val backchannel: Boolean = false,
+) : Closeable {
     private val uri = URI(url)
     private val user = uri.rawUserInfo?.substringBefore(':')?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
     private val pass = uri.rawUserInfo?.substringAfter(':', "")?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
@@ -128,8 +135,11 @@ class RtspClient(url: String, private val timeoutMs: Int = 10_000) : Closeable {
         return Sdp.parse(r.body)
     }
 
-    /** Sets up [track] to arrive on interleaved channel [channel] (RTP) and [channel]+1 (RTCP). */
-    fun setup(track: SdpTrack, channel: Int) {
+    /**
+     * Sets up [track] on interleaved channel [channel] (RTP) and [channel]+1 (RTCP). Returns the
+     * channel to use, since the camera may pick another one.
+     */
+    fun setup(track: SdpTrack, channel: Int): Int {
         val url = when {
             track.control.startsWith("rtsp://") -> track.control
             track.control.isEmpty() || track.control == "*" -> baseUrl
@@ -142,11 +152,25 @@ class RtspClient(url: String, private val timeoutMs: Int = 10_000) : Closeable {
             session = s.substringBefore(';').trim()
             Regex("timeout=(\\d+)").find(s)?.groupValues?.get(1)?.toIntOrNull()?.let { sessionTimeoutSec = it }
         }
+        return Regex("interleaved=(\\d+)").find(r.headers["transport"].orEmpty())?.groupValues?.get(1)?.toIntOrNull() ?: channel
     }
 
-    fun play() {
+    /** Starts the stream. No data for [readTimeoutMs] then counts as a dead stream (0 = wait forever). */
+    fun play(readTimeoutMs: Int = 15_000) {
         request("PLAY", baseUrl, mapOf("Session" to (session ?: ""), "Range" to "npt=0.000-"))
-        socket.soTimeout = 15_000 // no packet for 15 s means the stream is dead
+        socket.soTimeout = readTimeoutMs
+    }
+
+    /** Sends one RTP packet to the camera on interleaved [channel] (talk). */
+    @Synchronized
+    fun sendRtp(channel: Int, payloadType: Int, seq: Int, timestamp: Long, ssrc: Int, payload: ByteArray) {
+        val size = 12 + payload.size
+        val b = ByteBuffer.allocate(4 + size) // big-endian by default, as RTP wants
+        b.put('$'.code.toByte()).put(channel.toByte()).putShort(size.toShort())
+        b.put(0x80.toByte()).put((0x80 or payloadType).toByte()) // version 2; marker set, payload type
+        b.putShort(seq.toShort()).putInt(timestamp.toInt()).putInt(ssrc).put(payload)
+        output.write(b.array())
+        output.flush()
     }
 
     /** Sends a keep-alive. Its reply is skipped by [readPacket]. */
@@ -210,6 +234,7 @@ class RtspClient(url: String, private val timeoutMs: Int = 10_000) : Closeable {
     private fun send(method: String, url: String, headers: Map<String, String>) {
         val sb = StringBuilder("$method $url RTSP/1.0\r\nCSeq: ${++cseq}\r\nUser-Agent: Vigil\r\n")
         for ((k, v) in headers) sb.append(k).append(": ").append(v).append("\r\n")
+        if (backchannel) sb.append("Require: www.onvif.org/ver20/backchannel\r\n")
         if (user != null) {
             when {
                 basic -> sb.append("Authorization: Basic ").append(Base64.getEncoder().encodeToString("$user:$pass".toByteArray())).append("\r\n")

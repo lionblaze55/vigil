@@ -16,7 +16,9 @@
  *   eventManager.cgi?action=attach&codes=[VideoMotion]&heartbeat=5
  *                                                  a never-ending text stream of events
  *   audio.cgi?action=postAudio&httptype=singlepart&channel=1
- *                                                  two-way talk: POST G.711 A-law, 8 kHz mono
+ *                                                  fallback for two-way talk: POST G.711 A-law,
+ *                                                  8 kHz mono (normally it goes over RTSP, see
+ *                                                  TalkSinks.kt)
  *   configManager.cgi?action=getConfig&name=X / action=setConfig&X=Y
  *                                                  VideoInOptions[0].DayNightColor (night vision),
  *                                                  LeLensMask[0].Enable (privacy mode),
@@ -28,6 +30,8 @@
 package io.github.lionblaze55.vigil.camera
 
 import io.github.lionblaze55.vigil.data.CameraConfig
+import io.github.lionblaze55.vigil.data.TalkPath
+import io.github.lionblaze55.vigil.net.AuthException
 import io.github.lionblaze55.vigil.net.CameraHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -138,16 +142,26 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
 
     // ---- two-way talk ----
 
+    /**
+     * Opens the speaker the way [CameraConfig.talkPath] says. Automatic tries the RTSP speaker
+     * track first: with the ONVIF form of the address the camera offers the most codecs, and the
+     * plain form covers firmware that doesn't know it. HTTP comes last, because some firmware
+     * accepts audio that way and never plays it.
+     */
     override fun openTalk(): TalkSink {
-        val (conn, out) = http.openUpload("/cgi-bin/audio.cgi?action=postAudio&httptype=singlepart&channel=${cam.channel}", "Audio/G.711A")
-        return object : TalkSink {
-            override fun write(alaw: ByteArray, len: Int) { out.write(alaw, 0, len); out.flush() }
-            override fun close() {
-                // The announced length is never reached; closing the socket ends the talk session.
-                runCatching { out.close() }
-                conn.disconnect()
+        if (cam.talkPath == TalkPath.HTTP) return HttpTalkSink(http, cam.channel)
+        var problem: IOException? = null
+        for (onvif in listOf(true, false)) {
+            try {
+                return RtspTalkSink.open(cam.talkUrl(onvif))
+            } catch (e: AuthException) {
+                throw e
+            } catch (e: IOException) {
+                problem = e
             }
         }
+        if (cam.talkPath == TalkPath.RTSP) throw problem!!
+        return HttpTalkSink(http, cam.channel)
     }
 
     // ---- settings on the camera ----

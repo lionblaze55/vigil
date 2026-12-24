@@ -32,9 +32,26 @@ a moment later. **Voice volume** boosts your voice if it's too quiet through the
 
 The first time, Android asks for the microphone. Vigil only uses it while Talk is on.
 
+Wait for the label to change from "Connecting…" before you speak; it usually takes under a second.
+
+### Testing the speaker
+
+Open **Camera settings** (the sliders button on the live screen) and tap **Test the camera's
+speaker**. It plays three beeps through the camera without using your phone's microphone, and shows
+how the sound was sent.
+
+- **You hear the beeps:** the camera side works. If your voice still doesn't come through, check the
+  phone's microphone permission and **Voice volume**.
+- **You don't hear them:** change **Talk through**, just below, and test again.
+
 ### How it works
 
-The phone records at 8 kHz with Android's call-style echo cancelling and noise reduction,
-encodes it as G.711 A-law and streams it to the camera with
-`POST /cgi-bin/audio.cgi?action=postAudio&httptype=singlepart&channel=1`, in 40 ms pieces. This is
-the same way the Amcrest apps do it. There's typically about half a second of delay.
+The phone records with Android's call-style echo cancelling and noise reduction and sends 40 ms
+pieces to the camera. There are two ways in:
+
+- **RTSP speaker channel:** Vigil opens a second RTSP session, asks for the camera's speaker track
+  (ONVIF calls it a backchannel) and sends the audio in a format the camera lists, usually G.711.
+- **HTTP:** `POST /cgi-bin/audio.cgi?action=postAudio`, G.711 A-law at 8 kHz. Some firmware accepts
+  this and never plays it.
+
+**Automatic** tries RTSP first and uses HTTP if the camera has no usable speaker track.
