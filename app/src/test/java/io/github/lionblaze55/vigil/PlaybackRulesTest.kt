@@ -37,8 +37,7 @@ class PlaybackRulesTest {
     }
 
     @Test fun leavingTheAppFollowsTheSetting() {
-        fun leave(mode: BackgroundMode, inPip: Boolean = false, listening: Boolean = false) =
-            PlaybackRules.onLeave(inPip, listening, mode)
+        fun leave(mode: BackgroundMode, inPip: Boolean = false, listening: Boolean = false) = PlaybackRules.onLeave(inPip, listening, mode)
         assertEquals(LeaveAction.STOP, leave(BackgroundMode.STOP))
         assertEquals(LeaveAction.LISTEN, leave(BackgroundMode.LISTEN))
         // Closing the small window ends up here with PiP already over, and stops the stream.

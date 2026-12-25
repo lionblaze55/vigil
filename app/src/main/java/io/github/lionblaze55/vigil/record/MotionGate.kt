@@ -20,8 +20,10 @@ package io.github.lionblaze55.vigil.record
 /** Where the gate writes a clip. The real one is [ClipWriter]; tests use a fake. */
 interface ClipSink {
     fun write(s: Sample)
+
     /** Length so far, from the first to the last video frame written. */
     val durationUs: Long
+
     /** Finishes the clip (the real one closes the MP4 file and enforces the loop budget). */
     fun finish()
 }
@@ -31,15 +33,18 @@ class MotionGate(
     private val postRollUs: Long,
     private val maxClipUs: Long,
     /** Opens a new clip. May return null if it can't (no codec info yet, disk full); the gate tries again later. */
-    private val open: () -> ClipSink?,
+    private val open: () -> ClipSink?
 ) {
     private val gops = ArrayDeque<MutableList<Sample>>()
     private var clip: ClipSink? = null
+
     /** Timestamp of the current clip's first frame. */
     private var clipStartUs = 0L
     private var motion = false
+
     /** Stream time when motion last stopped (or was last seen). */
     private var motionEndUs = Long.MIN_VALUE / 2
+
     /** Latest video timestamp seen: the gate's idea of "now". */
     private var nowUs = 0L
 
@@ -65,18 +70,23 @@ class MotionGate(
         }
         // Split very long clips at a key frame, so the next one starts cleanly.
         if (s.video && s.key && s.ptsUs - clipStartUs >= maxClipUs) {
-            c.finish(); clip = null
+            c.finish()
+            clip = null
             buffer(s)
             if (active) startClip()
             return
         }
         c.write(s)
-        if (!active) { c.finish(); clip = null }
+        if (!active) {
+            c.finish()
+            clip = null
+        }
     }
 
     /** Ends the current clip and forgets the buffer (stream restarted or its format changed). */
     fun reset() {
-        clip?.finish(); clip = null
+        clip?.finish()
+        clip = null
         gops.clear()
     }
 

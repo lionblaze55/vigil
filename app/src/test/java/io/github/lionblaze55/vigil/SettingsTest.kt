@@ -34,7 +34,7 @@ class SettingsTest {
             "rtspTcp" to false, "liveBufferMs" to 900, "checkUpdates" to false,
             "loopMinutes" to 120, "storageCapMb" to 1024, "preRollSec" to 8, "postRollSec" to 30, "maxClipMin" to 10,
             "recQuality" to "SUB", "recAudio" to false, "motionSource" to "PHONE", "sensitivity" to 9,
-            "resumeAfterReboot" to false,
+            "resumeAfterReboot" to false
         )
         val store = SettingsStore(FakePrefs(*saved.toList().toTypedArray()))
         val loaded = (store.app.settings + store.rec.settings).associate { it.key to it.value }
@@ -57,7 +57,7 @@ class SettingsTest {
         val expected = CameraConfig(
             id = "cam-1", name = "Nursery", kind = CameraKind.AMCREST, host = "192.168.1.50", password = "hunter2",
             liveQuality = StreamQuality.SUB, recording = true, model = "IP4M-1041B", fit = VideoFit.FIT,
-            ratio = ViewRatio.WIDE, talkPath = TalkPath.RTSP,
+            ratio = ViewRatio.WIDE, talkPath = TalkPath.RTSP
         )
         assertEquals(listOf(expected), store.cameras.value)
     }

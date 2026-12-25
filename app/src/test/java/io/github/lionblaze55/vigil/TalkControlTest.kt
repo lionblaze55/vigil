@@ -10,15 +10,15 @@ import io.github.lionblaze55.vigil.camera.ProbeResult
 import io.github.lionblaze55.vigil.camera.TalkSink
 import io.github.lionblaze55.vigil.ui.CameraSound
 import io.github.lionblaze55.vigil.ui.TalkControl
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 
 class TalkControlTest {
     private class FakeSound(override var muted: Boolean = false) : CameraSound {

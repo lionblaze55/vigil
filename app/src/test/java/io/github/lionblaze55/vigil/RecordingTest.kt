@@ -15,12 +15,12 @@ import io.github.lionblaze55.vigil.record.RtpPacket
 import io.github.lionblaze55.vigil.record.Sample
 import io.github.lionblaze55.vigil.record.SpsParser
 import io.github.lionblaze55.vigil.record.VideoDepacketizer
+import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class RecordingTest {
     private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
@@ -28,7 +28,10 @@ class RecordingTest {
     /** SPS made by x264 and x265 at known sizes (one 4MP like the IP4M-1041B). */
     @Test fun spsSizes() {
         assertEquals(2688 to 1520, SpsParser.h264(hex("67f40032919b28054017f6022000000300200000030041e30632c0")))
-        assertEquals(1280 to 720, SpsParser.h265(hex("4201010408000003009e0800000300005d9000501005a2cb2b349265780b702020004000000300400000030042")))
+        assertEquals(
+            1280 to 720,
+            SpsParser.h265(hex("4201010408000003009e0800000300005d9000501005a2cb2b349265780b702020004000000300400000030042"))
+        )
     }
 
     @Test fun unescape() {
@@ -56,7 +59,8 @@ class RecordingTest {
     /** SPS and PPS in a STAP-A become the codec parameters and stay out of the frame. */
     @Test fun h264StapParams() {
         val d = VideoDepacketizer(false, emptyMap(), RtpClock(90000))
-        val sps = hex("67f40032919b28054017f6022000000300200000030041e30632c0"); val pps = hex("68ebe3cb22c0")
+        val sps = hex("67f40032919b28054017f6022000000300200000030041e30632c0")
+        val pps = hex("68ebe3cb22c0")
         val stap = byteArrayOf(24, 0, sps.size.toByte()) + sps + byteArrayOf(0, pps.size.toByte()) + pps
         assertTrue(d.push(rtp(stap, 0, 1, false)).isEmpty())
         val p = d.params!!
@@ -71,7 +75,8 @@ class RecordingTest {
     @Test fun aacPacket() {
         val clock = RtpClock(16000)
         val d = AacDepacketizer(mapOf("sizelength" to "13", "indexlength" to "3", "indexdeltalength" to "3", "config" to "1408"), clock)
-        assertEquals(16000, d.sampleRate); assertEquals(1, d.channels)
+        assertEquals(16000, d.sampleRate)
+        assertEquals(1, d.channels)
         // AU-headers-length = 32 bits; headers: size 3 (index 0), size 2 (delta 0).
         val pkt = byteArrayOf(0, 32, (3 shr 5).toByte(), ((3 shl 3) and 0xF8).toByte(), 0, (2 shl 3).toByte(), 1, 2, 3, 4, 5)
         val out = d.push(rtp(pkt, 1000, 1, true))
@@ -92,9 +97,13 @@ class RecordingTest {
     private class FakeClip : ClipSink {
         val samples = mutableListOf<Sample>()
         var finished = false
-        override fun write(s: Sample) { samples += s }
+        override fun write(s: Sample) {
+            samples += s
+        }
         override val durationUs get() = samples.filter { it.video }.let { if (it.isEmpty()) 0 else it.last().ptsUs - it.first().ptsUs }
-        override fun finish() { finished = true }
+        override fun finish() {
+            finished = true
+        }
     }
 
     /** 10 fps video with a key frame every 2 s, from [fromS] to [toS] seconds. */
@@ -106,9 +115,9 @@ class RecordingTest {
         val gate = MotionGate(preRollUs = 3_000_000, postRollUs = 5_000_000, maxClipUs = 600_000_000) { FakeClip().also { clips += it } }
         frames(0.0, 10.0).forEach(gate::onSample)
         assertTrue(clips.isEmpty())
-        gate.setMotion(true)                     // motion at t = 10 s
+        gate.setMotion(true) // motion at t = 10 s
         frames(10.0, 12.0).forEach(gate::onSample)
-        gate.setMotion(false)                    // stops at ~11.9 s
+        gate.setMotion(false) // stops at ~11.9 s
         frames(12.0, 30.0).forEach(gate::onSample)
         assertEquals(1, clips.size)
         val c = clips[0]
@@ -134,10 +143,14 @@ class RecordingTest {
     @Test fun gateExtendsOnNewMotion() {
         val clips = mutableListOf<FakeClip>()
         val gate = MotionGate(0, 5_000_000, 600_000_000) { FakeClip().also { clips += it } }
-        gate.setMotion(true); frames(0.0, 2.0).forEach(gate::onSample)
-        gate.setMotion(false); frames(2.0, 5.0).forEach(gate::onSample)
-        gate.setMotion(true); frames(5.0, 6.0).forEach(gate::onSample)  // back within post-roll
-        gate.setMotion(false); frames(6.0, 20.0).forEach(gate::onSample)
+        gate.setMotion(true)
+        frames(0.0, 2.0).forEach(gate::onSample)
+        gate.setMotion(false)
+        frames(2.0, 5.0).forEach(gate::onSample)
+        gate.setMotion(true)
+        frames(5.0, 6.0).forEach(gate::onSample) // back within post-roll
+        gate.setMotion(false)
+        frames(6.0, 20.0).forEach(gate::onSample)
         assertEquals(1, clips.size)
     }
 
@@ -172,11 +185,11 @@ class RecordingTest {
     @Test fun motionGrid() {
         val base = IntArray(MotionGrid.W * MotionGrid.H) { 100 }
         val moved = base.copyOf().also { for (i in 0 until 40) it[i] = 200 } // ~7% of cells
-        val light = IntArray(base.size) { 160 }                                // everything brighter
+        val light = IntArray(base.size) { 160 } // everything brighter
         assertTrue(MotionGrid.moved(base, moved, 6))
         assertFalse(MotionGrid.moved(base, base, 10))
         assertFalse("a lighting change isn't motion", MotionGrid.moved(base, light, 10))
-        val small = base.copyOf().also { for (i in 0 until 4) it[i] = 200 }    // under 1%
+        val small = base.copyOf().also { for (i in 0 until 4) it[i] = 200 } // under 1%
         assertFalse(MotionGrid.moved(base, small, 1))
     }
 }

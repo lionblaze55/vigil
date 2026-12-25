@@ -9,19 +9,21 @@ import io.github.lionblaze55.vigil.camera.OnvifDriver
 import io.github.lionblaze55.vigil.live.G711
 import io.github.lionblaze55.vigil.net.DigestChallenge
 import io.github.lionblaze55.vigil.record.Sdp
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
 
 class ProtocolTest {
     /** The worked example from RFC 2617 section 3.5 must produce its published response. */
     @Test fun digestMatchesRfc() {
-        val c = DigestChallenge.parse("""Digest realm="testrealm@host.com", qop="auth,auth-int", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093", opaque="5ccc069c403ebaf9f0171e9517f40e41"""")!!
+        val c = DigestChallenge.parse(
+            """Digest realm="testrealm@host.com", qop="auth,auth-int", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093", opaque="5ccc069c403ebaf9f0171e9517f40e41""""
+        )!!
         val h = c.authorization("Mufasa", "Circle Of Life", "GET", "/dir/index.html", cnonce = "0a4f113b")
         assertTrue(h, h.contains("""response="6629fae49393a05397450978507c4ef1""""))
-        assertTrue(h.contains("nc=00000001") && h.contains("qop=auth,") )
+        assertTrue(h.contains("nc=00000001") && h.contains("qop=auth,"))
     }
 
     @Test fun digestWithoutQop() {
@@ -79,8 +81,11 @@ a=fmtp:97 streamtype=5;profile-level-id=1;mode=AAC-hbr;sizelength=13;indexlength
 """
         val t = Sdp.parse(sdp)
         assertEquals(2, t.size)
-        assertEquals("H265", t[0].codec); assertEquals("trackID=0", t[0].control)
-        assertEquals("MPEG4-GENERIC", t[1].codec); assertEquals(16000, t[1].clockRate); assertEquals("1408", t[1].fmtp["config"])
+        assertEquals("H265", t[0].codec)
+        assertEquals("trackID=0", t[0].control)
+        assertEquals("MPEG4-GENERIC", t[1].codec)
+        assertEquals(16000, t[1].clockRate)
+        assertEquals("1408", t[1].fmtp["config"])
     }
 
     @Test fun onvifXml() {

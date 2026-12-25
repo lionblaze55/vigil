@@ -47,11 +47,21 @@ private class Library(val name: String, val by: String, val license: String, val
 private val LIBRARIES = listOf(
     Library("Vigil", "lionblaze55", "GPL-3.0", "https://github.com/lionblaze55/vigil/blob/main/LICENSE"),
     Library("Media3 (ExoPlayer, RTSP, Session)", "The Android Open Source Project", "Apache 2.0", "https://github.com/androidx/media"),
-    Library("Jetpack Compose and Material 3", "The Android Open Source Project", "Apache 2.0", "https://developer.android.com/jetpack/compose"),
+    Library(
+        "Jetpack Compose and Material 3",
+        "The Android Open Source Project",
+        "Apache 2.0",
+        "https://developer.android.com/jetpack/compose"
+    ),
     Library("Material Icons", "Google", "Apache 2.0", "https://fonts.google.com/icons"),
-    Library("AndroidX Core, Activity and Lifecycle", "The Android Open Source Project", "Apache 2.0", "https://developer.android.com/jetpack/androidx"),
+    Library(
+        "AndroidX Core, Activity and Lifecycle",
+        "The Android Open Source Project",
+        "Apache 2.0",
+        "https://developer.android.com/jetpack/androidx"
+    ),
     Library("Kotlin and kotlinx.coroutines", "JetBrains", "Apache 2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
-    Library("Guava (used by Media3)", "Google", "Apache 2.0", "https://github.com/google/guava"),
+    Library("Guava (used by Media3)", "Google", "Apache 2.0", "https://github.com/google/guava")
 )
 
 /** The licences screen, as a full-screen dialog over Settings. */
@@ -67,8 +77,11 @@ fun LicensesDialog(onClose: () -> Unit) {
                 Text("Open-source licences", style = MaterialTheme.typography.titleLarge)
             }
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                Text("Vigil is free software, and it's built on these open-source libraries.", color = TextDim,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
+                Text(
+                    "Vigil is free software, and it's built on these open-source libraries.",
+                    color = TextDim,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
+                )
                 Card {
                     LIBRARIES.forEachIndexed { i, lib ->
                         if (i > 0) Divider()
@@ -79,9 +92,21 @@ fun LicensesDialog(onClose: () -> Unit) {
                 }
                 SectionTitle("Apache License 2.0")
                 Card {
-                    if (!showText) Row2("Show the full licence text", "The terms the Apache 2.0 libraries above are used under", onClick = { showText = true })
-                    else Text(apache, color = TextDim, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
-                        modifier = Modifier.padding(16.dp).clickable { showText = false })
+                    if (!showText) {
+                        Row2("Show the full licence text", "The terms the Apache 2.0 libraries above are used under", onClick = {
+                            showText =
+                                true
+                        })
+                    } else {
+                        Text(
+                            apache,
+                            color = TextDim,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
+                            modifier = Modifier.padding(16.dp).clickable { showText = false }
+                        )
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }

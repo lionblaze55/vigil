@@ -28,25 +28,28 @@ import kotlin.random.Random
 /** Thrown when a camera lists no speaker track, or none with a codec we can send. */
 class NoBackchannelException(message: String) : IOException(message)
 
-class RtspTalkSink private constructor(
-    private val client: RtspClient,
-    private val channel: Int,
-    private val format: SdpFormat,
-) : TalkSink {
+class RtspTalkSink private constructor(private val client: RtspClient, private val channel: Int, private val format: SdpFormat) :
+    TalkSink {
     override val rate get() = format.clockRate
     override val via get() = "RTSP, ${format.codec} ${format.clockRate} Hz"
 
     private var seq = Random.nextInt(0x10000)
     private var timestamp = Random.nextInt().toLong() and 0xFFFFFFFFL
     private val ssrc = Random.nextInt()
+
     @Volatile private var closed = false
+
     @Volatile private var lost: Throwable? = null
 
     init {
         // Whatever the camera sends has to be read, or its side of the connection fills up. This
         // is also how we notice that it hung up.
         thread(name = "vigil-talk-read", isDaemon = true) {
-            try { while (true) client.readPacket() } catch (t: Throwable) { lost = t }
+            try {
+                while (true) client.readPacket()
+            } catch (t: Throwable) {
+                lost = t
+            }
         }
         thread(name = "vigil-talk-alive", isDaemon = true) {
             val every = (client.sessionTimeoutSec * 500L).coerceIn(5_000L, 25_000L)
@@ -67,7 +70,10 @@ class RtspTalkSink private constructor(
         timestamp = (timestamp + len) and 0xFFFFFFFFL
     }
 
-    override fun close() { closed = true; client.close() }
+    override fun close() {
+        closed = true
+        client.close()
+    }
 
     companion object {
         /** Codecs we can send, best first. G.711 is what cameras' speakers handle most reliably. */
@@ -82,7 +88,8 @@ class RtspTalkSink private constructor(
                 val (track, format) = choose(tracks) ?: throw NoBackchannelException(
                     tracks.filter { it.media == "audio" && it.direction == "sendonly" }.flatMap { it.formats }
                         .joinToString { "${it.codec} ${it.clockRate}" }
-                        .let { if (it.isEmpty()) "the camera offers no speaker track" else "the speaker only takes $it" })
+                        .let { if (it.isEmpty()) "the camera offers no speaker track" else "the speaker only takes $it" }
+                )
                 val channel = client.setup(track, 0)
                 client.play(readTimeoutMs = 0) // the camera may stay silent for as long as we talk
                 return RtspTalkSink(client, channel, format)
@@ -93,11 +100,10 @@ class RtspTalkSink private constructor(
         }
 
         /** The speaker track and the best mono format on it, or null. 8 kHz wins over higher rates. */
-        fun choose(tracks: List<SdpTrack>): Pair<SdpTrack, SdpFormat>? =
-            tracks.filter { it.media == "audio" && it.direction == "sendonly" }
-                .flatMap { t -> t.formats.map { t to it } }
-                .filter { (_, f) -> f.codec in CODECS && f.channels == 1 && f.clockRate in 8000..48000 }
-                .minWithOrNull(compareBy({ it.second.clockRate }, { CODECS.indexOf(it.second.codec) }))
+        fun choose(tracks: List<SdpTrack>): Pair<SdpTrack, SdpFormat>? = tracks.filter { it.media == "audio" && it.direction == "sendonly" }
+            .flatMap { t -> t.formats.map { t to it } }
+            .filter { (_, f) -> f.codec in CODECS && f.channels == 1 && f.clockRate in 8000..48000 }
+            .minWithOrNull(compareBy({ it.second.clockRate }, { CODECS.indexOf(it.second.codec) }))
 
         /** [len] samples as RTP payload bytes. L16 is big-endian on the wire. */
         fun encode(codec: String, pcm: ShortArray, len: Int): ByteArray = when (codec) {
@@ -114,6 +120,7 @@ class HttpTalkSink(http: CameraHttp, channel: Int) : TalkSink {
 
     private val socket: Socket = http.openUpload("/cgi-bin/audio.cgi?action=postAudio&httptype=singlepart&channel=$channel", "Audio/G.711A")
     private val out: OutputStream = socket.getOutputStream()
+
     @Volatile private var refused: String? = null
 
     init {
@@ -133,5 +140,7 @@ class HttpTalkSink(http: CameraHttp, channel: Int) : TalkSink {
     }
 
     /** The announced length is never reached; closing the socket ends the talk session. */
-    override fun close() { runCatching { socket.close() } }
+    override fun close() {
+        runCatching { socket.close() }
+    }
 }

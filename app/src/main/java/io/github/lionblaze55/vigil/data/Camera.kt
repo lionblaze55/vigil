@@ -12,15 +12,15 @@
 package io.github.lionblaze55.vigil.data
 
 import android.net.Uri
-import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.UUID
+import org.json.JSONObject
 
 /** What Vigil knows how to control on a camera. See the file comment. */
 enum class CameraKind(val label: String, val blurb: String) {
     RTSP("RTSP camera", "Any camera with an RTSP stream: watch, listen and record"),
     ONVIF("ONVIF camera (experimental)", "Most brands: the stream plus pan, tilt and zoom. Not yet tried on a real camera"),
-    AMCREST("Amcrest / Dahua", "Every feature: pan/tilt, positions, talk, the camera's motion alerts, night vision"),
+    AMCREST("Amcrest / Dahua", "Every feature: pan/tilt, positions, talk, the camera's motion alerts, night vision")
 }
 
 /**
@@ -36,8 +36,12 @@ enum class VideoFit(val label: String) { FIT("Fit"), FILL("Fill (crop)"), STRETC
  * landscape the window is always the whole screen.
  */
 enum class ViewRatio(val label: String, val value: Float?) {
-    FULL("Full screen", null), AUTO("Camera's shape", null), WIDE("16:9", 16f / 9f), CLASSIC("4:3", 4f / 3f),
-    SQUARE("1:1", 1f), TALL("3:4", 3f / 4f),
+    FULL("Full screen", null),
+    AUTO("Camera's shape", null),
+    WIDE("16:9", 16f / 9f),
+    CLASSIC("4:3", 4f / 3f),
+    SQUARE("1:1", 1f),
+    TALL("3:4", 3f / 4f)
 }
 
 /** How your voice gets to the camera's speaker (Amcrest/Dahua). See camera/TalkSinks.kt. */
@@ -77,7 +81,7 @@ data class CameraConfig(
     /** The live video window's shape (see [ViewRatio]). */
     val ratio: ViewRatio = ViewRatio.FULL,
     /** How talk reaches the speaker (see [TalkPath]). */
-    val talkPath: TalkPath = TalkPath.AUTO,
+    val talkPath: TalkPath = TalkPath.AUTO
 ) {
     /** True if the camera has enough filled in to connect. */
     val isComplete: Boolean
@@ -100,7 +104,8 @@ data class CameraConfig(
      * Only what matters to the recorder: changing how the live view looks (fit, shape, live
      * quality) or the reported model doesn't restart a recording in progress.
      */
-    fun recorderKey(): CameraConfig = copy(fit = VideoFit.FILL, ratio = ViewRatio.FULL, liveQuality = StreamQuality.MAIN, model = "", talkPath = TalkPath.AUTO)
+    fun recorderKey(): CameraConfig =
+        copy(fit = VideoFit.FILL, ratio = ViewRatio.FULL, liveQuality = StreamQuality.MAIN, model = "", talkPath = TalkPath.AUTO)
 
     /** True if this camera has a separate sub stream. */
     val hasSubStream: Boolean get() = kind == CameraKind.AMCREST || subUrl.isNotBlank()
@@ -154,7 +159,7 @@ data class CameraConfig(
             model = o.optString("model"),
             fit = enumOr(o.optString("fit"), VideoFit.FILL),
             ratio = enumOr(o.optString("ratio"), ViewRatio.FULL),
-            talkPath = enumOr(o.optString("talkPath"), TalkPath.AUTO),
+            talkPath = enumOr(o.optString("talkPath"), TalkPath.AUTO)
         )
     }
 }

@@ -49,8 +49,14 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
 
     /** The IP4M-1041B's feature set. [probe] turns optical zoom on for cameras that have it. */
     @Volatile override var caps = Caps(
-        panTilt = true, opticalZoom = false, presets = true, talk = true, motionEvents = true,
-        nightVision = true, privacyMode = true, snapshot = true,
+        panTilt = true,
+        opticalZoom = false,
+        presets = true,
+        talk = true,
+        motionEvents = true,
+        nightVision = true,
+        privacyMode = true,
+        snapshot = true
     )
         private set
 
@@ -61,10 +67,16 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
         val model = kv(http.get("/cgi-bin/magicBox.cgi?action=getDeviceType"))["type"].orEmpty()
         val fw = runCatching { kv(http.get("/cgi-bin/magicBox.cgi?action=getSoftwareVersion"))["version"] }.getOrNull().orEmpty()
         // Zoom motor? Fixed-lens cameras like the IP4M-1041B either leave the key out or say false.
-        val ptzCaps = runCatching { kv(http.get("/cgi-bin/ptz.cgi?action=getCurrentProtocolCaps&channel=$ptzChannel")) }.getOrDefault(emptyMap())
+        val ptzCaps = runCatching {
+            kv(http.get("/cgi-bin/ptz.cgi?action=getCurrentProtocolCaps&channel=$ptzChannel"))
+        }.getOrDefault(emptyMap())
         val hasZoom = ptzCaps.any { (k, v) -> k.endsWith("ZoomMax", true) && (v.toDoubleOrNull() ?: 0.0) > 1.0 } ||
             ptzCaps.any { (k, v) -> k.endsWith(".Zoom", true) && v == "true" }
-        val hasPan = ptzCaps.isEmpty() || ptzCaps.any { (k, v) -> (k.endsWith(".Pan", true) || k.endsWith(".Tile", true) || k.endsWith(".Tilt", true)) && v == "true" }
+        val hasPan =
+            ptzCaps.isEmpty() ||
+                ptzCaps.any { (k, v) ->
+                    (k.endsWith(".Pan", true) || k.endsWith(".Tile", true) || k.endsWith(".Tilt", true)) && v == "true"
+                }
         val enc = runCatching { kv(http.get("/cgi-bin/configManager.cgi?action=getConfig&name=Encode")) }.getOrDefault(emptyMap())
         val main = "table.Encode[${cam.channel - 1}].MainFormat[0]"
         caps = caps.copy(opticalZoom = hasZoom, panTilt = hasPan, presets = hasPan)
@@ -73,7 +85,7 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
             firmware = fw,
             audioCodec = enc["$main.Audio.Compression"].orEmpty(),
             audioEnabled = enc["$main.AudioEnable"] != "false",
-            caps = caps,
+            caps = caps
         )
     }
 
@@ -121,7 +133,8 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
             var conn: HttpURLConnection? = null
             try {
                 // [ and ] must be sent percent-encoded; the Digest "uri" must match byte for byte.
-                conn = http.openStream("/cgi-bin/eventManager.cgi?action=attach&codes=%5BVideoMotion%5D&heartbeat=5", readTimeoutMs = 20_000)
+                conn =
+                    http.openStream("/cgi-bin/eventManager.cgi?action=attach&codes=%5BVideoMotion%5D&heartbeat=5", readTimeoutMs = 20_000)
                 backoff = 2_000L
                 conn.inputStream.bufferedReader().useLines { lines ->
                     for (line in lines) {
@@ -173,17 +186,25 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
         val v = kv(http.get("/cgi-bin/configManager.cgi?action=getConfig&name=VideoInOptions"))
             .entries.firstOrNull { it.key.endsWith("DayNightColor") }?.value
         // 0 = always colour (IR off), 1 = switch automatically, 2 = always black & white (IR on).
-        return when (v) { "0" -> NightMode.OFF; "2" -> NightMode.ON; "1" -> NightMode.AUTO; else -> null }
+        return when (v) {
+            "0" -> NightMode.OFF
+            "2" -> NightMode.ON
+            "1" -> NightMode.AUTO
+            else -> null
+        }
     }
 
     override fun setNightMode(mode: NightMode) {
-        val v = when (mode) { NightMode.OFF -> 0; NightMode.AUTO -> 1; NightMode.ON -> 2 }
+        val v = when (mode) {
+            NightMode.OFF -> 0
+            NightMode.AUTO -> 1
+            NightMode.ON -> 2
+        }
         setConfig("VideoInOptions[${cam.channel - 1}].DayNightColor=$v")
     }
 
-    override fun privacy(): Boolean? =
-        kv(http.get("/cgi-bin/configManager.cgi?action=getConfig&name=LeLensMask"))
-            .entries.firstOrNull { it.key.endsWith("Enable") }?.value?.toBooleanStrictOrNull()
+    override fun privacy(): Boolean? = kv(http.get("/cgi-bin/configManager.cgi?action=getConfig&name=LeLensMask"))
+        .entries.firstOrNull { it.key.endsWith("Enable") }?.value?.toBooleanStrictOrNull()
 
     override fun setPrivacy(on: Boolean) = setConfig("LeLensMask[${cam.channel - 1}].Enable=$on")
 
@@ -201,7 +222,9 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
     companion object {
         /** `key=value` lines (the API's usual reply) as a map. */
         fun kv(body: String): Map<String, String> = body.lineSequence()
-            .mapNotNull { line -> line.indexOf('=').takeIf { it > 0 }?.let { line.substring(0, it).trim() to line.substring(it + 1).trim() } }
+            .mapNotNull { line ->
+                line.indexOf('=').takeIf { it > 0 }?.let { line.substring(0, it).trim() to line.substring(it + 1).trim() }
+            }
             .toMap()
 
         /**
@@ -213,7 +236,11 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
             val parts = line.split(';').associate { it.substringBefore('=') to it.substringAfter('=', "") }
             val index = parts["index"]?.toIntOrNull() ?: 0
             if (index != channelIndex) return null
-            return when (parts["action"]) { "Start" -> true; "Stop" -> false; else -> null }
+            return when (parts["action"]) {
+                "Start" -> true
+                "Stop" -> false
+                else -> null
+            }
         }
     }
 }

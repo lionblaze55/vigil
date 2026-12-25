@@ -37,18 +37,27 @@ private const val TAG = "Live"
 
 class LivePlayer(private val ctx: Context) : CameraSound {
     private var controller: MediaController? = null
+
     /** A request made before the controller finished connecting; run once it's ready. */
     private var pending: (() -> Unit)? = null
 
     /** Id of the camera playing (or paused), null if none. */
-    var cameraId by mutableStateOf<String?>(null); private set
-    var cameraName by mutableStateOf(""); private set
-    var playing by mutableStateOf(false); private set
+    var cameraId by mutableStateOf<String?>(null)
+        private set
+    var cameraName by mutableStateOf("")
+        private set
+    var playing by mutableStateOf(false)
+        private set
+
     /** Sound only: video is switched off. */
-    var listenOnly by mutableStateOf(false); private set
+    var listenOnly by mutableStateOf(false)
+        private set
+
     /** Width / height of the picture, 16:9 until the stream says otherwise. */
-    var aspect by mutableFloatStateOf(16f / 9f); private set
-    override var muted by mutableStateOf(false); private set
+    var aspect by mutableFloatStateOf(16f / 9f)
+        private set
+    override var muted by mutableStateOf(false)
+        private set
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = sync()
@@ -60,7 +69,10 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     /** Screenshot tests only: pretend [id] is playing, watching or listening. */
     @androidx.annotation.VisibleForTesting
     fun preview(id: String, name: String, listen: Boolean) {
-        cameraId = id; cameraName = name; playing = true; listenOnly = listen
+        cameraId = id
+        cameraName = name
+        playing = true
+        listenOnly = listen
     }
 
     fun connect() {
@@ -76,7 +88,8 @@ class LivePlayer(private val ctx: Context) : CameraSound {
             controller = c
             c.addListener(listener)
             sync()
-            pending?.invoke(); pending = null
+            pending?.invoke()
+            pending = null
         }, ContextCompat.getMainExecutor(ctx))
     }
 
@@ -90,15 +103,21 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     /** Starts [cam] (if it isn't already playing), in watch or listen mode. */
     fun play(cam: CameraConfig, listen: Boolean = false) = whenReady { c ->
         val url = cam.rtspUrl(cam.liveQuality)
-        val fresh = cameraId != cam.id || c.playbackState == Player.STATE_IDLE || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != url
-        AppLog.i(TAG, "play ${cam.name} (${cam.liveQuality}, ${if (listen) "sound only" else "picture"}, ${if (fresh) "new stream" else "already open"})")
+        val fresh =
+            cameraId != cam.id || c.playbackState == Player.STATE_IDLE || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != url
+        AppLog.i(
+            TAG,
+            "play ${cam.name} (${cam.liveQuality}, ${if (listen) "sound only" else "picture"}, ${if (fresh) "new stream" else "already open"})"
+        )
         if (fresh) {
             // A new stream: set the mode first, so it starts with or without video from the outset.
             c.trackSelectionParameters = c.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, listen).build()
             LiveState.hasPicture.value = false
             c.setMediaItem(LiveService.cameraItem(cam.id, cam.name, url))
             c.prepare()
-        } else listen(listen)
+        } else {
+            listen(listen)
+        }
         c.play()
     }
 
@@ -123,8 +142,11 @@ class LivePlayer(private val ctx: Context) : CameraSound {
         if (on == videoOff) return@whenReady
         AppLog.i(TAG, if (on) "picture off, sound only" else "picture back on")
         c.trackSelectionParameters = c.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, on).build()
-        if (on) LiveState.hasPicture.value = false
-        else if (c.playbackState != Player.STATE_IDLE) restart(c)
+        if (on) {
+            LiveState.hasPicture.value = false
+        } else if (c.playbackState != Player.STATE_IDLE) {
+            restart(c)
+        }
     }
 
     /** Restarts the current stream (the safety net calls this when the picture is stuck). */
@@ -152,7 +174,10 @@ class LivePlayer(private val ctx: Context) : CameraSound {
 
     /** Draws the video into [view]. Calling it again with the same view re-binds it. */
     fun attach(view: TextureView) {
-        AppLog.i(TAG, "picture attached (${view.width}x${view.height}, player ${if (LiveState.player.value == null) "not ready" else "ready"})")
+        AppLog.i(
+            TAG,
+            "picture attached (${view.width}x${view.height}, player ${if (LiveState.player.value == null) "not ready" else "ready"})"
+        )
         this.view = view
         LiveState.player.value?.setVideoTextureView(view)
     }
@@ -165,7 +190,15 @@ class LivePlayer(private val ctx: Context) : CameraSound {
 
     private fun whenReady(block: (MediaController) -> Unit) {
         val c = controller
-        if (c != null) block(c) else { val prev = pending; pending = { prev?.invoke(); controller?.let(block) } }
+        if (c != null) {
+            block(c)
+        } else {
+            val prev = pending
+            pending = {
+                prev?.invoke()
+                controller?.let(block)
+            }
+        }
     }
 
     private fun sync() {
@@ -183,6 +216,9 @@ class LivePlayer(private val ctx: Context) : CameraSound {
 fun rememberLivePlayer(): LivePlayer {
     val ctx = LocalContext.current.applicationContext
     val p = remember { LivePlayer(ctx) }
-    DisposableEffect(p) { p.connect(); onDispose { p.release() } }
+    DisposableEffect(p) {
+        p.connect()
+        onDispose { p.release() }
+    }
     return p
 }

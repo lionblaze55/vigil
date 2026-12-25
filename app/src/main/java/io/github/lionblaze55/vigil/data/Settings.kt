@@ -13,7 +13,7 @@ import android.content.SharedPreferences
 enum class BackgroundMode(val label: String) {
     STOP("Stop"),
     LISTEN("Keep listening (audio only)"),
-    PIP("Keep watching in a small window"),
+    PIP("Keep watching in a small window")
 }
 
 /** How the default camera opens when Vigil starts. */
@@ -60,7 +60,7 @@ enum class MotionSource(val label: String, val blurb: String) {
     AUTO("Automatic", "The camera's own motion alerts when it has them, otherwise detection on this phone"),
     CAMERA("Camera's motion alerts", "Uses the camera's built-in motion detection (Amcrest/Dahua)"),
     PHONE("Detect on this phone", "Vigil compares frames itself. Works with any camera"),
-    ALWAYS("Record all the time", "No motion needed. The loop keeps the newest footage"),
+    ALWAYS("Record all the time", "No motion needed. The loop keeps the newest footage")
 }
 
 /**
@@ -108,5 +108,4 @@ class SettingsStore(prefs: SharedPreferences) {
 }
 
 /** The enum constant named [name], or [default] if there's none (or the name is from an old version). */
-inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
-    enumValues<E>().firstOrNull { it.name == name } ?: default
+inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E = enumValues<E>().firstOrNull { it.name == name } ?: default

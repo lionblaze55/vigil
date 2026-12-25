@@ -14,15 +14,15 @@ import io.github.lionblaze55.vigil.record.RtpClock
 import io.github.lionblaze55.vigil.record.RtspClient
 import io.github.lionblaze55.vigil.record.Sample
 import io.github.lionblaze55.vigil.record.VideoDepacketizer
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import java.io.DataInputStream
 import java.io.EOFException
 import java.io.File
 import java.net.ServerSocket
 import java.net.SocketException
 import kotlin.concurrent.thread
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class RtspIntegrationTest {
     private fun res(name: String) = javaClass.classLoader!!.getResourceAsStream("rtp/$name")!!.readBytes()
@@ -30,7 +30,12 @@ class RtspIntegrationTest {
     /** Splits a capture file (2-byte length + packet, repeated) into packets. */
     private fun packets(name: String): List<ByteArray> {
         val d = DataInputStream(res(name).inputStream())
-        return buildList { while (d.available() > 0) { val n = d.readUnsignedShort(); add(ByteArray(n).also { d.readFully(it) }) } }
+        return buildList {
+            while (d.available() > 0) {
+                val n = d.readUnsignedShort()
+                add(ByteArray(n).also { d.readFully(it) })
+            }
+        }
     }
 
     /**
@@ -39,11 +44,15 @@ class RtspIntegrationTest {
      */
     private fun fakeCamera(name: String): Int {
         val server = ServerSocket(0)
-        val sdp = String(res("$name.sdp")).replace(Regex("m=video .*\n"), "$0a=control:trackID=0\n").replace(Regex("m=audio .*\n"), "$0a=control:trackID=1\n")
-        val video = packets("$name.video"); val audio = packets("$name.audio")
+        val sdp = String(
+            res("$name.sdp")
+        ).replace(Regex("m=video .*\n"), "$0a=control:trackID=0\n").replace(Regex("m=audio .*\n"), "$0a=control:trackID=1\n")
+        val video = packets("$name.video")
+        val audio = packets("$name.audio")
         thread(isDaemon = true) {
             server.accept().use { s ->
-                val input = s.getInputStream().bufferedReader(); val out = s.getOutputStream()
+                val input = s.getInputStream().bufferedReader()
+                val out = s.getOutputStream()
                 val nonce = "5a0c8e"
                 while (true) {
                     val lines = generateSequence { input.readLine() }.takeWhile { it.isNotEmpty() }.toList()
@@ -52,25 +61,39 @@ class RtspIntegrationTest {
                     val cseq = lines.first { it.startsWith("CSeq") }.substringAfter(": ")
                     val auth = lines.firstOrNull { it.startsWith("Authorization") }
                     // Check the Digest response the way a camera would.
-                    val expected = DigestChallenge("Login to fake", nonce, null, null, "MD5").authorization("admin", "p@ss:w0rd", method, url).substringAfter("response=\"").substringBefore('"')
+                    val expected = DigestChallenge(
+                        "Login to fake",
+                        nonce,
+                        null,
+                        null,
+                        "MD5"
+                    ).authorization("admin", "p@ss:w0rd", method, url).substringAfter("response=\"").substringBefore('"')
                     if (auth == null || !auth.contains("response=\"$expected\"")) {
-                        out.write("RTSP/1.0 401 Unauthorized\r\nCSeq: $cseq\r\nWWW-Authenticate: Digest realm=\"Login to fake\", nonce=\"$nonce\"\r\n\r\n".toByteArray()); continue
+                        out.write(
+                            "RTSP/1.0 401 Unauthorized\r\nCSeq: $cseq\r\nWWW-Authenticate: Digest realm=\"Login to fake\", nonce=\"$nonce\"\r\n\r\n".toByteArray()
+                        )
+                        continue
                     }
                     when (method) {
-                        "DESCRIBE" -> out.write("RTSP/1.0 200 OK\r\nCSeq: $cseq\r\nContent-Base: $url/\r\nContent-Length: ${sdp.length}\r\n\r\n$sdp".toByteArray())
+                        "DESCRIBE" -> out.write(
+                            "RTSP/1.0 200 OK\r\nCSeq: $cseq\r\nContent-Base: $url/\r\nContent-Length: ${sdp.length}\r\n\r\n$sdp".toByteArray()
+                        )
                         "SETUP" -> out.write("RTSP/1.0 200 OK\r\nCSeq: $cseq\r\nSession: 1234;timeout=60\r\n\r\n".toByteArray())
                         "PLAY" -> {
                             out.write("RTSP/1.0 200 OK\r\nCSeq: $cseq\r\nSession: 1234\r\n\r\n".toByteArray())
                             // Interleave the two tracks roughly as a camera would, then hang up.
                             var a = 0
                             video.forEachIndexed { i, p ->
-                                out.write(byteArrayOf('$'.code.toByte(), 0, (p.size shr 8).toByte(), p.size.toByte())); out.write(p)
+                                out.write(byteArrayOf('$'.code.toByte(), 0, (p.size shr 8).toByte(), p.size.toByte()))
+                                out.write(p)
                                 while (a < audio.size && a * video.size < (i + 1) * audio.size) {
                                     val q = audio[a++]
-                                    out.write(byteArrayOf('$'.code.toByte(), 2, (q.size shr 8).toByte(), q.size.toByte())); out.write(q)
+                                    out.write(byteArrayOf('$'.code.toByte(), 2, (q.size shr 8).toByte(), q.size.toByte()))
+                                    out.write(q)
                                 }
                             }
-                            out.flush(); return@thread
+                            out.flush()
+                            return@thread
                         }
                         else -> out.write("RTSP/1.0 200 OK\r\nCSeq: $cseq\r\n\r\n".toByteArray())
                     }
@@ -87,15 +110,25 @@ class RtspIntegrationTest {
         val client = RtspClient("rtsp://admin:p%40ss%3Aw0rd@127.0.0.1:$port/cam/realmonitor?channel=1&subtype=0")
         client.connect()
         val tracks = client.describe()
-        val v = tracks.first { it.media == "video" }; val au = tracks.first { it.media == "audio" }
-        client.setup(v, 0); client.setup(au, 2); client.play()
+        val v = tracks.first { it.media == "video" }
+        val au = tracks.first { it.media == "audio" }
+        client.setup(v, 0)
+        client.setup(au, 2)
+        client.play()
         val dep = VideoDepacketizer(v.codec == "H265", v.fmtp, RtpClock(v.clockRate))
         val aac = if (au.codec == "MPEG4-GENERIC") AacDepacketizer(au.fmtp, RtpClock(au.clockRate)) else null
-        val frames = mutableListOf<Sample>(); val audio = mutableListOf<Sample>(); var audioPackets = 0
+        val frames = mutableListOf<Sample>()
+        val audio = mutableListOf<Sample>()
+        var audioPackets = 0
         try {
             while (true) {
                 val (ch, p) = client.readPacket()
-                if (ch == 0) frames += dep.push(p) else { audioPackets++; aac?.let { audio += it.push(p) } }
+                if (ch == 0) {
+                    frames += dep.push(p)
+                } else {
+                    audioPackets++
+                    aac?.let { audio += it.push(p) }
+                }
             }
         } catch (_: EOFException) {} catch (_: SocketException) {}
         client.close()

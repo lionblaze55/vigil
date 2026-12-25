@@ -67,14 +67,24 @@ import io.github.lionblaze55.vigil.record.RecStatus
  * the [actions] (round see-through buttons) on the right.
  */
 @Composable
-fun TopBar(cam: CameraConfig, status: LiveStatus, rec: RecStatus?, landscape: Boolean, modifier: Modifier, onBack: () -> Unit, actions: @Composable () -> Unit) {
+fun TopBar(
+    cam: CameraConfig,
+    status: LiveStatus,
+    rec: RecStatus?,
+    landscape: Boolean,
+    modifier: Modifier,
+    onBack: () -> Unit,
+    actions: @Composable () -> Unit
+) {
     Column(
         modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.65f), Color.Transparent)))
-            .statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 22.dp),
+            .statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 22.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, if (landscape) "Back to portrait" else "Back", tint = Color.White) }
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, if (landscape) "Back to portrait" else "Back", tint = Color.White)
+            }
             Text(cam.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
         }
@@ -86,10 +96,12 @@ fun TopBar(cam: CameraConfig, status: LiveStatus, rec: RecStatus?, landscape: Bo
                 LiveStatus.CONNECTING -> Pill("CONNECTING", Talk)
                 LiveStatus.IDLE -> {}
             }
-            if (cam.recording) when {
-                rec?.state == RecStatus.State.ERROR -> Pill("REC OFFLINE", Danger)
-                rec?.writing == true -> Pill("REC", Danger)
-                else -> Pill("ARMED", TextDim)
+            if (cam.recording) {
+                when {
+                    rec?.state == RecStatus.State.ERROR -> Pill("REC OFFLINE", Danger)
+                    rec?.writing == true -> Pill("REC", Danger)
+                    else -> Pill("ARMED", TextDim)
+                }
             }
             if (rec?.motion == true) Pill("MOTION", Talk)
         }
@@ -103,22 +115,46 @@ fun ControlStrip(modifier: Modifier, content: @Composable () -> Unit) {
         modifier.clip(RoundedCornerShape(30.dp)).background(Glass).border(1.dp, GlassLine, RoundedCornerShape(30.dp))
             .padding(horizontal = 6.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) { content() }
 }
 
 /** A button in the control strip: icon with a small label under it. */
 @Composable
-fun StripButton(icon: ImageVector, label: String, active: Boolean = false, tint: Color = Accent, enabled: Boolean = true, onClick: () -> Unit) {
+fun StripButton(
+    icon: ImageVector,
+    label: String,
+    active: Boolean = false,
+    tint: Color = Accent,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     Column(
         Modifier.width(62.dp).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(if (active) tint else Color.Transparent), contentAlignment = Alignment.Center) {
-            Icon(icon, label, tint = when { !enabled -> Color.White.copy(alpha = 0.3f); active -> OnAccent; else -> Color.White }, modifier = Modifier.size(22.dp))
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(if (active) tint else Color.Transparent),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                label,
+                tint = when {
+                    !enabled -> Color.White.copy(alpha = 0.3f)
+                    active -> OnAccent
+                    else -> Color.White
+                },
+                modifier = Modifier.size(22.dp)
+            )
         }
         Spacer(Modifier.height(3.dp))
-        Text(label, color = if (enabled) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.3f), fontSize = 11.sp, maxLines = 1)
+        Text(
+            label,
+            color = if (enabled) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.3f),
+            fontSize = 11.sp,
+            maxLines = 1
+        )
     }
 }
 
@@ -128,14 +164,20 @@ fun StripButton(icon: ImageVector, label: String, active: Boolean = false, tint:
  */
 @Composable
 fun MovePanel(
-    panTilt: Boolean, optical: Boolean, presets: Boolean, compact: Boolean,
-    onPtz: (PtzDir?) -> Unit, onOptical: (Boolean?) -> Unit, onDigital: (Float) -> Unit,
-    onPreset: (Int) -> Unit, onSavePreset: (Int) -> Unit,
+    panTilt: Boolean,
+    optical: Boolean,
+    presets: Boolean,
+    compact: Boolean,
+    onPtz: (PtzDir?) -> Unit,
+    onOptical: (Boolean?) -> Unit,
+    onDigital: (Float) -> Unit,
+    onPreset: (Int) -> Unit,
+    onSavePreset: (Int) -> Unit
 ) {
     Row(
         Modifier.clip(RoundedCornerShape(26.dp)).background(Glass).border(1.dp, GlassLine, RoundedCornerShape(26.dp)).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (presets) Presets(onPreset, onSavePreset)
         if (panTilt) PtzPad(onMove = onPtz, size = if (compact) 132.dp else 156.dp)
@@ -148,26 +190,60 @@ fun MovePanel(
 }
 
 @Composable
-fun GlassButton(icon: ImageVector, label: String, size: Dp = 38.dp, active: Boolean = false, tint: Color = Accent, enabled: Boolean = true, onClick: () -> Unit) {
+fun GlassButton(
+    icon: ImageVector,
+    label: String,
+    size: Dp = 38.dp,
+    active: Boolean = false,
+    tint: Color = Accent,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     Box(
         Modifier.size(size).clip(CircleShape).background(if (active) tint else Glass)
             .border(1.dp, if (active) tint else GlassLine, CircleShape)
             .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
-        Icon(icon, label, tint = when { !enabled -> Color.White.copy(alpha = 0.35f); active -> OnAccent; else -> Color.White },
-            modifier = Modifier.size(size * 0.5f))
+        Icon(
+            icon,
+            label,
+            tint = when {
+                !enabled -> Color.White.copy(alpha = 0.35f)
+                active -> OnAccent
+                else -> Color.White
+            },
+            modifier = Modifier.size(size * 0.5f)
+        )
     }
 }
 
 /** The fit and shape menu behind the ▭ button. Shape is hidden in full screen, where the screen is the window. */
 @Composable
-fun FitMenu(open: Boolean, fit: VideoFit, ratio: ViewRatio, full: Boolean, onDismiss: () -> Unit, onFit: (VideoFit) -> Unit, onRatio: (ViewRatio) -> Unit) {
+fun FitMenu(
+    open: Boolean,
+    fit: VideoFit,
+    ratio: ViewRatio,
+    full: Boolean,
+    onDismiss: () -> Unit,
+    onFit: (VideoFit) -> Unit,
+    onRatio: (ViewRatio) -> Unit
+) {
     DropdownMenu(open, onDismiss, Modifier.background(Surface2)) {
-        Text("FIT", color = TextDim, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        Text(
+            "FIT",
+            color = TextDim,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+        )
         VideoFit.entries.forEach { f -> CheckItem(f.label, f == fit) { onFit(f) } }
         if (!full) {
-            Text("SHAPE", color = TextDim, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Text(
+                "SHAPE",
+                color = TextDim,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            )
             ViewRatio.entries.forEach { r -> CheckItem(r.label, r == ratio) { onRatio(r) } }
         }
     }
@@ -177,15 +253,20 @@ fun FitMenu(open: Boolean, fit: VideoFit, ratio: ViewRatio, full: Boolean, onDis
 private fun CheckItem(label: String, on: Boolean, onClick: () -> Unit) = DropdownMenuItem(
     text = { Text(label, color = if (on) Accent else TextMain) },
     trailingIcon = { if (on) Icon(Icons.Default.Check, null, tint = Accent) },
-    onClick = onClick,
+    onClick = onClick
 )
 
 /** A small dark note in the middle of the picture: connecting, reconnecting, errors. */
 @Composable
 fun StatusNote(text: String, modifier: Modifier) {
-    Text(text, color = Color.White, textAlign = TextAlign.Center, fontSize = 13.sp,
+    Text(
+        text,
+        color = Color.White,
+        textAlign = TextAlign.Center,
+        fontSize = 13.sp,
         modifier = modifier.padding(24.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.6f))
-            .padding(horizontal = 14.dp, vertical = 8.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    )
 }
 
 /**
@@ -194,7 +275,16 @@ fun StatusNote(text: String, modifier: Modifier) {
  * Until [ready] the camera is still being connected, so wait for the label before speaking.
  */
 @Composable
-fun TalkButton(on: Boolean, ready: Boolean, level: Float, hold: Boolean, supported: Boolean, start: () -> Unit, stop: () -> Unit, size: Dp = 60.dp) {
+fun TalkButton(
+    on: Boolean,
+    ready: Boolean,
+    level: Float,
+    hold: Boolean,
+    supported: Boolean,
+    start: () -> Unit,
+    stop: () -> Unit,
+    size: Dp = 60.dp
+) {
     val ring by animateFloatAsState(if (on) 1f + level * 0.5f else 1f, tween(90), label = "voice")
     // The hold gesture outlives recompositions, so it reads the latest callbacks through these.
     val onStart by rememberUpdatedState(start)
@@ -203,27 +293,60 @@ fun TalkButton(on: Boolean, ready: Boolean, level: Float, hold: Boolean, support
         Box(contentAlignment = Alignment.Center) {
             if (on) Box(Modifier.size(size).scale(ring).clip(CircleShape).background(Talk.copy(alpha = 0.3f)))
             Box(
-                Modifier.size(size).clip(CircleShape).background(if (on) Talk else Color.White.copy(alpha = if (supported) 0.16f else 0.06f))
+                Modifier.size(
+                    size
+                ).clip(CircleShape).background(if (on) Talk else Color.White.copy(alpha = if (supported) 0.16f else 0.06f))
                     .border(1.dp, if (on) Talk else Color.White.copy(alpha = 0.25f), CircleShape)
                     .then(
-                        if (!supported) Modifier
-                        else if (hold) Modifier.pointerInput(Unit) { awaitEachGesture {
-                            // Until the finger lifts, even if it slides off the button.
-                            awaitFirstDown()
-                            onStart()
-                            try { do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed }) } finally { onStop() }
-                        } }
-                        else Modifier.clickable { if (on) stop() else start() },
+                        if (!supported) {
+                            Modifier
+                        } else if (hold) {
+                            Modifier.pointerInput(Unit) {
+                                awaitEachGesture {
+                                    // Until the finger lifts, even if it slides off the button.
+                                    awaitFirstDown()
+                                    onStart()
+                                    try {
+                                        do {
+                                            val e = awaitPointerEvent()
+                                            e.changes.forEach { it.consume() }
+                                        } while (e.changes.any { it.pressed })
+                                    } finally {
+                                        onStop()
+                                    }
+                                }
+                            }
+                        } else {
+                            Modifier.clickable { if (on) stop() else start() }
+                        }
                     ),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Mic, "Talk", tint = when { !supported -> Color.White.copy(alpha = 0.3f); on -> Color.Black; else -> Color.White },
-                    modifier = Modifier.size(size * 0.45f))
+                Icon(
+                    Icons.Default.Mic,
+                    "Talk",
+                    tint = when {
+                        !supported -> Color.White.copy(alpha = 0.3f)
+                        on -> Color.Black
+                        else -> Color.White
+                    },
+                    modifier = Modifier.size(size * 0.45f)
+                )
             }
         }
         Spacer(Modifier.height(3.dp))
-        Text(when { !supported -> "No talk"; on && !ready -> "Connecting…"; on -> if (hold) "Talking…" else "Tap to stop"; hold -> "Hold to talk"; else -> "Talk" },
-            color = if (on) Talk else Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1)
+        Text(
+            when {
+                !supported -> "No talk"
+                on && !ready -> "Connecting…"
+                on -> if (hold) "Talking…" else "Tap to stop"
+                hold -> "Hold to talk"
+                else -> "Talk"
+            },
+            color = if (on) Talk else Color.White.copy(alpha = 0.85f),
+            fontSize = 11.sp,
+            maxLines = 1
+        )
     }
 }
 
@@ -237,10 +360,20 @@ private fun ZoomButtons(optical: Boolean, onOptical: (Boolean?) -> Unit, onDigit
         for ((icon, tele) in listOf(Icons.Default.Add to true, Icons.Default.Remove to false)) {
             Box(
                 Modifier.size(48.dp).then(
-                    if (optical) Modifier.pointerInput(Unit) { awaitEachGesture { awaitFirstDown(); onOptical(tele); waitForUpOrCancellation(); onOptical(null) } }
-                    else Modifier.clickable { onDigital(if (tele) 1.5f else 1 / 1.5f) },
+                    if (optical) {
+                        Modifier.pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown()
+                                onOptical(tele)
+                                waitForUpOrCancellation()
+                                onOptical(null)
+                            }
+                        }
+                    } else {
+                        Modifier.clickable { onDigital(if (tele) 1.5f else 1 / 1.5f) }
+                    }
                 ),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) { Icon(icon, if (tele) "Zoom in" else "Zoom out", tint = Color.White) }
         }
     }
@@ -255,7 +388,7 @@ private fun Presets(go: (Int) -> Unit, save: (Int) -> Unit) {
             Box(
                 Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).border(1.dp, GlassLine, CircleShape)
                     .combinedClickable(onClick = { go(n) }, onLongClick = { save(n) }),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) { Text("$n", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp) }
         }
         Text("hold\nto save", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, textAlign = TextAlign.Center, lineHeight = 10.sp)

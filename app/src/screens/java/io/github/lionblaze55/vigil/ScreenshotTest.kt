@@ -10,10 +10,10 @@ package io.github.lionblaze55.vigil
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import io.github.lionblaze55.vigil.data.CameraConfig
@@ -31,13 +31,13 @@ import io.github.lionblaze55.vigil.ui.LocalPreviewFrames
 import io.github.lionblaze55.vigil.ui.PipState
 import io.github.lionblaze55.vigil.ui.SettingsScreen
 import io.github.lionblaze55.vigil.ui.VigilTheme
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,13 +46,23 @@ class ScreenshotTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val app get() = ApplicationProvider.getApplicationContext<VigilApp>()
-    private val nursery = CameraConfig(id = "nursery", name = "Nursery", kind = CameraKind.AMCREST, host = "192.168.1.50", model = "IP4M-1041B", recording = true)
-    private val living = CameraConfig(id = "living", name = "Living room", kind = CameraKind.AMCREST, host = "192.168.1.51", model = "IP4M-1041B")
+    private val nursery =
+        CameraConfig(
+            id = "nursery",
+            name = "Nursery",
+            kind = CameraKind.AMCREST,
+            host = "192.168.1.50",
+            model = "IP4M-1041B",
+            recording = true
+        )
+    private val living =
+        CameraConfig(id = "living", name = "Living room", kind = CameraKind.AMCREST, host = "192.168.1.51", model = "IP4M-1041B")
 
     private fun frame(name: String) = BitmapFactory.decodeStream(javaClass.classLoader!!.getResourceAsStream(name)).asImageBitmap()
 
     private fun shoot(name: String, override: CameraConfig? = null, content: @Composable () -> Unit) {
-        app.cameras.save(nursery); app.cameras.save(living)
+        app.cameras.save(nursery)
+        app.cameras.save(living)
         override?.let { app.cameras.save(it) }
         val frames = mapOf(nursery.id to frame("frame_night.png"), living.id to frame("frame_day.png"))
         rule.setContent { VigilTheme { CompositionLocalProvider(LocalPreviewFrames provides frames) { content() } } }
@@ -102,9 +112,12 @@ class ScreenshotTest {
     }
 
     @Config(qualifiers = "w860dp-h400dp-land-xhdpi")
-    @Test fun landscape() {
+    @Test
+    fun landscape() {
         LiveState.status.value = LiveStatus.LIVE
-        shoot("live-landscape") { LiveScreen(living, LivePlayer(app).apply { preview(living.id, living.name, false) }, PipState(), {}, {}, moveOpen = true) }
+        shoot("live-landscape") {
+            LiveScreen(living, LivePlayer(app).apply { preview(living.id, living.name, false) }, PipState(), {}, {}, moveOpen = true)
+        }
     }
 
     @Test fun settings() = shoot("settings") { SettingsScreen {} }

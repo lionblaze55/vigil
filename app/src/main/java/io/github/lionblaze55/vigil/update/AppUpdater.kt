@@ -49,9 +49,11 @@ object AppUpdater {
     fun isNewer(remote: String, local: String): Boolean {
         /** "v1.3.6" as [1, 3, 6]. */
         fun parts(v: String) = v.trim().removePrefix("v").split('.', '-').map { it.toIntOrNull() ?: 0 }
-        val a = parts(remote); val b = parts(local)
+        val a = parts(remote)
+        val b = parts(local)
         for (i in 0 until maxOf(a.size, b.size)) {
-            val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
+            val x = a.getOrElse(i) { 0 }
+            val y = b.getOrElse(i) { 0 }
             if (x != y) return x > y
         }
         return false
@@ -73,7 +75,7 @@ object AppUpdater {
                     notes = cleanNotes(json.optString("body")),
                     apkUrl = a.getString("browser_download_url"),
                     pageUrl = json.optString("html_url"),
-                    size = a.optLong("size"),
+                    size = a.optLong("size")
                 )
             }
         }
@@ -112,7 +114,10 @@ object AppUpdater {
      * Returns the file. Old downloads are removed first.
      */
     suspend fun download(ctx: Context, r: Release, progress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
-        val dir = File(ctx.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        val dir = File(ctx.cacheDir, "updates").apply {
+            mkdirs()
+            listFiles()?.forEach { it.delete() }
+        }
         val out = File(dir, "Vigil-${r.version}.apk")
         val conn = URL(r.apkUrl).openConnection() as HttpURLConnection
         try {
@@ -135,13 +140,18 @@ object AppUpdater {
                         done += n
                         if (total > 0) {
                             val pct = (done * 100 / total).toInt()
-                            if (pct != lastShown) { lastShown = pct; withContext(Dispatchers.Main) { progress(done.toFloat() / total) } }
+                            if (pct != lastShown) {
+                                lastShown = pct
+                                withContext(Dispatchers.Main) { progress(done.toFloat() / total) }
+                            }
                         }
                     }
                 }
             }
             out
-        } finally { conn.disconnect() }
+        } finally {
+            conn.disconnect()
+        }
     }
 
     /**
@@ -150,9 +160,11 @@ object AppUpdater {
      */
     fun install(ctx: Context, apk: File) {
         val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", apk)
-        ctx.startActivity(Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 
     private const val USER_AGENT = "Vigil (FOSS Android app; github.com/lionblaze55/vigil)"

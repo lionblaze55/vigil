@@ -17,13 +17,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /** A parsed `WWW-Authenticate: Digest ...` challenge plus the counter for reusing its nonce. */
-class DigestChallenge(
-    val realm: String,
-    val nonce: String,
-    val qop: String?,
-    val opaque: String?,
-    val algorithm: String,
-) {
+class DigestChallenge(val realm: String, val nonce: String, val qop: String?, val opaque: String?, val algorithm: String) {
     /** How many times this nonce has been used (the "nc" value). Cameras require it to go up. */
     private var count = 0
 
@@ -67,7 +61,7 @@ class DigestChallenge(
                 nonce = params["nonce"] ?: return null,
                 qop = params["qop"],
                 opaque = params["opaque"],
-                algorithm = params["algorithm"] ?: "MD5",
+                algorithm = params["algorithm"] ?: "MD5"
             )
         }
 

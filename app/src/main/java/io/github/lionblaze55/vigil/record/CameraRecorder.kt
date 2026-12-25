@@ -42,7 +42,7 @@ data class RecStatus(
     /** A clip is being written. */
     val writing: Boolean = false,
     /** Why it isn't working, while state is ERROR. */
-    val message: String? = null,
+    val message: String? = null
 ) {
     enum class State { CONNECTING, WATCHING, ERROR }
 }
@@ -54,13 +54,12 @@ object RecorderState {
     internal fun set(id: String, s: RecStatus?) = _all.update { if (s == null) it - id else it + (id to s) }
 }
 
-class CameraRecorder(
-    private val ctx: Context,
-    private val cam: CameraConfig,
-    private val settings: RecordSettings,
-) {
+class CameraRecorder(private val ctx: Context, private val cam: CameraConfig, private val settings: RecordSettings) {
     private var status = RecStatus()
-        set(v) { field = v; RecorderState.set(cam.id, v) }
+        set(v) {
+            field = v
+            RecorderState.set(cam.id, v)
+        }
 
     /** Runs until cancelled. */
     suspend fun run() {
@@ -69,17 +68,21 @@ class CameraRecorder(
             while (true) {
                 status = status.copy(state = RecStatus.State.CONNECTING, writing = false)
                 val ok = try {
-                    session(); true
+                    session()
+                    true
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     AppLog.w(TAG, "${cam.name}: session failed", e)
-                    status = RecStatus(RecStatus.State.ERROR, message = when (e) {
-                        is AuthException -> "Wrong username or password"
-                        is SocketTimeoutException, is ConnectException -> "Can't reach the camera"
-                        is UnsupportedOperationException -> e.message
-                        else -> e.message ?: "Connection lost"
-                    })
+                    status = RecStatus(
+                        RecStatus.State.ERROR,
+                        message = when (e) {
+                            is AuthException -> "Wrong username or password"
+                            is SocketTimeoutException, is ConnectException -> "Can't reach the camera"
+                            is UnsupportedOperationException -> e.message
+                            else -> e.message ?: "Connection lost"
+                        }
+                    )
                     false
                 }
                 if (ok) backoff = 2_000L
@@ -95,7 +98,13 @@ class CameraRecorder(
         val client = RtspClient(cam.rtspUrl(settings.quality.value))
         // Closing the socket is the only way to interrupt a blocking read, so a helper coroutine
         // does it the moment this session is cancelled.
-        launch { try { awaitCancellation() } finally { client.close() } }
+        launch {
+            try {
+                awaitCancellation()
+            } finally {
+                client.close()
+            }
+        }
 
         val t0 = System.nanoTime()
         val nowUs = { (System.nanoTime() - t0) / 1000 }
@@ -105,9 +114,16 @@ class CameraRecorder(
         val tracks = runInterruptible(Dispatchers.IO) { client.describe() }
         val vTrack = tracks.firstOrNull { it.media == "video" && (it.codec == "H264" || it.codec == "H265") }
             ?: throw UnsupportedOperationException(
-                if (tracks.any { it.media == "video" }) "Only H.264 and H.265 video can be recorded" else "The stream has no video")
-        val aTrack = if (!settings.audio.value) null else tracks.firstOrNull {
-            it.media == "audio" && it.direction != "sendonly" && (it.codec == "MPEG4-GENERIC" || it.codec == "PCMA" || it.codec == "PCMU")
+                if (tracks.any { it.media == "video" }) "Only H.264 and H.265 video can be recorded" else "The stream has no video"
+            )
+        val aTrack = if (!settings.audio.value) {
+            null
+        } else {
+            tracks.firstOrNull {
+                it.media == "audio" &&
+                    it.direction != "sendonly" &&
+                    (it.codec == "MPEG4-GENERIC" || it.codec == "PCMA" || it.codec == "PCMU")
+            }
         }
         runInterruptible(Dispatchers.IO) {
             client.setup(vTrack, 0)
@@ -135,7 +151,7 @@ class CameraRecorder(
         val gate = MotionGate(
             preRollUs = settings.preRollSec.value * 1_000_000L,
             postRollUs = settings.postRollSec.value * 1_000_000L,
-            maxClipUs = settings.maxClipMin.value * 60_000_000L,
+            maxClipUs = settings.maxClipMin.value * 60_000_000L
         ) {
             val p = params ?: return@MotionGate null
             val startMs = System.currentTimeMillis() - settings.preRollSec.value * 1000L
@@ -149,10 +165,12 @@ class CameraRecorder(
         }
         if (settings.motionSource.value == MotionSource.ALWAYS) gate.setMotion(true)
 
-        if (useCamera) launch {
-            driver.motionEvents().collect { on ->
-                synchronized(gate) { gate.setMotion(on) }
-                status = status.copy(motion = on)
+        if (useCamera) {
+            launch {
+                driver.motionEvents().collect { on ->
+                    synchronized(gate) { gate.setMotion(on) }
+                    status = status.copy(motion = on)
+                }
             }
         }
         // Keep-alive at half the session timeout (Dahua: 60 s, so every 30 s).
@@ -163,7 +181,13 @@ class CameraRecorder(
             }
         }
 
-        val source = if (useCamera) "camera alerts" else if (usePhone) "this phone" else "always on"
+        val source = if (useCamera) {
+            "camera alerts"
+        } else if (usePhone) {
+            "this phone"
+        } else {
+            "always on"
+        }
         AppLog.i(TAG, "${cam.name}: recording ${vTrack.codec} + ${aTrack?.codec ?: "no sound"}, motion from $source")
         status = RecStatus(RecStatus.State.WATCHING)
         try {
@@ -177,11 +201,14 @@ class CameraRecorder(
                             if (p != null && !p.sameAs(params)) {
                                 synchronized(gate) { gate.reset() }
                                 params = p
-                                soft?.close(); soft = null
+                                soft?.close()
+                                soft = null
                             }
                             if (usePhone && s.key && params != null) {
-                                if (soft == null) soft = runCatching { SoftMotion(params!!, settings.sensitivity.value) }
-                                    .onFailure { AppLog.w(TAG, "on-phone motion detection unavailable", it) }.getOrNull()
+                                if (soft == null) {
+                                    soft = runCatching { SoftMotion(params!!, settings.sensitivity.value) }
+                                        .onFailure { AppLog.w(TAG, "on-phone motion detection unavailable", it) }.getOrNull()
+                                }
                                 soft?.feed(s)?.let { moved ->
                                     synchronized(gate) { gate.setMotion(moved) }
                                     if (moved != status.motion) status = status.copy(motion = moved)
@@ -209,5 +236,7 @@ class CameraRecorder(
         }
     }
 
-    private companion object { const val TAG = "Recorder" }
+    private companion object {
+        const val TAG = "Recorder"
+    }
 }

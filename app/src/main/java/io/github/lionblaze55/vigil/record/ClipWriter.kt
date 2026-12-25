@@ -9,8 +9,8 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
-import java.io.File
 import io.github.lionblaze55.vigil.live.G711
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -21,12 +21,7 @@ class AudioParams(val sampleRate: Int, val channels: Int, val config: ByteArray)
  * One MP4 file being written. Created by the recorder when [MotionGate] opens a clip; [finish]
  * closes it, names it and calls [onDone] with the finished file.
  */
-class ClipWriter(
-    private val part: File,
-    video: VideoParams,
-    audio: AudioParams?,
-    private val onDone: (File?) -> Unit,
-) : ClipSink {
+class ClipWriter(private val part: File, video: VideoParams, audio: AudioParams?, private val onDone: (File?) -> Unit) : ClipSink {
     private val muxer = MediaMuxer(part.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
     private val videoTrack: Int
     private val audioTrack: Int
@@ -45,7 +40,9 @@ class ClipWriter(
             val af = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, audio.sampleRate, audio.channels)
             af.setByteBuffer("csd-0", ByteBuffer.wrap(audio.config))
             muxer.addTrack(af)
-        } else -1
+        } else {
+            -1
+        }
         muxer.start()
     }
 
@@ -74,7 +71,11 @@ class ClipWriter(
     override fun finish() {
         val ok = runCatching { muxer.stop() }.isSuccess && written > 0
         runCatching { muxer.release() }
-        if (!ok) { part.delete(); onDone(null); return }
+        if (!ok) {
+            part.delete()
+            onDone(null)
+            return
+        }
         onDone(ClipLibrary.finish(part, ((durationUs + 500_000) / 1_000_000).toInt().coerceAtLeast(1)))
     }
 }
@@ -126,7 +127,8 @@ class G711ToAac(private val ulaw: Boolean) {
             if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && info.size > 0) {
                 val b = codec.getOutputBuffer(o)!!
                 val data = ByteArray(info.size)
-                b.position(info.offset); b.get(data)
+                b.position(info.offset)
+                b.get(data)
                 out += Sample(false, data, info.presentationTimeUs, true)
             }
             codec.releaseOutputBuffer(o, false)
@@ -134,5 +136,8 @@ class G711ToAac(private val ulaw: Boolean) {
         return out
     }
 
-    fun close() { runCatching { codec.stop() }; codec.release() }
+    fun close() {
+        runCatching { codec.stop() }
+        codec.release()
+    }
 }

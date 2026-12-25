@@ -45,17 +45,25 @@ object MotionGrid {
     /** Averages a luma plane down to the grid. [get] reads the pixel at (x, y). */
     inline fun fromLuma(width: Int, height: Int, get: (Int, Int) -> Int): IntArray {
         val out = IntArray(W * H)
-        val cw = width / W; val ch = height / H
+        val cw = width / W
+        val ch = height / H
         val step = maxOf(1, minOf(cw, ch) / 4) // sample a 4x4-ish pattern per cell, not every pixel
-        for (gy in 0 until H) for (gx in 0 until W) {
-            var sum = 0; var n = 0
-            var y = gy * ch
-            while (y < (gy + 1) * ch) {
-                var x = gx * cw
-                while (x < (gx + 1) * cw) { sum += get(x, y); n++; x += step }
-                y += step
+        for (gy in 0 until H) {
+            for (gx in 0 until W) {
+                var sum = 0
+                var n = 0
+                var y = gy * ch
+                while (y < (gy + 1) * ch) {
+                    var x = gx * cw
+                    while (x < (gx + 1) * cw) {
+                        sum += get(x, y)
+                        n++
+                        x += step
+                    }
+                    y += step
+                }
+                out[gy * W + gx] = if (n > 0) sum / n else 0
             }
-            out[gy * W + gx] = if (n > 0) sum / n else 0
         }
         return out
     }
@@ -86,7 +94,9 @@ class SoftMotion(params: VideoParams, private val sensitivity: Int) {
             if (key.data.size <= buf.remaining()) {
                 buf.put(key.data)
                 codec.queueInputBuffer(idx, 0, key.data.size, key.ptsUs, 0)
-            } else codec.queueInputBuffer(idx, 0, 0, key.ptsUs, 0)
+            } else {
+                codec.queueInputBuffer(idx, 0, 0, key.ptsUs, 0)
+            }
         }
         var result: Boolean? = null
         while (true) {
@@ -94,7 +104,9 @@ class SoftMotion(params: VideoParams, private val sensitivity: Int) {
             if (o < 0) break
             codec.getOutputImage(o)?.use { img ->
                 val y = img.planes[0]
-                val buf = y.buffer; val rs = y.rowStride; val ps = y.pixelStride
+                val buf = y.buffer
+                val rs = y.rowStride
+                val ps = y.pixelStride
                 val grid = MotionGrid.fromLuma(img.width, img.height) { x, yy -> buf.get(yy * rs + x * ps).toInt() and 0xFF }
                 prev?.let { result = MotionGrid.moved(it, grid, sensitivity) }
                 prev = grid
@@ -104,5 +116,8 @@ class SoftMotion(params: VideoParams, private val sensitivity: Int) {
         return result
     }
 
-    fun close() { runCatching { codec.stop() }; codec.release() }
+    fun close() {
+        runCatching { codec.stop() }
+        codec.release()
+    }
 }

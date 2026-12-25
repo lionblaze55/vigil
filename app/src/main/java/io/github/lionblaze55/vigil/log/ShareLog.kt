@@ -13,9 +13,9 @@ import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.data.CameraKind
 import io.github.lionblaze55.vigil.data.Setting
 import io.github.lionblaze55.vigil.update.AppUpdater
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 suspend fun shareLog(ctx: Context) {
     val app = ctx.applicationContext as VigilApp
@@ -24,7 +24,7 @@ suspend fun shareLog(ctx: Context) {
             version = AppUpdater.installedVersion(ctx),
             phone = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             cameras = app.cameras.cameras.value,
-            settings = app.settings.app.settings + app.settings.rec.settings,
+            settings = app.settings.app.settings + app.settings.rec.settings
         )
         val dir = File(ctx.cacheDir, "logs").apply { mkdirs() }
         File(dir, "vigil-log.txt").apply { writeText(header + "\n" + AppLog.read()) }

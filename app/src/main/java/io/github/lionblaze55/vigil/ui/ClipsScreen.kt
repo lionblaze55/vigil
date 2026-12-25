@@ -83,11 +83,11 @@ import io.github.lionblaze55.vigil.VigilApp
 import io.github.lionblaze55.vigil.record.Clip
 import io.github.lionblaze55.vigil.record.ClipLibrary
 import io.github.lionblaze55.vigil.record.RecorderState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ClipsScreen(onBack: () -> Unit) {
@@ -113,55 +113,117 @@ fun ClipsScreen(onBack: () -> Unit) {
         // Loop usage: how full the loop is for the cameras shown.
         val loopSec = clips.filterNot { it.kept }.sumOf { it.durationSec }
         val camsShown = if (filter != null) 1 else clips.map { it.cameraId }.distinct().size.coerceAtLeast(1)
-        Text("${loopSec / 60} of ${loopMinutes * camsShown} min in the loop · ${Formatter.formatShortFileSize(ctx, clips.sumOf { it.sizeBytes })}" +
-            (clips.count { it.kept }.takeIf { it > 0 }?.let { " · $it kept" } ?: ""),
-            color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, bottom = 8.dp))
-        if (cams.size > 1) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { FilterChip("All", filter == null) { filter = null } }
-            items(cams) { c -> FilterChip(c.name, filter == c.id) { filter = c.id } }
+        Text(
+            "${loopSec / 60} of ${loopMinutes * camsShown} min in the loop · ${Formatter.formatShortFileSize(
+                ctx,
+                clips.sumOf {
+                    it.sizeBytes
+                }
+            )}" +
+                (clips.count { it.kept }.takeIf { it > 0 }?.let { " · $it kept" } ?: ""),
+            color = TextDim,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(start = 20.dp, bottom = 8.dp)
+        )
+        if (cams.size > 1) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { FilterChip("All", filter == null) { filter = null } }
+                items(cams) { c -> FilterChip(c.name, filter == c.id) { filter = c.id } }
+            }
         }
         if (clips.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Column(
+                Modifier.fillMaxSize().padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
                 Icon(Icons.Default.VideoLibrary, null, tint = Line, modifier = Modifier.size(56.dp))
                 Spacer(Modifier.height(12.dp))
                 Text("No clips yet", style = MaterialTheme.typography.titleMedium)
                 Text("Turn on Record for a camera and motion clips will appear here.", color = TextDim)
             }
-        } else LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.navigationBarsPadding()) {
-            clips.groupBy { DateUtils.formatDateTime(ctx, it.startMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY) }.forEach { (day, list) ->
-                item(key = "h$day") { Text(day, color = TextDim, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp, top = 8.dp)) }
-                items(list, key = { it.file.path }) { clip -> ClipRow(clip, names[clip.cameraId] ?: "Removed camera") { open = clip } }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.navigationBarsPadding()
+            ) {
+                clips.groupBy {
+                    DateUtils.formatDateTime(ctx, it.startMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY)
+                }.forEach { (day, list) ->
+                    item(key = "h$day") {
+                        Text(
+                            day,
+                            color = TextDim,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+                        )
+                    }
+                    items(list, key = { it.file.path }) { clip -> ClipRow(clip, names[clip.cameraId] ?: "Removed camera") { open = clip } }
+                }
             }
         }
     }
 
     open?.let { c ->
-        ClipPlayer(c, names[c.cameraId] ?: "", onClose = { open = null; refresh++ },
-            onKeep = { open = ClipLibrary.setKept(ctx, c, !c.kept); refresh++ },
-            onDelete = { c.file.delete(); open = null; refresh++ })
+        ClipPlayer(
+            c,
+            names[c.cameraId] ?: "",
+            onClose = {
+                open = null
+                refresh++
+            },
+            onKeep = {
+                open = ClipLibrary.setKept(ctx, c, !c.kept)
+                refresh++
+            },
+            onDelete = {
+                c.file.delete()
+                open = null
+                refresh++
+            }
+        )
     }
 }
 
 @Composable
 private fun FilterChip(label: String, on: Boolean, onClick: () -> Unit) {
-    Text(label, color = if (on) OnAccent else TextMain, fontSize = 14.sp,
-        modifier = Modifier.clip(CircleShape).background(if (on) Accent else Surface2).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp))
+    Text(
+        label,
+        color = if (on) OnAccent else TextMain,
+        fontSize = 14.sp,
+        modifier = Modifier.clip(
+            CircleShape
+        ).background(if (on) Accent else Surface2).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp)
+    )
 }
 
 @Composable
 private fun ClipRow(clip: Clip, camName: String, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val thumb = rememberThumb(clip)
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1).clickable(onClick = onClick).padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Surface1).clickable(onClick = onClick).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Box(Modifier.width(120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Color.Black)) {
             thumb?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-            Text(duration(clip.durationSec), color = Color.White, fontSize = 11.sp,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 4.dp))
+            Text(
+                duration(clip.durationSec),
+                color = Color.White,
+                fontSize = 11.sp,
+                modifier = Modifier.align(
+                    Alignment.BottomEnd
+                ).padding(4.dp).clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 4.dp)
+            )
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(SimpleDateFormat("h:mm:ss a", Locale.getDefault()).format(Date(clip.startMs)), color = TextMain, fontWeight = FontWeight.Medium)
+            Text(
+                SimpleDateFormat("h:mm:ss a", Locale.getDefault()).format(Date(clip.startMs)),
+                color = TextMain,
+                fontWeight = FontWeight.Medium
+            )
             Text("$camName · ${Formatter.formatShortFileSize(ctx, clip.sizeBytes)}", color = TextDim, fontSize = 13.sp)
         }
         if (clip.kept) Icon(Icons.Default.Star, "Kept", tint = Talk, modifier = Modifier.padding(end = 8.dp).size(20.dp))
@@ -172,7 +234,14 @@ private fun ClipRow(clip: Clip, camName: String, onClick: () -> Unit) {
 @Composable
 private fun ClipPlayer(clip: Clip, camName: String, onClose: () -> Unit, onKeep: () -> Unit, onDelete: () -> Unit) {
     val ctx = LocalContext.current
-    val exo = remember(clip.file.path) { ExoPlayer.Builder(ctx).build().apply { setMediaItem(MediaItem.fromUri(clip.file.toURI().toString())); prepare(); play() } }
+    val exo =
+        remember(clip.file.path) {
+            ExoPlayer.Builder(ctx).build().apply {
+                setMediaItem(MediaItem.fromUri(clip.file.toURI().toString()))
+                prepare()
+                play()
+            }
+        }
     DisposableEffect(exo) { onDispose { exo.release() } }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Bg).statusBarsPadding().navigationBarsPadding()) {
@@ -180,15 +249,33 @@ private fun ClipPlayer(clip: Clip, camName: String, onClose: () -> Unit, onKeep:
                 IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Close", tint = TextMain) }
                 Column(Modifier.weight(1f)) {
                     Text(camName, style = MaterialTheme.typography.titleMedium)
-                    Text(DateUtils.formatDateTime(ctx, clip.startMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME), color = TextDim, fontSize = 13.sp)
+                    Text(
+                        DateUtils.formatDateTime(ctx, clip.startMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME),
+                        color = TextDim,
+                        fontSize = 13.sp
+                    )
                 }
             }
-            AndroidView({ PlayerView(it).apply { player = exo; setShowNextButton(false); setShowPreviousButton(false) } },
-                Modifier.fillMaxWidth().weight(1f).background(Color.Black))
+            AndroidView(
+                {
+                    PlayerView(it).apply {
+                        player = exo
+                        setShowNextButton(false)
+                        setShowPreviousButton(false)
+                    }
+                },
+                Modifier.fillMaxWidth().weight(1f).background(Color.Black)
+            )
             Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 RoundButton(Icons.Default.Share, "Share", { share(ctx, clip) })
                 RoundButton(Icons.Default.Download, "To gallery", { saveToGallery(ctx, clip) })
-                RoundButton(if (clip.kept) Icons.Default.Star else Icons.Default.StarBorder, if (clip.kept) "Kept" else "Keep", onKeep, active = clip.kept, tint = Talk)
+                RoundButton(
+                    if (clip.kept) Icons.Default.Star else Icons.Default.StarBorder,
+                    if (clip.kept) "Kept" else "Keep",
+                    onKeep,
+                    active = clip.kept,
+                    tint = Talk
+                )
                 RoundButton(Icons.Default.Delete, "Delete", onDelete)
             }
         }
@@ -205,9 +292,15 @@ private fun rememberThumb(clip: Clip): ImageBitmap? {
             runCatching {
                 MediaMetadataRetriever().run {
                     setDataSource(clip.file.path)
-                    val f: Bitmap? = if (Build.VERSION.SDK_INT >= 27) getScaledFrameAtTime(1_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 180)
-                        else getFrameAtTime(1_000_000)
-                    release(); f
+                    val f: Bitmap? = if (Build.VERSION.SDK_INT >=
+                        27
+                    ) {
+                        getScaledFrameAtTime(1_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 180)
+                    } else {
+                        getFrameAtTime(1_000_000)
+                    }
+                    release()
+                    f
                 }
             }.getOrNull()?.asImageBitmap()
         }?.also { Thumbs[clip.file.name] = it }
@@ -223,8 +316,13 @@ private fun duration(s: Int) = if (s >= 60) "%d:%02d".format(s / 60, s % 60) els
 
 private fun share(ctx: Context, clip: Clip) {
     val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", clip.file)
-    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share clip"))
+    ctx.startActivity(
+        Intent.createChooser(
+            Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            "Share clip"
+        )
+    )
 }
 
 /** Copies the clip to Movies/Vigil, where gallery apps find it and it survives uninstalling Vigil. */
@@ -238,7 +336,9 @@ private fun saveToGallery(ctx: Context, clip: Clip) {
             }
             val uri = ctx.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v)!!
             ctx.contentResolver.openOutputStream(uri)!!.use { out -> clip.file.inputStream().use { it.copyTo(out) } }
-        } else error("Android 10 or newer is needed to save to the gallery; use Share instead")
+        } else {
+            error("Android 10 or newer is needed to save to the gallery; use Share instead")
+        }
     }
     Toast.makeText(ctx, ok.fold({ "Saved to Movies/Vigil" }, { it.message ?: "Couldn't save" }), Toast.LENGTH_SHORT).show()
 }

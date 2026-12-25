@@ -16,10 +16,6 @@ import io.github.lionblaze55.vigil.live.playTestBeeps
 import io.github.lionblaze55.vigil.live.testBeeps
 import io.github.lionblaze55.vigil.net.DigestChallenge
 import io.github.lionblaze55.vigil.record.Sdp
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
-import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.EOFException
@@ -28,6 +24,10 @@ import java.net.ServerSocket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
 
 private const val NONCE = "5a0c8e"
 
@@ -60,7 +60,9 @@ private class FakeRtspCamera(private val speaker: String) {
         thread(isDaemon = true) {
             while (true) {
                 val s = server.accept()
-                try { serve(DataInputStream(s.getInputStream()), s.getOutputStream()) } catch (_: IOException) {}
+                try {
+                    serve(DataInputStream(s.getInputStream()), s.getOutputStream())
+                } catch (_: IOException) {}
                 s.close()
                 if (audio.size() > 0) hungUp.countDown()
             }
@@ -84,19 +86,26 @@ private class FakeRtspCamera(private val speaker: String) {
             val lines = input.head(b.toChar().toString())
             val cseq = lines.first { it.startsWith("CSeq") }
             if (!loggedIn(lines)) {
-                out.write("RTSP/1.0 401 Unauthorized\r\n$cseq\r\nWWW-Authenticate: Digest realm=\"Login to fake\", nonce=\"$NONCE\"\r\n\r\n".toByteArray())
+                out.write(
+                    "RTSP/1.0 401 Unauthorized\r\n$cseq\r\nWWW-Authenticate: Digest realm=\"Login to fake\", nonce=\"$NONCE\"\r\n\r\n".toByteArray()
+                )
                 continue
             }
             val asked = "Require: www.onvif.org/ver20/backchannel" in lines
             val (method, url) = lines[0].split(' ')
             val extra = when (method) {
                 "DESCRIBE" -> {
-                    val sdp = "v=0\r\ns=Media Server\r\na=control:*\r\nm=video 0 RTP/AVP 96\r\na=control:trackID=0\r\na=rtpmap:96 H264/90000\r\na=recvonly\r\n" +
-                        "m=audio 0 RTP/AVP 97\r\na=control:trackID=1\r\na=rtpmap:97 MPEG4-GENERIC/16000\r\na=recvonly\r\n" + if (asked) speaker else ""
+                    val sdp =
+                        "v=0\r\ns=Media Server\r\na=control:*\r\nm=video 0 RTP/AVP 96\r\na=control:trackID=0\r\na=rtpmap:96 H264/90000\r\na=recvonly\r\n" +
+                            "m=audio 0 RTP/AVP 97\r\na=control:trackID=1\r\na=rtpmap:97 MPEG4-GENERIC/16000\r\na=recvonly\r\n" +
+                            if (asked) speaker else ""
                     out.write("RTSP/1.0 200 OK\r\n$cseq\r\nContent-Base: $url/\r\nContent-Length: ${sdp.length}\r\n\r\n$sdp".toByteArray())
                     continue
                 }
-                "SETUP" -> { setups += url; "Session: 77;timeout=60\r\nTransport: RTP/AVP/TCP;unicast;interleaved=6-7\r\n" }
+                "SETUP" -> {
+                    setups += url
+                    "Session: 77;timeout=60\r\nTransport: RTP/AVP/TCP;unicast;interleaved=6-7\r\n"
+                }
                 else -> "Session: 77\r\n"
             }
             out.write("RTSP/1.0 200 OK\r\n$cseq\r\n$extra\r\n".toByteArray())
@@ -108,8 +117,17 @@ private class FakeRtspCamera(private val speaker: String) {
 class TalkTest {
     private val dahuaSpeaker = "m=audio 0 RTP/AVP 97 0 8\r\na=control:trackID=5\r\na=rtpmap:97 L16/16000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=sendonly\r\n"
 
-    private fun driver(rtsp: Int, http: Int = 1, path: TalkPath = TalkPath.AUTO) =
-        AmcrestDriver(CameraConfig(kind = CameraKind.AMCREST, host = "127.0.0.1", rtspPort = rtsp, httpPort = http, user = "admin", password = "p@ss:w0rd", talkPath = path))
+    private fun driver(rtsp: Int, http: Int = 1, path: TalkPath = TalkPath.AUTO) = AmcrestDriver(
+        CameraConfig(
+            kind = CameraKind.AMCREST,
+            host = "127.0.0.1",
+            rtspPort = rtsp,
+            httpPort = http,
+            user = "admin",
+            password = "p@ss:w0rd",
+            talkPath = path
+        )
+    )
 
     /** [got] matches the beeps to within the codec's rounding. */
     private fun assertBeeps(got: ShortArray, rate: Int) {
@@ -119,7 +137,8 @@ class TalkTest {
     }
 
     /** The whole path: login, the speaker track among the others, the channel the camera chose, RTP. */
-    @Test(timeout = 20_000) fun beepsOverRtsp() {
+    @Test(timeout = 20_000)
+    fun beepsOverRtsp() {
         val cam = FakeRtspCamera(dahuaSpeaker)
         assertEquals("RTSP, PCMA 8000 Hz", playTestBeeps(driver(cam.port)))
         assertTrue(cam.hungUp.await(5, TimeUnit.SECONDS))
@@ -134,7 +153,8 @@ class TalkTest {
     }
 
     /** A camera whose speaker only takes 16 kHz raw audio gets that. */
-    @Test(timeout = 20_000) fun beepsOverRtspL16() {
+    @Test(timeout = 20_000)
+    fun beepsOverRtspL16() {
         val cam = FakeRtspCamera("m=audio 0 RTP/AVP 97\r\na=control:trackID=5\r\na=rtpmap:97 L16/16000\r\na=sendonly\r\n")
         assertEquals("RTSP, L16 16000 Hz", playTestBeeps(driver(cam.port)))
         assertTrue(cam.hungUp.await(5, TimeUnit.SECONDS))
@@ -143,38 +163,65 @@ class TalkTest {
     }
 
     /** No speaker track: automatic falls back to HTTP, and "RTSP only" says why it can't. */
-    @Test(timeout = 20_000) fun fallsBackToHttp() {
+    @Test(timeout = 20_000)
+    fun fallsBackToHttp() {
         val cam = FakeRtspCamera("")
-        val body = ByteArrayOutputStream(); val done = CountDownLatch(1); val http = ServerSocket(0)
+        val body = ByteArrayOutputStream()
+        val done = CountDownLatch(1)
+        val http = ServerSocket(0)
         thread(isDaemon = true) {
-            while (true) http.accept().use { s ->
-                val input = DataInputStream(s.getInputStream())
-                val lines = input.head()
-                if (!loggedIn(lines)) {
-                    s.getOutputStream().write("HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Digest realm=\"Login to fake\", nonce=\"$NONCE\"\r\nContent-Length: 0\r\n\r\n".toByteArray())
-                } else {
-                    assertTrue("Content-Type: Audio/G.711A" in lines && "Content-Length: 9999999" in lines)
-                    try { while (true) body.write(input.readUnsignedByte()) } catch (_: IOException) {}
-                    done.countDown()
+            while (true) {
+                http.accept().use { s ->
+                    val input = DataInputStream(s.getInputStream())
+                    val lines = input.head()
+                    if (!loggedIn(lines)) {
+                        s.getOutputStream().write(
+                            "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Digest realm=\"Login to fake\", nonce=\"$NONCE\"\r\nContent-Length: 0\r\n\r\n".toByteArray()
+                        )
+                    } else {
+                        assertTrue("Content-Type: Audio/G.711A" in lines && "Content-Length: 9999999" in lines)
+                        try {
+                            while (true) body.write(input.readUnsignedByte())
+                        } catch (_: IOException) {}
+                        done.countDown()
+                    }
                 }
             }
         }
         assertEquals("HTTP, PCMA 8000 Hz", playTestBeeps(driver(cam.port, http.localPort)))
         assertTrue(done.await(5, TimeUnit.SECONDS))
         assertBeeps(body.toByteArray().map { G711.alawToLinear(it) }.toShortArray(), 8000)
-        try { playTestBeeps(driver(cam.port, http.localPort, TalkPath.RTSP)); fail("should have failed") }
-        catch (e: IOException) { assertEquals("the camera offers no speaker track", e.message) }
+        try {
+            playTestBeeps(driver(cam.port, http.localPort, TalkPath.RTSP))
+            fail("should have failed")
+        } catch (
+            e: IOException
+        ) {
+            assertEquals("the camera offers no speaker track", e.message)
+        }
     }
 
     /** A camera that refuses the upload is reported, not talked at in silence. */
-    @Test(timeout = 20_000) fun httpRefusalIsReported() {
+    @Test(timeout = 20_000)
+    fun httpRefusalIsReported() {
         val http = ServerSocket(0)
-        thread(isDaemon = true) { while (true) http.accept().use { s ->
-            DataInputStream(s.getInputStream()).head()
-            s.getOutputStream().write("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n".toByteArray()); Thread.sleep(500)
-        } }
-        try { playTestBeeps(driver(1, http.localPort, TalkPath.HTTP)); fail("should have failed") }
-        catch (e: IOException) { assertTrue(e.message, e.message!!.contains("HTTP 400")) }
+        thread(isDaemon = true) {
+            while (true) {
+                http.accept().use { s ->
+                    DataInputStream(s.getInputStream()).head()
+                    s.getOutputStream().write("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n".toByteArray())
+                    Thread.sleep(500)
+                }
+            }
+        }
+        try {
+            playTestBeeps(driver(1, http.localPort, TalkPath.HTTP))
+            fail("should have failed")
+        } catch (
+            e: IOException
+        ) {
+            assertTrue(e.message, e.message!!.contains("HTTP 400"))
+        }
     }
 
     /** With several formats per track, each keeps its own details, and the first one leads. */
@@ -193,7 +240,8 @@ class TalkTest {
      */
     @Test fun encodersMatchFfmpeg() {
         fun res(n: String) = javaClass.classLoader!!.getResourceAsStream("talk/$n")!!.readBytes()
-        val alaw = res("ramp.alaw"); val ulaw = res("ramp.ulaw")
+        val alaw = res("ramp.alaw")
+        val ulaw = res("ramp.ulaw")
         for (i in 0 until 65536 / 8) {
             val s = (i * 8 - 32768).toShort()
             fun off(decoded: Short) = kotlin.math.abs(decoded - s)

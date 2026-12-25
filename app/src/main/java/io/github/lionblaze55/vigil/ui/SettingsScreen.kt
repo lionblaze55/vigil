@@ -72,7 +72,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                .navigationBarsPadding().padding(horizontal = 16.dp),
+                .navigationBarsPadding().padding(horizontal = 16.dp)
         ) {
             SectionTitle("Start-up")
             StartUpCard(settings, app.cameras)
@@ -92,7 +92,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 "Vigil isn't made by or affiliated with any camera maker. Brand names are only used to say which cameras it works with.",
                 color = TextDim,
                 fontSize = 12.sp,
-                modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 12.dp),
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 12.dp)
             )
             Spacer(Modifier.height(32.dp))
         }
@@ -122,13 +122,13 @@ private fun LiveViewCard(settings: AppSettings) = Card {
         "Lower is closer to real time; raise it if the picture stutters on weak Wi-Fi",
         settings.liveBufferMs,
         200..3000,
-        step = 100,
+        step = 100
     ) { "$it ms" }
     Divider()
     SwitchRow(
         "Stream over TCP",
         "Most reliable. Turn off to try UDP, which can be faster on a strong network",
-        settings.rtspTcp,
+        settings.rtspTcp
     )
     Divider()
     SwitchRow("Keep the screen on", "While watching", settings.keepScreenOn)
@@ -150,7 +150,7 @@ private fun TalkCard(settings: AppSettings) = Card {
         (gain * 10).roundToInt(),
         5..40,
         format = { "%.1f×".format(it / 10f) },
-        onChange = { settings.talkGain.set(it / 10f) },
+        onChange = { settings.talkGain.set(it / 10f) }
     )
 }
 
@@ -163,7 +163,7 @@ private fun RecordingCard(settings: RecordSettings) = Card {
         settings.loopMinutes,
         10..720,
         step = 10,
-        format = ::minutes,
+        format = ::minutes
     )
     Divider()
     val cap by settings.storageCapMb.asState()
@@ -174,7 +174,7 @@ private fun RecordingCard(settings: RecordSettings) = Card {
         cap / CAP_STEP_MB,
         0..80,
         format = { if (it == 0) "No cap" else Formatter.formatShortFileSize(ctx, it * CAP_STEP_MB * 1_048_576L) },
-        onChange = { settings.storageCapMb.set(it * CAP_STEP_MB) },
+        onChange = { settings.storageCapMb.set(it * CAP_STEP_MB) }
     )
     Divider()
     val source by settings.motionSource.asState()
@@ -185,7 +185,7 @@ private fun RecordingCard(settings: RecordSettings) = Card {
             "On-phone sensitivity",
             "Higher catches smaller movements (and more false alarms)",
             settings.sensitivity,
-            1..10,
+            1..10
         )
     }
     Divider()
@@ -196,7 +196,7 @@ private fun RecordingCard(settings: RecordSettings) = Card {
         "Keeps recording this long after things go still",
         settings.postRollSec,
         5..120,
-        step = 5,
+        step = 5
     ) { "$it s" }
     Divider()
     SliderRow("Longest clip", "Long motion is split into clips of this length", settings.maxClipMin, 1..30) { "$it min" }
@@ -232,7 +232,7 @@ private fun BatteryRow() {
         Row2(
             "Run without battery limits",
             "Recommended. Android may otherwise pause recording with the screen off",
-            onClick = ask,
+            onClick = ask
         )
     }
 }
@@ -266,7 +266,7 @@ private fun UpdatesCard(settings: AppSettings) = Card {
     Row2(
         if (checking) "Checking…" else "Check for updates now",
         "You have ${AppUpdater.installedVersion(ctx)}$ago",
-        onClick = if (checking) null else ::check,
+        onClick = if (checking) null else ::check
     )
     Divider()
     if (!AppUpdater.canInstall(ctx)) {
@@ -287,7 +287,7 @@ private fun HelpCard() = Card {
     Row2(
         "Share log",
         "What Vigil did lately, for a bug report. Logins are left out; camera names are in it. Nothing is sent until you pick where.",
-        onClick = { scope.launch { shareLog(ctx) } },
+        onClick = { scope.launch { shareLog(ctx) } }
     )
     Divider()
     LinkRow("Report a problem", "github.com/${AppUpdater.REPO}/issues")
@@ -299,7 +299,7 @@ private fun AboutCard() = Card {
     var licenses by remember { mutableStateOf(false) }
     Row2(
         "Vigil ${AppUpdater.installedVersion(ctx)}",
-        "Free and open source (GPL-3.0). No accounts, no cloud: everything stays on your network and phone.",
+        "Free and open source (GPL-3.0). No accounts, no cloud: everything stays on your network and phone."
     )
     Divider()
     LinkRow("Website and wiki", "lionblaze55.github.io/vigil")

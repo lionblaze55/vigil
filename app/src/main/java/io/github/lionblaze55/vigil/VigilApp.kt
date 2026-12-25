@@ -31,10 +31,14 @@ class VigilApp : Application() {
         cameras = CameraStore(this)
         views = ViewStore(this)
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL_LIVE, "Live listening", NotificationManager.IMPORTANCE_LOW)
-            .apply { description = "Shown while a camera plays in the background" })
-        nm.createNotificationChannel(NotificationChannel(CHANNEL_RECORDER, "Motion recording", NotificationManager.IMPORTANCE_LOW)
-            .apply { description = "Shown while Vigil records motion from your cameras" })
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_LIVE, "Live listening", NotificationManager.IMPORTANCE_LOW)
+                .apply { description = "Shown while a camera plays in the background" }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_RECORDER, "Motion recording", NotificationManager.IMPORTANCE_LOW)
+                .apply { description = "Shown while Vigil records motion from your cameras" }
+        )
     }
 
     companion object {

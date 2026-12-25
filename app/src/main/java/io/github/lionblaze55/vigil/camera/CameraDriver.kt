@@ -25,13 +25,19 @@ data class Caps(
     val motionEvents: Boolean = false,
     val nightVision: Boolean = false,
     val privacyMode: Boolean = false,
-    val snapshot: Boolean = false,
+    val snapshot: Boolean = false
 )
 
 /** The eight pan/tilt directions. [dahua] is the Amcrest/Dahua PTZ code; [x], [y] the ONVIF velocity. */
 enum class PtzDir(val dahua: String, val x: Float, val y: Float) {
-    UP("Up", 0f, 1f), DOWN("Down", 0f, -1f), LEFT("Left", -1f, 0f), RIGHT("Right", 1f, 0f),
-    UP_LEFT("LeftUp", -1f, 1f), UP_RIGHT("RightUp", 1f, 1f), DOWN_LEFT("LeftDown", -1f, -1f), DOWN_RIGHT("RightDown", 1f, -1f);
+    UP("Up", 0f, 1f),
+    DOWN("Down", 0f, -1f),
+    LEFT("Left", -1f, 0f),
+    RIGHT("Right", 1f, 0f),
+    UP_LEFT("LeftUp", -1f, 1f),
+    UP_RIGHT("RightUp", 1f, 1f),
+    DOWN_LEFT("LeftDown", -1f, -1f),
+    DOWN_RIGHT("RightDown", 1f, -1f);
 
     val diagonal: Boolean get() = x != 0f && y != 0f
 }
@@ -47,15 +53,17 @@ data class ProbeResult(
     val audioCodec: String = "",
     /** False if the camera's audio is switched off in its settings (no sound, nothing to record). */
     val audioEnabled: Boolean = true,
-    val caps: Caps = Caps(),
+    val caps: Caps = Caps()
 )
 
 /** A one-way voice link to the camera's speaker. Write mono 16-bit PCM at [rate], then close. */
 interface TalkSink {
     /** Samples per second the camera wants. */
     val rate: Int
+
     /** How the audio travels, for the speaker test's result, like "RTSP, PCMA 8000 Hz". */
     val via: String
+
     /** Encodes and sends [len] samples. Throws IOException if the camera hung up or refused. */
     fun write(pcm: ShortArray, len: Int)
     fun close()
@@ -82,6 +90,7 @@ interface CameraDriver {
 
     /** Moves to saved position [n] (1-based). */
     fun gotoPreset(n: Int) {}
+
     /** Saves the current position as preset [n]. */
     fun savePreset(n: Int) {}
 
@@ -101,6 +110,7 @@ interface CameraDriver {
     fun setNightMode(mode: NightMode) {}
     fun privacy(): Boolean? = null
     fun setPrivacy(on: Boolean) {}
+
     /** Switches the camera's audio on for both streams (some ship with it off). */
     fun enableAudio() {}
 }
