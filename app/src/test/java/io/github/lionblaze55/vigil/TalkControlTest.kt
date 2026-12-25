@@ -10,6 +10,7 @@ import io.github.lionblaze55.vigil.camera.ProbeResult
 import io.github.lionblaze55.vigil.camera.TalkSink
 import io.github.lionblaze55.vigil.ui.CameraSound
 import io.github.lionblaze55.vigil.ui.TalkControl
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -45,6 +46,12 @@ class TalkControlTest {
 
     private fun start(muteCamera: Boolean = true, onError: (String) -> Unit = {}) =
         talk.start(RefusingCamera(answer), 1f, muteCamera, onError)
+
+    /** All sessions share one speaker, so one left waiting here would hold up the next test. */
+    @After fun hangUp() {
+        talk.stop()
+        answer.countDown()
+    }
 
     @Test fun mutesTheCameraWhileTalking() {
         start()
