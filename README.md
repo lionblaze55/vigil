@@ -61,7 +61,8 @@ testing and releasing.
 ./gradlew testDebugUnitTest
 ```
 
-Details in [Building and testing](docs/Building-and-testing.md).
+Details in [Building and testing](docs/Building-and-testing.md). To change something, start with the
+[developer guide](docs/Developer-guide.md).
 
 ## Support
 

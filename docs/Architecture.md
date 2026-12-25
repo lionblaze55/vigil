@@ -1,7 +1,8 @@
 # Architecture
 
 Vigil is one Android module in Kotlin with Jetpack Compose. There's no dependency injection
-framework and no navigation library: a small app read top to bottom. The only big dependency is
+framework and no navigation library: a small app read top to bottom. To change something, start
+with the [Developer guide](Developer-guide.md). The only big dependency is
 Media3 (ExoPlayer) for live playback.
 
 ```
@@ -10,7 +11,16 @@ app/src/main/java/io/github/lionblaze55/vigil/
 ├── MainActivity.kt      screens and a tiny back stack; picture-in-picture
 ├── data/                what's saved
 │   ├── Camera.kt        CameraConfig, stream URLs, fit/shape
-│   └── Stores.kt        settings and camera stores; passwords encrypted with the Keystore
+│   ├── Settings.kt      every setting, each declared once
+│   ├── Setting.kt       how a setting loads, saves and tells the screens
+│   ├── CameraStore.kt   the camera list
+│   ├── Secrets.kt       passwords, encrypted with the Android Keystore
+│   └── ViewStore.kt     each camera's zoom and position
+├── log/                 the log behind Settings › Share log
+│   ├── AppLog.kt        what the rest of the app calls
+│   ├── LogFile.kt       two files that replace each other when full
+│   ├── Redact.kt        takes logins out
+│   └── ShareLog.kt      the report's header and the share sheet
 ├── net/                 HTTP to cameras
 │   ├── DigestAuth.kt    HTTP Digest login (cameras use it for HTTP and RTSP)
 │   └── CameraHttp.kt    GET, long-lived streams, and the HTTP talk upload
@@ -21,6 +31,7 @@ app/src/main/java/io/github/lionblaze55/vigil/
 │   └── OnvifDriver.kt   ONVIF SOAP: PTZ and snapshots
 ├── live/                watching and listening
 │   ├── LiveService.kt   MediaSessionService with ExoPlayer (keeps audio going screen-off)
+│   ├── PlaybackRules.kt what to do on leaving, returning, reconnecting (no Android code)
 │   ├── Talk.kt          mic → camera speaker, and the speaker test
 │   └── G711.kt          A-law / u-law
 ├── record/              motion recording
@@ -34,7 +45,16 @@ app/src/main/java/io/github/lionblaze55/vigil/
 │   ├── ClipWriter.kt       MP4 writing with MediaMuxer; G.711 → AAC
 │   └── ClipLibrary.kt      files, names and the loop budget
 ├── update/AppUpdater.kt    GitHub release check, download, install (shared with Aquilo)
-└── ui/                     Compose screens and parts (Licenses.kt: the open-source licences screen)
+└── ui/                     Compose screens and parts
+    ├── LiveScreen.kt       the live screen: puts the parts below together
+    ├── LivePlayback.kt     starts the stream, follows leaving and returning, keeps the picture showing
+    ├── LivePlayer.kt       the screens' handle on LiveService
+    ├── TalkControl.kt      starting and stopping talk, and muting the camera meanwhile
+    ├── PictureZoom.kt      digital zoom and its limits
+    ├── FullScreen.kt       landscape and the system bars
+    ├── CameraControls.kt   sends commands to the camera, one at a time
+    ├── VideoStage.kt, LiveControls.kt, ListeningView.kt, CameraSheet.kt   what the live screen draws
+    └── ...                 the other screens and shared pieces, one file each
 ```
 
 ## Live view: two paths
@@ -66,7 +86,7 @@ shows only the buttons for capabilities that are true. Commands from the UI run 
 `ui/CameraControls.kt` on a single background thread, so a "stop turning" can never overtake the
 "start turning" before it.
 
-Adding a brand means writing a driver (see `OnvifDriver.kt` for a small one) and a `CameraKind`.
+[Adding a camera brand](Developer-guide.md#adding-a-camera-brand) lists the steps.
 
 ## Threads
 

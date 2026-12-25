@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.6
+- New: Settings › Share log. It puts what Vigil did lately in a text file you can attach to a bug
+  report. Logins are left out, and nothing is sent until you choose where.
+- Fixed: a camera's saved password could be erased if Android failed to decrypt it for a moment.
+- Fixed: after rotating the phone, dragging a zoomed picture could stop short of its edge or go
+  past it.
+- ONVIF pan, tilt and zoom is now labelled experimental, because it hasn't been tried on a real
+  camera yet.
+- Behind the scenes: the live screen's code is split into small tested parts, each setting is
+  declared in one place, and there's a developer guide in the wiki.
+
 ## 0.1.5
 - Talk now uses the camera's RTSP speaker channel, and only falls back to the old HTTP way if the
   camera doesn't have one. Some cameras accept audio over HTTP without an error and never play it.

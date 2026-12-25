@@ -16,6 +16,7 @@ Dahua cameras get the full feature set, including talk. ONVIF pan, tilt and zoom
 
 ## Working on Vigil
 
+- [Developer guide](Developer-guide.md): adding a setting or a camera brand, tracking down a black picture, yearly upkeep.
 - [Architecture](Architecture.md): how the code is laid out and how a frame gets from the camera to a clip.
 - [Building and testing](Building-and-testing.md): building the APK, the tests and the screenshot tests.
 - [Releasing](Releasing.md): versions, signing, the built-in updater and this website.

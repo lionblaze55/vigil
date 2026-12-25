@@ -45,6 +45,7 @@ WIKI = [
     ("Listening-and-talk", "Listening and talk"),
     ("Motion-recording", "Motion recording"),
     ("Troubleshooting", "Troubleshooting"),
+    ("Developer-guide", "Developer guide"),
     ("Architecture", "Architecture"),
     ("Building-and-testing", "Building and testing"),
     ("Releasing", "Releasing"),

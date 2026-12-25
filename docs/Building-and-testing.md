@@ -25,10 +25,25 @@ They run on the JVM in a few seconds, with no device and no network:
 | `RecordingTest` | SPS picture sizes, H.264 FU-A and STAP-A, AAC packets, RTP clock wrap, the motion gate's pre/post-roll and splitting, the loop budget, the motion grid |
 | `RtspIntegrationTest` | A fake camera in the test asks for Digest login and plays real RTP captured from ffmpeg (H.264 + AAC and H.265 + G.711). Every frame must come back whole |
 | `TalkTest` | Fake cameras with a speaker take the speaker test's beeps over RTSP (G.711 and L16) and HTTP, with Digest login. The decoded audio must match. Also refusals, and G.711 against ffmpeg |
+| `PlaybackRulesTest` | What happens to the stream on leaving, coming back, reconnecting and a missing picture. Most past bugs were here |
+| `SettingsTest` | Settings and cameras saved by version 0.1.5 still load, and a password is never wiped by a failed read |
+| `TalkControlTest` | Muting and unmuting around talk, refusals, and an old session's error arriving late |
+| `PictureZoomTest` | Zoom limits and keeping the picture inside its window |
+| `LogTest` | Logins are taken out of the log, and it doesn't grow forever |
 | `UiLogicTest` | Fit/fill/stretch sizes, joystick directions, the updater's version comparison and release notes |
 
 `RtspIntegrationTest` also writes the rebuilt video to `app/build/rtsp-test/`; `ffprobe` on
 those files should report 75 frames at 1280 × 720.
+
+## Code style
+
+```
+./gradlew styleCheck    # lists problems; the Build job runs this too
+./gradlew styleFix      # fixes most of them
+```
+
+[ktlint](https://pinterest.github.io/ktlint/) does the checking, with its few settings in
+`.editorconfig`. Android Studio reads the same file.
 
 ## Screenshot tests
 

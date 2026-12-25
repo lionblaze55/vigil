@@ -1,5 +1,13 @@
 # Troubleshooting
 
+## Reporting a problem
+
+If nothing here helps, open Vigil right after it happens, tap **Settings › Share log**, and attach
+the file to an [issue](https://github.com/lionblaze55/vigil/issues). It says what Vigil did, which
+phone and Android version you have, your cameras' models and names, and the settings you changed.
+Usernames and passwords are left out. Your cameras' addresses on your network can appear in it.
+Nothing is sent until you choose where.
+
 ## Can't connect / "Can't reach the camera"
 
 - The phone must be on the same network as the camera (or connected to it by VPN). Mobile data
@@ -26,8 +34,8 @@ minutes or restart the camera.
 Vigil watches for this: if the stream is live but no picture has been drawn for 5 seconds, it
 restarts the stream by itself. Coming back from another app or from screen-off also restarts the
 video, because the RTSP player can't always resume a picture that was switched off while you were
-away. If it still happens, switch to Listen and back to Watch, and please open an issue with your
-phone model.
+away. If it still happens, switch to Listen and back to Watch, and please
+[report it](#reporting-a-problem) with the log.
 
 ## "This phone can't decode the camera's video"
 
