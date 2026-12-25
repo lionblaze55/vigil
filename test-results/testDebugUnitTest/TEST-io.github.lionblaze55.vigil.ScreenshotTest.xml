@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.lionblaze55.vigil.ScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:20:04.384Z" hostname="runnervmee2he" time="8.603">
+  <properties/>
+  <testcase name="listen" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="5.251"/>
+  <testcase name="addCamera" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.435"/>
+  <testcase name="home" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.486"/>
+  <testcase name="live" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.517"/>
+  <testcase name="clips" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.377"/>
+  <testcase name="liveMotion" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.293"/>
+  <testcase name="liveMove" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.303"/>
+  <testcase name="landscape" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.438"/>
+  <testcase name="settings" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.287"/>
+  <testcase name="liveCameraShape" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.214"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[[Robolectric] WARN: Android SDK 36 requires Java 21 (have Java 17). Tests won't be run on SDK 36 unless explicitly requested.
+[Robolectric] WARN: Android SDK 37 requires Java 21 (have Java 17). Tests won't be run on SDK 37 unless explicitly requested.
+]]></system-err>
+</testsuite>
