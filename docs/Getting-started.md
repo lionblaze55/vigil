@@ -29,7 +29,7 @@ so it doesn't change after a power cut.
 2. Choose the kind:
    - **RTSP camera** for anything with an RTSP stream. You paste its stream address
      ([Other cameras](Other-cameras.md) lists the usual ones by brand).
-   - **ONVIF camera** for most brands, if you want pan, tilt and zoom too.
+   - **ONVIF camera** for most brands, if you want to try pan, tilt and zoom too (experimental).
    - **Amcrest / Dahua** for those cameras and other Dahua-made models. Only the IP address is
      needed, and you get every feature.
 3. Enter a name, the address, the username (often `admin`) and the camera's password. For

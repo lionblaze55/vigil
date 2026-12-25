@@ -4,9 +4,9 @@ Vigil is a free and open-source Android app for your own IP cameras. Watch, list
 screen off, talk through the camera, pan and tilt, and keep a loop of motion recordings, all
 directly over your home network.
 
-It works with any camera that streams RTSP. ONVIF cameras also get pan, tilt and zoom, and
-Amcrest and Dahua cameras get everything, including two-way talk and the camera's own motion
-alerts.
+It works with any camera that streams RTSP. Amcrest and Dahua cameras get everything, including
+pan and tilt, two-way talk and the camera's own motion alerts. ONVIF cameras can also pan, tilt and
+zoom, but that part is experimental: it hasn't been tried on a real camera yet.
 
 No cloud, no account, no ads, no trackers.
 
@@ -34,8 +34,8 @@ Needs Android 8.0 or newer.
   the oldest. Before- and after-motion time, clip length, quality, sound, storage cap and the
   motion source are all adjustable. Keep, share or save clips to the gallery.
 - **Camera controls:** night vision and privacy mode on Amcrest and Dahua cameras.
-- **Works with most cameras:** anything with RTSP can be watched, heard and recorded; ONVIF
-  cameras also get pan, tilt and zoom; Amcrest and Dahua cameras get the full set.
+- **Works with most cameras:** anything with RTSP can be watched, heard and recorded; Amcrest
+  and Dahua cameras get the full set; ONVIF pan, tilt and zoom is experimental.
 - **Updates:** checks GitHub for new versions and installs them in a tap. You can turn it off.
 
 ## Install

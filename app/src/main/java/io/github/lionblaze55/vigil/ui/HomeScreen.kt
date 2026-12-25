@@ -220,7 +220,7 @@ private fun EmptyState(onAdd: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         Text("No cameras yet", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
-        Text("Vigil works with any camera that streams RTSP: watch, listen and record over your own network. ONVIF cameras also get pan, tilt and zoom, and Amcrest and Dahua cameras get the full set, including talk.",
+        Text("Vigil works with any camera that streams RTSP: watch, listen and record over your own network. Amcrest and Dahua cameras get the full set, including pan, tilt and talk.",
             color = TextDim, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
         Row(Modifier.clip(CircleShape).background(Accent).clickable(onClick = onAdd).padding(horizontal = 24.dp, vertical = 12.dp),

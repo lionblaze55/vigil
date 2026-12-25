@@ -4,6 +4,7 @@
  * Three kinds of camera, from most general to most complete:
  *   RTSP     Anything that streams RTSP: watch, listen and record. No camera controls.
  *   ONVIF    Most brands: you paste its RTSP address, and pan/tilt/zoom goes through ONVIF.
+ *            Experimental: written from the specification, not yet tried on a real camera.
  *   AMCREST  Amcrest and Dahua cameras (like the IP4M-1041B) and other Dahua-made models. Vigil
  *            knows their HTTP API, so you get pan/tilt, presets, two-way talk, the camera's own
  *            motion events, night vision and privacy mode. Only the IP address and login are needed.
@@ -18,7 +19,7 @@ import java.util.UUID
 /** What Vigil knows how to control on a camera. See the file comment. */
 enum class CameraKind(val label: String, val blurb: String) {
     RTSP("RTSP camera", "Any camera with an RTSP stream: watch, listen and record"),
-    ONVIF("ONVIF camera", "Most brands: the stream plus pan, tilt and zoom over ONVIF"),
+    ONVIF("ONVIF camera (experimental)", "Most brands: the stream plus pan, tilt and zoom. Not yet tried on a real camera"),
     AMCREST("Amcrest / Dahua", "Every feature: pan/tilt, positions, talk, the camera's motion alerts, night vision"),
 }
 

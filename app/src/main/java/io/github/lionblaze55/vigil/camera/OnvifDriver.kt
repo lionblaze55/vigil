@@ -2,6 +2,9 @@
  * ONVIF driver for cameras that aren't Amcrest/Dahua: pan/tilt/zoom and snapshots through the
  * ONVIF standard most IP cameras speak.
  *
+ * Experimental: this follows the specification, but hasn't been tried on a real camera yet. The app
+ * and the wiki say so too; once someone confirms it works, remove the label in data/Camera.kt.
+ *
  * ONVIF is SOAP (XML over HTTP POST). Only four calls are used, so instead of a SOAP library
  * there's a small template and a couple of regexes:
  *

@@ -4,6 +4,7 @@ Vigil works with any camera that streams RTSP. Two kinds:
 
 - **ONVIF camera:** most brands (Reolink, Hikvision, TP-Link Tapo/VIGI, Annke, Hanwha and so on).
   You get the stream plus pan, tilt and lens zoom through ONVIF, if the camera has a motor.
+  This is experimental (see [ONVIF](#onvif)).
 - **Other RTSP camera:** anything else. You get watching, listening and motion recording (with
   motion detected on the phone).
 
@@ -27,8 +28,10 @@ it for much smaller clips.
 
 ## ONVIF
 
-Vigil uses standard ONVIF calls, but it hasn't been through ONVIF's conformance testing, so it
-isn't "ONVIF certified" and different brands may behave a little differently.
+ONVIF support is experimental. It's written from the ONVIF specification, but nobody has reported
+trying it on a real camera yet, so pan, tilt and zoom may not work on yours. Watching, listening
+and recording don't depend on it. If you try it, please
+[say how it went](https://github.com/lionblaze55/vigil/issues), with your camera's model.
 
 The ONVIF port is usually 80, but some brands use 8000, 8080 or 2020 (Tapo). ONVIF logins are
 time-sensitive: if the camera's clock is far off, it refuses the login. Setting the camera's time

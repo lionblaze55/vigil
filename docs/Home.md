@@ -1,8 +1,8 @@
 # Vigil wiki
 
 Vigil is a free, open-source Android app for watching, listening to and talking through your own
-IP cameras over your home network. It works with any camera that streams RTSP. ONVIF cameras also
-get pan, tilt and zoom, and Amcrest and Dahua cameras get the full feature set, including talk.
+IP cameras over your home network. It works with any camera that streams RTSP. Amcrest and
+Dahua cameras get the full feature set, including talk. ONVIF pan, tilt and zoom is experimental.
 
 ## Using Vigil
 
@@ -22,7 +22,7 @@ get pan, tilt and zoom, and Amcrest and Dahua cameras get the full feature set, 
 
 ## At a glance
 
-| | Amcrest / Dahua | ONVIF | RTSP |
+| | Amcrest / Dahua | ONVIF (experimental) | RTSP |
 |---|---|---|---|
 | Watch and listen | Yes | Yes | Yes |
 | Listen with the screen off | Yes | Yes | Yes |
