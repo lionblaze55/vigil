@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigil wiki · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Vigil wiki · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html" aria-current="page">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="Other-cameras.html">Other cameras</a>
+<a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+<a href="Live-view.html">Live view</a>
+<a href="Listening-and-talk.html">Listening and talk</a>
+<a href="Motion-recording.html">Motion recording</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Developer-guide.html">Developer guide</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="vigil-wiki">Vigil wiki<a class="headerlink" href="#vigil-wiki" title="Permanent link">#</a></h1>
+<p>Vigil is a free, open-source Android app for watching, listening to and talking through your own
+IP cameras over your home network. It works with any camera that streams RTSP. Amcrest and
+Dahua cameras get the full feature set, including talk. ONVIF pan, tilt and zoom is experimental.</p>
+<h2 id="using-vigil">Using Vigil<a class="headerlink" href="#using-vigil" title="Permanent link">#</a></h2>
+<ul>
+<li><a href="Getting-started.html">Getting started</a>: install, find your camera's address, add it.</li>
+<li><a href="Other-cameras.html">Other cameras</a>: ONVIF and RTSP cameras from any brand, and their stream addresses.</li>
+<li><a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>: the most complete example, with the camera settings worth checking.</li>
+<li><a href="Live-view.html">Live view</a>: the controls, zoom, fit and shape, full screen and picture-in-picture.</li>
+<li><a href="Listening-and-talk.html">Listening and talk</a>: sound only with the screen off, and two-way talk.</li>
+<li><a href="Motion-recording.html">Motion recording</a>: how the loop works and what every setting does.</li>
+<li><a href="Troubleshooting.html">Troubleshooting</a>: no picture, no sound, recording stops, talk fails.</li>
+</ul>
+<h2 id="working-on-vigil">Working on Vigil<a class="headerlink" href="#working-on-vigil" title="Permanent link">#</a></h2>
+<ul>
+<li><a href="Developer-guide.html">Developer guide</a>: adding a setting or a camera brand, tracking down a black picture, yearly upkeep.</li>
+<li><a href="Architecture.html">Architecture</a>: how the code is laid out and how a frame gets from the camera to a clip.</li>
+<li><a href="Building-and-testing.html">Building and testing</a>: building the APK, the tests and the screenshot tests.</li>
+<li><a href="Releasing.html">Releasing</a>: versions, signing, the built-in updater and this website.</li>
+</ul>
+<h2 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Amcrest / Dahua</th>
+<th>ONVIF (experimental)</th>
+<th>RTSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watch and listen</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Listen with the screen off</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Motion recording</td>
+<td>Camera's motion alerts, or on the phone</td>
+<td>On the phone</td>
+<td>On the phone</td>
+</tr>
+<tr>
+<td>Two-way talk</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Pan and tilt</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Lens zoom</td>
+<td>If the camera has one</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Saved positions</td>
+<td>4</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Night vision, privacy mode</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Pinch-to-zoom on the picture works on every camera.</p>
+<p>Vigil isn't made by or affiliated with any camera maker. Brand names are only used to say which
+cameras it works with.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Home.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

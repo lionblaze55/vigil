@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigil · camera app for Android</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Vigil · camera app for Android">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="index.html#features" aria-current="page">Features</a>
+      <a href="wiki/index.html">Wiki</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Camera app for Android</p>
+      <h1>Vigil</h1>
+      <p class="lede">Watch, listen and talk through your own IP cameras, straight over your home network.
+        Works with any camera that streams RTSP, with the full set of controls on Amcrest and Dahua. No cloud, no account, no ads.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/lionblaze55/vigil/releases/download/v0.1.6/Vigil-0.1.6.apk" data-latest-apk>Download <span data-latest-version>0.1.6</span></a>
+        <a class="btn ghost" href="wiki/index.html">Read the wiki</a>
+      </div>
+      <p class="meta"><span data-latest-meta>APK · 2.7 MB · December 25, 2026</span> · Android 8.0+ · Free and open source</p>
+    </div>
+    <div class="phones" aria-label="Screenshots">
+      <figure class="phone"><img src="assets/shots/live.webp" alt="Live view of a camera with talk, record and pan/tilt controls" width="400" height="860" loading="eager"></figure>
+      <figure class="phone back"><img src="assets/shots/listen.webp" alt="Listen mode, which keeps playing with the screen off" width="400" height="860" loading="eager"></figure>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="wrap section">
+  <h2>Features</h2>
+  <div class="features">
+    <div class="feat"><h3>Live view</h3><p>Full-quality or light stream, pinch to zoom, fit and shape options, and full screen with controls that fade away.</p></div>
+    <div class="feat"><h3>Listen with the screen off</h3><p>Switch to sound only and lock your phone, or go to another app. A meter shows the room is still being heard.</p></div>
+    <div class="feat"><h3>Two-way talk</h3><p>Tap or hold to talk through the camera's speaker. The camera is muted while you speak so you don't hear yourself.</p></div>
+    <div class="feat"><h3>Pan, tilt and positions</h3><p>A joystick for the motor, and four saved positions: tap to go there, hold to save.</p></div>
+    <div class="feat"><h3>Motion recording on a loop</h3><p>Keeps the last hour of motion (or however long you choose) and overwrites the oldest. Clips include a few seconds before the motion.</p></div>
+    <div class="feat"><h3>Works with most cameras</h3><p>Any RTSP camera can be watched, heard and recorded. ONVIF pan, tilt and zoom is experimental.</p></div>
+    <div class="feat"><h3>Amcrest and Dahua extras</h3><p>Two-way talk, the camera's own motion alerts, saved positions, night vision and privacy mode.</p></div>
+    <div class="feat"><h3>Stays on your network</h3><p>Vigil talks to your cameras directly. Passwords are encrypted on the phone. Nothing goes to a server.</p></div>
+    <div class="feat"><h3>Updates itself</h3><p>Checks GitHub for new versions and installs them in a tap, with the changes shown first. You can turn it off.</p></div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2>Screenshots</h2>
+  <div class="shots">
+    <figure><div class="phone"><img src="assets/shots/home.webp" alt="Camera list" width="400" height="860" loading="lazy"></div><figcaption>Your cameras</figcaption></figure>
+    <figure><div class="phone"><img src="assets/shots/live-move.webp" alt="Pan and tilt panel with saved positions and zoom" width="400" height="860" loading="lazy"></div><figcaption>Pan and tilt</figcaption></figure>
+    <figure><div class="phone"><img src="assets/shots/settings.webp" alt="Recording settings" width="400" height="860" loading="lazy"></div><figcaption>Settings</figcaption></figure>
+    <figure><div class="phone"><img src="assets/shots/add-camera.webp" alt="Adding a camera" width="400" height="860" loading="lazy"></div><figcaption>Adding a camera</figcaption></figure>
+    <figure class="span2"><div class="phone wide"><img src="assets/shots/live-landscape.webp" alt="Full screen in landscape" width="860" height="400" loading="lazy"></div><figcaption>Full screen</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap section narrow">
+  <h2>Install</h2>
+  <ol class="steps">
+    <li>Download the APK on your phone and open it. Android asks once to allow installing it.</li>
+    <li>Find your camera's IP address in your router's device list or the camera maker's app. Use the wired address if it's plugged in.</li>
+    <li>In Vigil, tap <strong>Add camera</strong>, choose the kind of camera, enter its address and login, and tap <strong>Test connection</strong>.</li>
+  </ol>
+  <p class="muted">More detail, including other cameras, is in <a href="wiki/Getting-started.html">Getting started</a>.</p>
+</section>
+
+<section class="wrap section narrow">
+  <h2>Support</h2>
+  <div class="support">
+    <p style="margin:0">Vigil is free. If it's useful to you, you can buy me a coffee.</p>
+    <a class="btn primary" href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a>
+  </div>
+  <p class="muted small">Found a bug or have an idea? <a href="https://github.com/lionblaze55/vigil/issues">Open an issue on GitHub</a>.</p>
+</section>
+
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

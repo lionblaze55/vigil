@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion recording · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Motion recording · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="Other-cameras.html">Other cameras</a>
+<a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+<a href="Live-view.html">Live view</a>
+<a href="Listening-and-talk.html">Listening and talk</a>
+<a href="Motion-recording.html" aria-current="page">Motion recording</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Developer-guide.html">Developer guide</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="motion-recording">Motion recording<a class="headerlink" href="#motion-recording" title="Permanent link">#</a></h1>
+<p>Turn on <strong>Record</strong> for a camera and Vigil records clips whenever there's motion, keeping a loop:
+once the clips add up to the loop length (an hour by default), the oldest are deleted to make
+room. Recording runs in the background with a notification, screen on or off.</p>
+<h2 id="how-a-clip-is-made">How a clip is made<a class="headerlink" href="#how-a-clip-is-made" title="Permanent link">#</a></h2>
+<ol>
+<li>Vigil keeps the last few seconds of video in memory all the time.</li>
+<li>When motion starts, a clip opens with those seconds in it, so you see what led up to the motion.</li>
+<li>Recording continues while there's motion, and for a while after it stops. New motion in that
+   window extends the same clip.</li>
+<li>Long motion is split into clips of at most the longest-clip length.</li>
+<li>After each clip, the oldest clips are deleted until the loop fits.</li>
+</ol>
+<p>Clips are saved exactly as the camera sent them, with no re-encoding, so recording uses very
+little battery. Sound is included (G.711 sound is converted to AAC).</p>
+<h2 id="settings-settings-recording">Settings (Settings › Recording)<a class="headerlink" href="#settings-settings-recording" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loop length</td>
+<td>60 min</td>
+<td>Motion footage kept per camera. When it's full, the oldest clips go first</td>
+</tr>
+<tr>
+<td>Storage cap</td>
+<td>4 GB</td>
+<td>Limit for all cameras' clips together. 0 = no cap</td>
+</tr>
+<tr>
+<td>Motion from</td>
+<td>Automatic</td>
+<td>Where the "something moved" signal comes from (below)</td>
+</tr>
+<tr>
+<td>On-phone sensitivity</td>
+<td>6</td>
+<td>1 catches only big movement, 10 the slightest change</td>
+</tr>
+<tr>
+<td>Before motion</td>
+<td>5 s</td>
+<td>Seconds kept from before the motion started</td>
+</tr>
+<tr>
+<td>After motion</td>
+<td>15 s</td>
+<td>Keeps recording this long after things go still</td>
+</tr>
+<tr>
+<td>Longest clip</td>
+<td>5 min</td>
+<td>Long motion is split into clips this long</td>
+</tr>
+<tr>
+<td>Recording quality</td>
+<td>High</td>
+<td>Main stream (best picture) or sub stream (much smaller files)</td>
+</tr>
+<tr>
+<td>Record sound</td>
+<td>On</td>
+<td></td>
+</tr>
+<tr>
+<td>Resume after restart</td>
+<td>On</td>
+<td>Starts recording again after the phone reboots</td>
+</tr>
+</tbody>
+</table>
+<p>Changing a setting restarts the recorders so it applies straight away.</p>
+<h3 id="motion-from">Motion from<a class="headerlink" href="#motion-from" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>Automatic:</strong> the camera's own motion alerts when it has them (Amcrest / Dahua), otherwise
+  detection on the phone.</li>
+<li><strong>Camera's motion alerts:</strong> Vigil listens to the camera's event feed
+  (<code>eventManager.cgi?action=attach&amp;codes=[VideoMotion]</code>). The camera's own motion zones and
+  sensitivity apply. Motion detection must be on in the camera's settings.</li>
+<li><strong>Detect on this phone:</strong> Vigil decodes a key frame every second or two, shrinks it to a
+  32 × 18 grid and compares it with the last one. Enough cells changing means motion; nearly all
+  of them changing at once means the light changed (night vision switching, a lamp), which is
+  ignored.</li>
+<li><strong>Record all the time:</strong> no motion needed; the loop keeps the newest footage.</li>
+</ul>
+<h2 id="kept-clips">Kept clips<a class="headerlink" href="#kept-clips" title="Permanent link">#</a></h2>
+<p>Open a clip and tap <strong>Keep</strong> (the star). Kept clips move out of the loop and are never deleted
+automatically. Tap again to put a clip back in the loop.</p>
+<h2 id="where-clips-are-stored">Where clips are stored<a class="headerlink" href="#where-clips-are-stored" title="Permanent link">#</a></h2>
+<p>On the phone, in <code>Android/data/io.github.lionblaze55.vigil/files/Movies/Vigil/&lt;camera&gt;/</code>. File
+names hold the start time and length, like <code>2026-12-18_22-04-05_93s.mp4</code>. That folder is removed
+if you uninstall Vigil, so use <strong>To gallery</strong> (copies to Movies/Vigil) or <strong>Share</strong> for clips you
+want to keep elsewhere.</p>
+<h2 id="battery-and-background-limits">Battery and background limits<a class="headerlink" href="#battery-and-background-limits" title="Permanent link">#</a></h2>
+<p>The recorder holds a wake lock and a Wi-Fi lock while it runs, because a sleeping recorder
+misses motion. Android may still pause it if battery optimisation is on for Vigil: use
+Settings › Recording › <strong>Run without battery limits</strong>. Some phone makers add their own limits;
+see <a href="https://dontkillmyapp.com">dontkillmyapp.com</a> for your phone.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Motion-recording.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

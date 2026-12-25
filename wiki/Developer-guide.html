@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer guide · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Developer guide · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="Other-cameras.html">Other cameras</a>
+<a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+<a href="Live-view.html">Live view</a>
+<a href="Listening-and-talk.html">Listening and talk</a>
+<a href="Motion-recording.html">Motion recording</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Developer-guide.html" aria-current="page">Developer guide</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="developer-guide">Developer guide<a class="headerlink" href="#developer-guide" title="Permanent link">#</a></h1>
+<p>For whoever looks after Vigil next. It assumes you know some Kotlin and have used Android Studio,
+and nothing else. <a href="Architecture.html">Architecture</a> has the map of the code; this page is about
+changing it.</p>
+<h2 id="first-hour">First hour<a class="headerlink" href="#first-hour" title="Permanent link">#</a></h2>
+<ol>
+<li>Install Android Studio, clone the repo, open the folder and let it sync.</li>
+<li>Run <code>./gradlew assembleDebug testDebugUnitTest</code>. Both should pass before you change anything.</li>
+<li>Run the app on a phone and add a camera.</li>
+<li>Read <code>ui/LiveScreen.kt</code> from the top. Its header comment draws the screen, and the function under
+   it lists the parts.</li>
+</ol>
+<p>Then, for each change: make it, run the tests, run <code>./gradlew styleFix</code>, add a line to
+<code>CHANGELOG.md</code>, and push. The <strong>Build</strong> job checks the style and the tests again.</p>
+<h2 id="adding-a-setting">Adding a setting<a class="headerlink" href="#adding-a-setting" title="Permanent link">#</a></h2>
+<p>Two edits, plus the code that uses it.</p>
+<ol>
+<li>In <code>data/Settings.kt</code>, add a line with a comment to <code>AppSettings</code> or <code>RecordSettings</code>:</li>
+</ol>
+<p><code>kotlin
+   /** Show the time in a corner of the picture. */
+   val showClock = boolean("showClock", false)</code></p>
+<ol start="2">
+<li>In <code>ui/SettingsScreen.kt</code>, add a row to the card it belongs in:</li>
+</ol>
+<p><code>kotlin
+   Divider()
+   SwitchRow("Show the time", "In the corner of the picture", settings.showClock)</code></p>
+<p>Saving and loading happen by themselves. Read it with <code>settings.showClock.value</code>, or in a screen
+with <code>val showClock by settings.showClock.asState()</code>.</p>
+<p>The text in quotes (<code>"showClock"</code>) is what's saved on people's phones. Never rename one, even if
+you rename the Kotlin property: the setting would jump back to its default for everyone.
+<code>SettingsTest</code> checks this for the settings version 0.1.5 had.</p>
+<h2 id="adding-a-camera-brand">Adding a camera brand<a class="headerlink" href="#adding-a-camera-brand" title="Permanent link">#</a></h2>
+<p>Any camera that streams RTSP already works for watching, listening and recording. A driver adds
+its controls.</p>
+<ol>
+<li>Write a class that implements <code>CameraDriver</code> (<code>camera/CameraDriver.kt</code>). <code>probe()</code> and <code>caps</code> are
+   the only parts you must write. <code>OnvifDriver.kt</code> is a small example, <code>AmcrestDriver.kt</code> a full one.</li>
+<li>Set only the <code>Caps</code> the camera really has. Buttons for the rest stay hidden.</li>
+<li>Add the brand to <code>CameraKind</code> in <code>data/Camera.kt</code>, and to <code>driverFor()</code> in <code>CameraDriver.kt</code>.</li>
+<li>In <code>data/Camera.kt</code>, look at <code>isComplete</code>, <code>rtspUrl</code> and <code>controlHost</code>. If Vigil can work out the
+   stream address from the IP address, that goes there.</li>
+<li>In <code>ui/CameraEditScreen.kt</code>, show the fields the brand needs.</li>
+<li>Test the parsing of its replies with real ones you captured, the way <code>ProtocolTest</code> does.</li>
+<li>Try it on a real camera. If you can't, put "(experimental)" in its label, as ONVIF has.</li>
+</ol>
+<h2 id="when-someone-reports-a-black-picture">When someone reports a black picture<a class="headerlink" href="#when-someone-reports-a-black-picture" title="Permanent link">#</a></h2>
+<p>Ask for the log: <strong>Settings › Share log</strong>, right after it happens. A healthy start looks like this:</p>
+<pre><code>I Live: play Nursery (MAIN, picture, new stream)
+I Live: picture attached (1080x2400, player ready)
+I Live: connecting
+I Live: live
+I Live: first video frame drawn
+</code></pre>
+<p>Find the first line that's missing or different:</p>
+<table>
+<thead>
+<tr>
+<th>In the log</th>
+<th>What it means</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>play</code></td>
+<td>The screen never asked for the stream</td>
+<td><code>PlayWhileOpen</code> in <code>ui/LivePlayback.kt</code></td>
+</tr>
+<tr>
+<td><code>left the app</code> or <code>app in front</code> with the wrong action</td>
+<td>A wrong decision on leaving or coming back</td>
+<td><code>live/PlaybackRules.kt</code> and its test</td>
+</tr>
+<tr>
+<td><code>stream failed (ERROR_CODE_...)</code></td>
+<td>The camera or network, not the picture</td>
+<td>The error code; try the address in VLC</td>
+</tr>
+<tr>
+<td><code>live</code>, but no <code>picture attached</code></td>
+<td>The player has nowhere to draw</td>
+<td><code>KeepPictureShowing</code> in <code>ui/LivePlayback.kt</code>, <code>attach</code> in <code>ui/LivePlayer.kt</code></td>
+</tr>
+<tr>
+<td><code>live</code> and <code>picture attached</code>, but no <code>first video frame drawn</code></td>
+<td>The phone gets video and can't show it</td>
+<td>Ask them to try the light stream; often it's 4MP H.265 on an older phone</td>
+</tr>
+<tr>
+<td><code>no picture after 5 s</code> over and over</td>
+<td>The restart doesn't help either</td>
+<td>Same as the line above</td>
+</tr>
+</tbody>
+</table>
+<p>Once you know the cause, add it to <code>PlaybackRulesTest</code> if it was a wrong decision, so it can't
+come back.</p>
+<h2 id="code-that-looks-odd-but-is-right">Code that looks odd but is right<a class="headerlink" href="#code-that-looks-odd-but-is-right" title="Permanent link">#</a></h2>
+<p>Please read the reason before tidying these up. Each one fixed a real problem.</p>
+<ul>
+<li><strong>The video surface skips the MediaController</strong> (<code>LivePlayer.attach</code>). The normal way could lose
+  it while the app was starting, which left a black picture (fixed in 0.1.2).</li>
+<li><strong>Coming back from sound only restarts the stream</strong> (<code>LivePlayer.listen</code>). ExoPlayer's RTSP code
+  doesn't reliably resume video that was switched off mid-stream (fixed in 0.1.3).</li>
+<li><strong>The stream restarts by itself after 5 seconds without a picture</strong> (<code>KeepPictureShowing</code>). It's a
+  safety net for causes nobody has found yet.</li>
+<li><strong>Talk tries RTSP before HTTP</strong> (<code>AmcrestDriver.openTalk</code>). Some cameras accept audio over HTTP
+  without an error and never play it (fixed in 0.1.5).</li>
+<li><strong>Camera commands run one at a time</strong> (<code>CameraControls</code>). If "stop" overtook "start", the camera
+  would keep turning.</li>
+<li><strong>The recorder has its own RTSP client</strong> (<code>record/RtspClient.kt</code>). ExoPlayer can play a stream but
+  can't save it.</li>
+<li><strong>A password is only saved when it changed</strong> (<code>CameraStore.write</code>). If Android can't decrypt one
+  for a moment it loads as empty, and saving that would erase it.</li>
+<li><strong>The Move panel and the microphone question are kept in <code>LiveScreen</code></strong>, not in the overlay that
+  shows them. The overlay forgets everything each time it fades away.</li>
+</ul>
+<h2 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">#</a></h2>
+<p>Use <code>AppLog.i</code> for things that happened and <code>AppLog.w</code> for things that failed, not Android's <code>Log</code>.
+If you catch an exception and carry on, log it, or nobody will ever know. Logins are removed from
+addresses automatically (<code>log/Redact.kt</code>), but don't log a password yourself.</p>
+<h2 id="once-a-year">Once a year<a class="headerlink" href="#once-a-year" title="Permanent link">#</a></h2>
+<p>Nothing breaks if you leave this for a while, but small steps are easier than one big one. Update
+one group at a time, and run the tests and the <a href="Building-and-testing.html#testing-with-a-real-camera">phone check</a>
+after each.</p>
+<ol>
+<li><strong>Android Studio, the Android Gradle plugin, Gradle and Kotlin.</strong> Android Studio's upgrade
+   assistant does most of it. The Kotlin and Compose plugin versions must match each other.</li>
+<li><strong><code>compileSdk</code> and <code>targetSdk</code>.</strong> Read the "behaviour changes" page for the new Android version
+   first. Background services and notifications are what usually change, and both listening and
+   recording depend on them.</li>
+<li><strong>Compose</strong> (one version, the BOM) and the other <code>androidx</code> libraries.</li>
+<li><strong>Media3.</strong> Test this one hardest on a real camera: live view, screen off, coming back, listening.</li>
+<li><strong>Robolectric</strong>, for the screenshot tests. Its Android image has its own version in
+   <code>app/build.gradle.kts</code>, with a comment on how to find the right one.</li>
+<li><strong>The GitHub Actions versions</strong> in <code>.github/workflows/</code>.</li>
+</ol>
+<p>Also check that the signing key's backup still opens. Without the key, no update can ever be
+installed over the current app (see <a href="Releasing.html#signing">Releasing</a>).</p>
+<h2 id="what-vigil-does-without-on-purpose">What Vigil does without, on purpose<a class="headerlink" href="#what-vigil-does-without-on-purpose" title="Permanent link">#</a></h2>
+<p>No dependency injection library, no navigation library, no separate modules, no "clean
+architecture" layers. The app is small enough to follow from <code>MainActivity</code> down, and each of those
+is one more thing to learn first and keep up to date. Please think twice before adding one.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Developer-guide.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

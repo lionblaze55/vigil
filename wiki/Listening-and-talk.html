@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening and talk · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Listening and talk · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="Other-cameras.html">Other cameras</a>
+<a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+<a href="Live-view.html">Live view</a>
+<a href="Listening-and-talk.html" aria-current="page">Listening and talk</a>
+<a href="Motion-recording.html">Motion recording</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Developer-guide.html">Developer guide</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="listening-and-talk">Listening and talk<a class="headerlink" href="#listening-and-talk" title="Permanent link">#</a></h1>
+<h2 id="listening-with-the-screen-off">Listening with the screen off<a class="headerlink" href="#listening-with-the-screen-off" title="Permanent link">#</a></h2>
+<p>Tap <strong>Listen</strong> on the live screen or on a camera's card. The picture stops and a calm screen
+shows rings that move with the room's sound, so you can see it's still listening. Lock the phone
+or switch apps and the sound keeps playing.</p>
+<p>This works like a music app: Vigil runs a media session with a notification you can pause or stop
+from. Android keeps it running with the screen off. The video isn't decoded while listening,
+which keeps battery use low.</p>
+<p>If the connection drops, Vigil reconnects by itself (after 1, 2, 4… up to 15 seconds) for as long
+as you're listening.</p>
+<p>Tips:</p>
+<ul>
+<li>Turn the phone's media volume up; the camera's microphone is quiet.</li>
+<li>Some phones are aggressive about background apps. If listening stops after a while, see
+  <a href="Troubleshooting.html#listening-stops-with-the-screen-off">Troubleshooting</a>.</li>
+</ul>
+<h2 id="talk">Talk<a class="headerlink" href="#talk" title="Permanent link">#</a></h2>
+<p>Talk sends your voice to the camera's speaker. It's for Amcrest and Dahua cameras.</p>
+<ul>
+<li><strong>Tap to talk:</strong> tap the mic once to start and again to stop (the default).</li>
+<li><strong>Hold to talk:</strong> Settings › Talk › Hold to talk. Hold the button like a walkie-talkie.</li>
+</ul>
+<p>While you talk, a ring around the button follows your voice. The camera's sound is muted at the
+same time (Settings › Talk › Mute the camera while talking) so you don't hear yourself echo back
+a moment later. <strong>Voice volume</strong> boosts your voice if it's too quiet through the camera.</p>
+<p>The first time, Android asks for the microphone. Vigil only uses it while Talk is on.</p>
+<p>Wait for the label to change from "Connecting…" before you speak; it usually takes under a second.</p>
+<h3 id="testing-the-speaker">Testing the speaker<a class="headerlink" href="#testing-the-speaker" title="Permanent link">#</a></h3>
+<p>Open <strong>Camera settings</strong> (the sliders button on the live screen) and tap <strong>Test the camera's
+speaker</strong>. It plays three beeps through the camera without using your phone's microphone, and shows
+how the sound was sent.</p>
+<ul>
+<li><strong>You hear the beeps:</strong> the camera side works. If your voice still doesn't come through, check the
+  phone's microphone permission and <strong>Voice volume</strong>.</li>
+<li><strong>You don't hear them:</strong> change <strong>Talk through</strong>, just below, and test again.</li>
+</ul>
+<h3 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">#</a></h3>
+<p>The phone records with Android's call-style echo cancelling and noise reduction and sends 40 ms
+pieces to the camera. There are two ways in:</p>
+<ul>
+<li><strong>RTSP speaker channel:</strong> Vigil opens a second RTSP session, asks for the camera's speaker track
+  (ONVIF calls it a backchannel) and sends the audio in a format the camera lists, usually G.711.</li>
+<li><strong>HTTP:</strong> <code>POST /cgi-bin/audio.cgi?action=postAudio</code>, G.711 A-law at 8 kHz. Some firmware accepts
+  this and never plays it.</li>
+</ul>
+<p><strong>Automatic</strong> tries RTSP first and uses HTTP if the camera has no usable speaker track.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Listening-and-talk.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

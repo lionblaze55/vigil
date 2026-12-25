@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download · Vigil</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Download · Vigil">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="wiki/index.html">Wiki</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="download.html" aria-current="page">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="wrap narrow prose-page">
+<h1>Download</h1>
+
+<div class="release-card latest">
+  <div class="release-head">
+    <div>
+      <p class="eyebrow">Latest version</p>
+      <h2>Vigil 0.1.6</h2>
+      <p class="muted">December 25, 2026 · 2.7 MB</p>
+    </div>
+    <a class="btn primary" href="https://github.com/lionblaze55/vigil/releases/download/v0.1.6/Vigil-0.1.6.apk">Download APK</a>
+  </div>
+  <div class="prose"><ul>
+<li>New: Settings › Share log. It puts what Vigil did lately in a text file you can attach to a bug
+  report. Logins are left out, and nothing is sent until you choose where.</li>
+<li>Fixed: a camera's saved password could be erased if Android failed to decrypt it for a moment.</li>
+<li>Fixed: after rotating the phone, dragging a zoomed picture could stop short of its edge or go
+  past it.</li>
+<li>ONVIF pan, tilt and zoom is now labelled experimental, because it hasn't been tried on a real
+  camera yet.</li>
+<li>Behind the scenes: the live screen's code is split into small tested parts, each setting is
+  declared in one place, and there's a developer guide in the wiki.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.6.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>b19b3a842d9050d2cacc1ee1d6df05bfab4503ab76634f26adf83c2f32773649</code></p></div>
+</div>
+
+<h2>Installing</h2>
+<ol>
+  <li>Download the APK on your phone.</li>
+  <li>Open it. Android asks once if your browser may install apps. Allow it.</li>
+  <li>Updates install over the top and keep your cameras, settings and clips.</li>
+</ol>
+<p class="muted">Needs Android 8.0 or newer. No Google Play Services required.</p>
+<h2>Earlier versions</h2>
+
+<details class="release-card">
+  <summary><span><strong>0.1.5</strong></span>
+    <span class="muted">December 24, 2026</span></summary>
+  <div class="prose"><ul>
+<li>Talk now uses the camera's RTSP speaker channel, and only falls back to the old HTTP way if the
+  camera doesn't have one. Some cameras accept audio over HTTP without an error and never play it.</li>
+<li>New speaker test in Camera settings: plays three beeps through the camera and says how they were
+  sent. Next to it, Talk through lets you pick the method yourself.</li>
+<li>Talk says "Connecting…" until your voice is really going out, and now reports it when the camera
+  refuses or drops the audio, or when Android is blocking the microphone.</li>
+<li>Your last word isn't cut off any more, and holding the button keeps working if your finger slides
+  off it.</li>
+<li>If you had muted the camera yourself, it stays muted after you talk.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.5.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>27e3065f9eabd1c1df1777789d62ffe24391a3540d20c59a650183f93ac56d1e</code></p></div>
+  <p><a href="https://github.com/lionblaze55/vigil/releases/download/v0.1.5/Vigil-0.1.5.apk">Vigil-0.1.5.apk</a> · 2.6 MB</p>
+</details>
+
+<details class="release-card">
+  <summary><span><strong>0.1.4</strong></span>
+    <span class="muted">December 22, 2026</span></summary>
+  <div class="prose"><ul>
+<li>Open-source licences screen (Settings › About), with the full Apache 2.0 text for the
+  libraries Vigil uses.</li>
+<li>Vigil is now described as an app for any RTSP camera, with ONVIF and Amcrest/Dahua extras,
+  in the app, the website, the README and the wiki. Adding a camera starts on the general RTSP
+  kind.</li>
+<li>A note that Vigil isn't affiliated with any camera maker, in the app, on the site and in the
+  README.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.4.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>70cad50d111efb9f9df32bb0f556c2dbecb17069cc54da66509e4ad54c5770d5</code></p></div>
+  <p><a href="https://github.com/lionblaze55/vigil/releases/download/v0.1.4/Vigil-0.1.4.apk">Vigil-0.1.4.apk</a> · 2.6 MB</p>
+</details>
+
+<details class="release-card">
+  <summary><span><strong>0.1.3</strong></span>
+    <span class="muted">December 19, 2026</span></summary>
+  <div class="prose"><ul>
+<li>Fixed the picture staying black after switching apps or turning the screen off and on. Coming
+  back from sound only now restarts the stream with video, because the RTSP player doesn't
+  reliably resume a video track that was turned off mid-stream.</li>
+<li>Safety net: if the stream says LIVE but no picture has appeared after 5 seconds, Vigil
+  restarts it by itself.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.3.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>1828b7cad429cce633b36bc89f426eae06517c8bff48459c1cacce88938f3031</code></p></div>
+  <p><a href="https://github.com/lionblaze55/vigil/releases/download/v0.1.3/Vigil-0.1.3.apk">Vigil-0.1.3.apk</a> · 2.6 MB</p>
+</details>
+
+<details class="release-card">
+  <summary><span><strong>0.1.2</strong></span>
+    <span class="muted">December 19, 2026</span></summary>
+  <div class="prose"><ul>
+<li>Fixed the default camera opening to a black picture (with LIVE showing) at start-up. The
+  picture now goes straight to the player instead of through the media session, so it can't be
+  lost while the app is still starting.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.2.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>9104297c4c2d66509bed14c98b171fdd1621b5a92d696085ed4e2d05332640a1</code></p></div>
+  <p><a href="https://github.com/lionblaze55/vigil/releases/download/v0.1.2/Vigil-0.1.2.apk">Vigil-0.1.2.apk</a> · 2.6 MB</p>
+</details>
+
+<details class="release-card">
+  <summary><span><strong>0.1.1</strong></span>
+    <span class="muted">December 19, 2026</span></summary>
+  <div class="prose"><ul>
+<li>Each camera remembers its zoom and where you moved the picture, and opens the same way next
+  time, even after a restart. Double-tap to go back to the whole picture.</li>
+<li>Fixed a black picture that could appear when Vigil opened straight into the default camera.
+  The picture is now re-attached whenever the stream connects or you come back to the app.</li>
+<li>Changing a camera's fit, shape or live quality no longer restarts its motion recording.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.1.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>c7c3becd0c2aee4377f9e6c49b024f018ae0c55bcc0fe247ddfb74a5fbdb9825</code></p></div>
+  <p><a href="https://github.com/lionblaze55/vigil/releases/download/v0.1.1/Vigil-0.1.1.apk">Vigil-0.1.1.apk</a> · 2.6 MB</p>
+</details>
+
+<details class="release-card">
+  <summary><span><strong>0.1.0</strong></span>
+    <span class="muted">December 19, 2026</span></summary>
+  <div class="prose"><ul>
+<li>First version.</li>
+<li>Live view for Amcrest/Dahua cameras (made for the IP4M-1041B) and any RTSP camera: main or
+  light stream, pinch and double-tap zoom, fit (fit, fill, stretch) and shape (auto, 16:9, 4:3,
+  1:1, 3:4, 21:9) per camera, full screen with fading controls, and picture-in-picture.</li>
+<li>Listen mode: sound only, keeps playing with the screen off or in other apps, with a sound meter.</li>
+<li>Two-way talk through the camera's speaker, tap or hold to talk, with the camera muted while
+  you speak.</li>
+<li>Pan and tilt with a joystick, four saved positions, lens zoom on cameras that have one.</li>
+<li>Night vision and privacy mode for Amcrest/Dahua cameras.</li>
+<li>Motion recording on a loop: keeps the last hour of motion (adjustable) and overwrites the
+  oldest. Pre-roll, post-roll, clip length, quality, sound, storage cap and motion source
+  (camera alerts, on-phone detection or always) are all adjustable. Clips can be kept, shared or
+  saved to the gallery.</li>
+<li>ONVIF pan, tilt and zoom for other brands.</li>
+<li>Built-in updater from GitHub releases, the same as Aquilo's.</li>
+</ul>
+<p><strong>Install:</strong> download <code>Vigil-0.1.0.apk</code> on your phone and open it. Updates install over earlier versions.</p>
+<p>SHA-256: <code>8f0defbf31d8727dc06e3e61d506b26c35c51143cb38c055f75ccdecbe87429d</code></p></div>
+  <p><a href="https://github.com/lionblaze55/vigil/releases/download/v0.1.0/Vigil-0.1.0.apk">Vigil-0.1.0.apk</a> · 2.6 MB</p>
+</details>
+<p class="muted small">Every release and its checksum is on <a href="https://github.com/lionblaze55/vigil/releases">GitHub</a>.</p>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

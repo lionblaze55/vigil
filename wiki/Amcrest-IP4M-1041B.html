@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amcrest IP4M-1041B · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Amcrest IP4M-1041B · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="Other-cameras.html">Other cameras</a>
+<a href="Amcrest-IP4M-1041B.html" aria-current="page">Amcrest IP4M-1041B</a>
+<a href="Live-view.html">Live view</a>
+<a href="Listening-and-talk.html">Listening and talk</a>
+<a href="Motion-recording.html">Motion recording</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Developer-guide.html">Developer guide</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="amcrest-ip4m-1041b">Amcrest IP4M-1041B<a class="headerlink" href="#amcrest-ip4m-1041b" title="Permanent link">#</a></h1>
+<p>The IP4M-1041B (Amcrest ProHD 4MP indoor pan/tilt, black; the white one is the IP4M-1041W) is the
+most complete example of what Vigil can do: everything works with it. Most other Amcrest and
+Dahua cameras behave the same way.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>How Vigil does it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live picture</td>
+<td>RTSP, main stream (up to 2688 × 1520, H.264 or H.265) or the light sub stream</td>
+</tr>
+<tr>
+<td>Sound</td>
+<td>The camera's microphone, in the RTSP stream (AAC or G.711)</td>
+</tr>
+<tr>
+<td>Two-way talk</td>
+<td>Your voice over the RTSP speaker channel, or <code>audio.cgi</code> over HTTP as a fallback</td>
+</tr>
+<tr>
+<td>Pan and tilt</td>
+<td><code>ptz.cgi</code>, eight directions, speed set in Settings</td>
+</tr>
+<tr>
+<td>Zoom</td>
+<td>The lens is fixed, so zoom is digital: pinch, double-tap or + / −</td>
+</tr>
+<tr>
+<td>Saved positions</td>
+<td>Presets 1 to 4 (<code>GotoPreset</code>, <code>SetPreset</code>)</td>
+</tr>
+<tr>
+<td>Motion for recording</td>
+<td>The camera's own motion detection, read from <code>eventManager.cgi</code></td>
+</tr>
+<tr>
+<td>Night vision</td>
+<td><code>VideoInOptions[0].DayNightColor</code>: Auto, Always on, Off</td>
+</tr>
+<tr>
+<td>Privacy mode</td>
+<td><code>LeLensMask[0].Enable</code>: turns the lens away and stops the picture</td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td>From the live picture, saved to Pictures/Vigil</td>
+</tr>
+</tbody>
+</table>
+<h2 id="camera-settings-worth-checking">Camera settings worth checking<a class="headerlink" href="#camera-settings-worth-checking" title="Permanent link">#</a></h2>
+<p>These are set in the camera's web page (<code>http://&lt;camera address&gt;</code>) or the Amcrest app:</p>
+<ul>
+<li><strong>Audio on:</strong> Setup › Camera › Video, "Audio" enabled for the main and sub streams. Vigil's
+  Test connection shows whether it's on and can switch it on for you.</li>
+<li><strong>Audio codec:</strong> AAC sounds better and records directly. G.711A also works; Vigil converts it
+  to AAC when recording.</li>
+<li><strong>Video codec:</strong> H.265 makes smaller clips; H.264 plays on more phones. Both work.</li>
+<li><strong>Motion detection:</strong> Setup › Event › Video Detection › Motion Detection must be on for the
+  camera's motion alerts to reach Vigil. Its sensitivity and zones decide what counts as motion.
+  The anti-dither time there is how long the camera waits before saying motion stopped.</li>
+<li><strong>Time:</strong> set the camera's time and time zone so the date stamp in the picture is right.</li>
+</ul>
+<h2 id="zoom">Zoom<a class="headerlink" href="#zoom" title="Permanent link">#</a></h2>
+<p>This model has no zoom motor. The Amcrest box mentions digital zoom in their app; Vigil does the
+same thing on the phone, so zooming doesn't change the camera's view or recordings. The + and −
+buttons zoom the picture in steps of 1.5×, up to 6×. Pinch to zoom freely, drag to look around,
+double-tap to jump to 2.5× or back.</p>
+<h2 id="other-amcrest-and-dahua-models">Other Amcrest and Dahua models<a class="headerlink" href="#other-amcrest-and-dahua-models" title="Permanent link">#</a></h2>
+<p>Most Amcrest, Dahua, Lorex and other Dahua-made cameras use the same API, so the same driver
+works. Vigil asks the camera what its motor can do when you open the live view, so cameras with a
+zoom lens get lens zoom, and fixed cameras don't show the pan/tilt pad. Doorbells and NVR
+channels work for viewing; set the <strong>Channel</strong> field for NVRs.</p>
+<p>Vigil isn't made by or affiliated with Amcrest or Dahua. Their names are only used to say which
+cameras it works with.</p>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Amcrest-IP4M-1041B.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

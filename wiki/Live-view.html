@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live view · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Live view · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <nav class="wiki-nav" aria-label="Wiki pages">
+    <p class="eyebrow">Wiki</p>
+    <a href="index.html">Overview</a>
+<a href="Getting-started.html">Getting started</a>
+<a href="Other-cameras.html">Other cameras</a>
+<a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+<a href="Live-view.html" aria-current="page">Live view</a>
+<a href="Listening-and-talk.html">Listening and talk</a>
+<a href="Motion-recording.html">Motion recording</a>
+<a href="Troubleshooting.html">Troubleshooting</a>
+<a href="Developer-guide.html">Developer guide</a>
+<a href="Architecture.html">Architecture</a>
+<a href="Building-and-testing.html">Building and testing</a>
+<a href="Releasing.html">Releasing</a>
+  </nav>
+  <article class="prose">
+    <h1 id="live-view">Live view<a class="headerlink" href="#live-view" title="Permanent link">#</a></h1>
+<p>Tap a camera to open it. The picture fills the screen and the controls float on top of it.
+Tap the picture to hide them and see the whole view; tap again to bring them back.</p>
+<p><img alt="Live view" src="../assets/shots/live.webp" /></p>
+<h2 id="top-bar">Top bar<a class="headerlink" href="#top-bar" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Left:</strong> back, the camera's name and its status: <code>LIVE</code>, <code>CONNECTING</code> or <code>RETRYING</code> for the
+  stream; <code>ARMED</code> when motion recording is on, <code>REC</code> while a clip is being written,
+  <code>REC OFFLINE</code> if the recorder can't reach the camera; <code>MOTION</code> while there's movement.</li>
+<li><strong>Right:</strong> mute, fit and shape, camera settings (live quality, night vision, privacy mode,
+  edit), and rotate to landscape.</li>
+</ul>
+<h2 id="control-strip">Control strip<a class="headerlink" href="#control-strip" title="Permanent link">#</a></h2>
+<p>The bar along the bottom, the same in portrait and landscape:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshot</td>
+<td>Saves the picture as it is on screen to Pictures/Vigil</td>
+</tr>
+<tr>
+<td>Listen</td>
+<td>Sound only. See <a href="Listening-and-talk.html">Listening and talk</a></td>
+</tr>
+<tr>
+<td>Talk (raised, centre)</td>
+<td>Talk through the camera's speaker</td>
+</tr>
+<tr>
+<td>Record</td>
+<td>Turns motion recording on or off for this camera</td>
+</tr>
+<tr>
+<td>Move</td>
+<td>Opens the pan/tilt panel (Zoom on cameras without a motor)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="move-panel">Move panel<a class="headerlink" href="#move-panel" title="Permanent link">#</a></h2>
+<p>Tap <strong>Move</strong> to open it above the strip, and again to close it. It holds:</p>
+<ul>
+<li><strong>Positions 1 to 4:</strong> tap to go there, hold to save the current view as that number.</li>
+<li><strong>The pad:</strong> drag, or press near its edge, and the camera turns that way in one of eight
+  directions. Let go and it stops. Speed is in Settings › Live view › Pan/tilt speed.</li>
+<li><strong>Zoom + / −:</strong> cameras with a zoom lens move the lens while you hold. Cameras without one
+  (like the IP4M-1041B) zoom the picture digitally, 1.5× per tap up to 6×.</li>
+</ul>
+<h2 id="gestures">Gestures<a class="headerlink" href="#gestures" title="Permanent link">#</a></h2>
+<p>Pinch to zoom, drag to look around (when zoomed, or when Fill has cropped the picture),
+double-tap to zoom to 2.5× or back. A pill at the top shows the zoom level.</p>
+<p>Each camera remembers its zoom and where you moved the picture, so it opens the same way next
+time, even after closing Vigil or restarting the phone. Double-tap to go back to the whole picture.</p>
+<h2 id="fit-and-shape">Fit and shape<a class="headerlink" href="#fit-and-shape" title="Permanent link">#</a></h2>
+<p>Each camera remembers its own setting. Change it from the rectangle button on the picture or in
+the Camera sheet.</p>
+<ul>
+<li><strong>Shape</strong> is the shape of the video window. <strong>Full screen</strong> (the default) uses the whole
+  screen. <strong>Camera's shape</strong>, 16:9, 4:3, 1:1 and 3:4 put a window of that shape at the top, with
+  the controls below it over a dark background. In landscape the window is always the whole screen.</li>
+<li><strong>Fit</strong> is how the picture fills the window when the shapes differ:</li>
+<li><strong>Fit</strong> shows the whole picture with black bars,</li>
+<li><strong>Fill (crop)</strong> fills the window and trims the edges,</li>
+<li><strong>Stretch</strong> fills the window and squashes the picture to fit.</li>
+</ul>
+<p>The default is <strong>Full screen</strong> with <strong>Fill</strong>, so the camera covers the screen even with the phone
+upright; drag to see the cropped sides. For the whole picture at once, choose <strong>Fit</strong>, or Shape
+<strong>Camera's shape</strong>. Stretch helps if a camera reports the wrong shape.</p>
+<h2 id="landscape">Landscape<a class="headerlink" href="#landscape" title="Permanent link">#</a></h2>
+<p>Rotate the phone or tap the rotate button. The picture fills the screen with the same top bar
+and control strip, and the controls fade after four seconds. Back (or the exit button) returns to
+portrait.</p>
+<h2 id="opening-a-camera-when-vigil-starts">Opening a camera when Vigil starts<a class="headerlink" href="#opening-a-camera-when-vigil-starts" title="Permanent link">#</a></h2>
+<p>Settings › Start-up › <strong>Open on start</strong> picks a camera to open straight away, and <strong>Open it</strong>
+chooses watching or listening. You can also switch on <strong>Open when Vigil starts</strong> on a camera's
+edit page.</p>
+<h2 id="leaving-the-app">Leaving the app<a class="headerlink" href="#leaving-the-app" title="Permanent link">#</a></h2>
+<p>Settings › Live view › <strong>When you leave the app</strong>:</p>
+<ul>
+<li><strong>Stop:</strong> the stream stops.</li>
+<li><strong>Keep listening (audio only):</strong> the picture stops and the sound carries on with a media
+  notification. It switches back to the picture when you return.</li>
+<li><strong>Keep watching in a small window:</strong> picture-in-picture.</li>
+</ul>
+<p>If you go back to the camera list while listening, the sound keeps playing and a bar at the
+bottom shows which camera is on, with Stop.</p>
+<h2 id="settings-that-affect-the-live-view">Settings that affect the live view<a class="headerlink" href="#settings-that-affect-the-live-view" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Delay vs smoothness:</strong> the playback buffer. 500 ms is close to real time; raise it if the
+  picture stutters on weak Wi-Fi.</li>
+<li><strong>Stream over TCP:</strong> on by default and the most reliable. UDP can shave a little delay on a
+  strong network.</li>
+<li><strong>Keep the screen on</strong> while watching.</li>
+</ul>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Live-view.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
