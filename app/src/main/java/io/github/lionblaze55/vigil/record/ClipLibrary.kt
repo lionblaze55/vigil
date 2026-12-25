@@ -69,9 +69,9 @@ object ClipLibrary {
     }
 
     /** Deletes clips beyond the loop length and storage cap. Returns how many were deleted. */
-    fun enforce(ctx: Context, s: RecordSettings): Int {
+    fun enforce(ctx: Context, settings: RecordSettings): Int {
         val all = list(ctx).filterNot { it.kept }
-        val doomed = overBudget(all, s.loopMinutes * 60, s.storageCapMb * 1_048_576L)
+        val doomed = overBudget(all, settings.loopMinutes.value * 60, settings.storageCapMb.value * 1_048_576L)
         doomed.forEach { it.file.delete() }
         return doomed.size
     }

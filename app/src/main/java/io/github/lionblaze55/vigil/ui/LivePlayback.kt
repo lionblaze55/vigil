@@ -15,10 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.lionblaze55.vigil.data.BackgroundMode
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.live.LeaveAction
@@ -26,6 +26,7 @@ import io.github.lionblaze55.vigil.live.LiveState
 import io.github.lionblaze55.vigil.live.LiveStatus
 import io.github.lionblaze55.vigil.live.PlaybackRules
 import io.github.lionblaze55.vigil.live.ReturnAction
+import io.github.lionblaze55.vigil.log.AppLog
 import kotlinx.coroutines.delay
 
 /** Plays [cam] while the live screen is open, and follows [mode] when you leave the app. */
@@ -42,7 +43,9 @@ fun PlayWhileOpen(cam: CameraConfig, player: LivePlayer, pip: PipState, mode: Ba
     DisposableEffect(lifecycle, mode) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                when (PlaybackRules.onLeave(pip.active, player.listenOnly, mode)) {
+                val action = PlaybackRules.onLeave(pip.active, player.listenOnly, mode)
+                AppLog.i("Live", "left the app: $action (setting $mode)")
+                when (action) {
                     LeaveAction.NOTHING -> {}
                     LeaveAction.STOP -> player.stop()
                     LeaveAction.LISTEN -> {
@@ -51,7 +54,9 @@ fun PlayWhileOpen(cam: CameraConfig, player: LivePlayer, pip: PipState, mode: Ba
                     }
                 }
             } else if (event == Lifecycle.Event.ON_START) {
-                when (PlaybackRules.onReturn(switchedToSound, player.playing)) {
+                val action = PlaybackRules.onReturn(switchedToSound, player.playing)
+                AppLog.i("Live", "app in front: $action")
+                when (action) {
                     ReturnAction.NOTHING -> {}
                     ReturnAction.PLAY -> player.play(camNow, listen = false)
                     ReturnAction.SHOW_PICTURE -> {
@@ -108,6 +113,7 @@ fun KeepPictureShowing(player: LivePlayer, texture: TextureView?, status: LiveSt
     LaunchedEffect(status, player.listenOnly, hasPicture, inPip) {
         if (enabled && PlaybackRules.missingPicture(status, player.listenOnly, hasPicture)) {
             delay(PlaybackRules.STUCK_AFTER_MS)
+            AppLog.w("Live", "no picture after ${PlaybackRules.STUCK_AFTER_MS / 1000} s, restarting the stream")
             textureNow?.let(player::attach)
             player.reload()
         }

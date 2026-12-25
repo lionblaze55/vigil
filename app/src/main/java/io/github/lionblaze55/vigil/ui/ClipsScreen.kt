@@ -94,7 +94,7 @@ fun ClipsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext as VigilApp
     val cams by app.cameras.cameras.collectAsState()
-    val rec by app.settings.rec.collectAsState()
+    val loopMinutes by app.settings.rec.loopMinutes.asState()
     val recorders by RecorderState.all.collectAsState()
     var filter by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -113,7 +113,7 @@ fun ClipsScreen(onBack: () -> Unit) {
         // Loop usage: how full the loop is for the cameras shown.
         val loopSec = clips.filterNot { it.kept }.sumOf { it.durationSec }
         val camsShown = if (filter != null) 1 else clips.map { it.cameraId }.distinct().size.coerceAtLeast(1)
-        Text("${loopSec / 60} of ${rec.loopMinutes * camsShown} min in the loop · ${Formatter.formatShortFileSize(ctx, clips.sumOf { it.sizeBytes })}" +
+        Text("${loopSec / 60} of ${loopMinutes * camsShown} min in the loop · ${Formatter.formatShortFileSize(ctx, clips.sumOf { it.sizeBytes })}" +
             (clips.count { it.kept }.takeIf { it > 0 }?.let { " · $it kept" } ?: ""),
             color = TextDim, fontSize = 13.sp, modifier = Modifier.padding(start = 20.dp, bottom = 8.dp))
         if (cams.size > 1) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

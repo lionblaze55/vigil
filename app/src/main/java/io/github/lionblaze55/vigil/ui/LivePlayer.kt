@@ -28,9 +28,12 @@ import androidx.media3.session.SessionToken
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.live.LiveService
 import io.github.lionblaze55.vigil.live.LiveState
+import io.github.lionblaze55.vigil.log.AppLog
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+
+private const val TAG = "Live"
 
 class LivePlayer(private val ctx: Context) : CameraSound {
     private var controller: MediaController? = null
@@ -67,7 +70,9 @@ class LivePlayer(private val ctx: Context) : CameraSound {
         val token = SessionToken(ctx, ComponentName(ctx, LiveService::class.java))
         val future = MediaController.Builder(ctx, token).buildAsync()
         future.addListener({
-            val c = runCatching { future.get() }.getOrNull() ?: return@addListener
+            val c = runCatching { future.get() }
+                .onFailure { AppLog.w(TAG, "can't reach the playback service", it) }
+                .getOrNull() ?: return@addListener
             controller = c
             c.addListener(listener)
             sync()
@@ -86,6 +91,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     fun play(cam: CameraConfig, listen: Boolean = false) = whenReady { c ->
         val url = cam.rtspUrl(cam.liveQuality)
         val fresh = cameraId != cam.id || c.playbackState == Player.STATE_IDLE || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != url
+        AppLog.i(TAG, "play ${cam.name} (${cam.liveQuality}, ${if (listen) "sound only" else "picture"}, ${if (fresh) "new stream" else "already open"})")
         if (fresh) {
             // A new stream: set the mode first, so it starts with or without video from the outset.
             c.trackSelectionParameters = c.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, listen).build()
@@ -97,7 +103,12 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     }
 
     /** Stops playback completely (and with it the background notification). */
-    fun stop() = whenReady { c -> c.stop(); c.clearMediaItems(); c.volume = 1f }
+    fun stop() = whenReady { c ->
+        AppLog.i(TAG, "stop")
+        c.stop()
+        c.clearMediaItems()
+        c.volume = 1f
+    }
 
     /**
      * Switches between picture + sound and sound only.
@@ -110,6 +121,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     fun listen(on: Boolean) = whenReady { c ->
         val videoOff = C.TRACK_TYPE_VIDEO in c.trackSelectionParameters.disabledTrackTypes
         if (on == videoOff) return@whenReady
+        AppLog.i(TAG, if (on) "picture off, sound only" else "picture back on")
         c.trackSelectionParameters = c.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, on).build()
         if (on) LiveState.hasPicture.value = false
         else if (c.playbackState != Player.STATE_IDLE) restart(c)
@@ -140,6 +152,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
 
     /** Draws the video into [view]. Calling it again with the same view re-binds it. */
     fun attach(view: TextureView) {
+        AppLog.i(TAG, "picture attached (${view.width}x${view.height}, player ${if (LiveState.player.value == null) "not ready" else "ready"})")
         this.view = view
         LiveState.player.value?.setVideoTextureView(view)
     }

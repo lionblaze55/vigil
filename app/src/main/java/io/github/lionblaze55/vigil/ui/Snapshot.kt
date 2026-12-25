@@ -11,6 +11,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.view.TextureView
 import android.widget.Toast
+import io.github.lionblaze55.vigil.log.AppLog
+import java.io.File
 
 /** Saves what's on screen to Pictures/Vigil. */
 fun saveSnapshot(ctx: Context, view: TextureView, name: String) {
@@ -27,8 +29,8 @@ fun saveSnapshot(ctx: Context, view: TextureView, name: String) {
             ctx.contentResolver.openOutputStream(uri)!!.use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         } else {
             val dir = ctx.getExternalFilesDir(Environment.DIRECTORY_PICTURES)!!
-            java.io.File(dir, file).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+            File(dir, file).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         }
-    }.isSuccess
+    }.onFailure { AppLog.w("Live", "snapshot failed", it) }.isSuccess
     Toast.makeText(ctx, if (ok) "Snapshot saved to Pictures/Vigil" else "Couldn't save the snapshot", Toast.LENGTH_SHORT).show()
 }

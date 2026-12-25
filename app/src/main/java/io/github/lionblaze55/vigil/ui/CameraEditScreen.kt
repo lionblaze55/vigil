@@ -41,7 +41,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,22 +57,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lionblaze55.vigil.VigilApp
-import io.github.lionblaze55.vigil.camera.ProbeResult
 import io.github.lionblaze55.vigil.camera.driverFor
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.data.CameraKind
-import io.github.lionblaze55.vigil.net.AuthException
-import io.github.lionblaze55.vigil.record.RtspClient
+import io.github.lionblaze55.vigil.log.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** What the Test button found. */
-private sealed interface TestResult {
-    data object Running : TestResult
-    data class Ok(val probe: ProbeResult, val video: String) : TestResult
-    data class Failed(val message: String) : TestResult
-}
 
 @Composable
 fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
@@ -84,37 +74,19 @@ fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
     var test by remember { mutableStateOf<TestResult?>(null) }
     var showPw by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-    val settings by app.settings.app.collectAsState()
-    var isDefault by remember { mutableStateOf(existing != null && settings.startCamera == existing.id) }
+    val startCamera = app.settings.app.startCamera
+    var isDefault by remember { mutableStateOf(existing != null && startCamera.value == existing.id) }
     fun save() {
         app.cameras.save(c)
         // Default camera: set it to this one, or clear it if this one was the default.
-        if (isDefault) app.settings.updateApp { it.copy(startCamera = c.id) }
-        else if (settings.startCamera == c.id) app.settings.updateApp { it.copy(startCamera = "") }
+        if (isDefault) startCamera.set(c.id) else if (startCamera.value == c.id) startCamera.set("")
     }
 
     fun runTest() {
         test = TestResult.Running
         val cam = c
         scope.launch {
-            test = withContext(Dispatchers.IO) {
-                try {
-                    val probe = driverFor(cam).probe()
-                    // Then the stream itself: what video and sound it carries.
-                    val tracks = RtspClient(cam.rtspUrl(cam.liveQuality)).use { it.connect(); it.describe() }
-                    val video = tracks.filter { it.media == "video" }.joinToString { it.codec.replace("H26", "H.26") }
-                    val audio = tracks.filter { it.media == "audio" }.joinToString { it.codec.replace("MPEG4-GENERIC", "AAC") }
-                    TestResult.Ok(probe.copy(audioCodec = probe.audioCodec.ifEmpty { audio }), video.ifEmpty { "no video" })
-                } catch (e: AuthException) {
-                    TestResult.Failed("The camera didn't accept the username or password.")
-                } catch (e: java.net.SocketTimeoutException) {
-                    TestResult.Failed("No answer from ${cam.controlHost}. Check the address and that your phone is on the same network.")
-                } catch (e: java.net.ConnectException) {
-                    TestResult.Failed("Couldn't connect to ${cam.controlHost}. Check the address and ports.")
-                } catch (e: Exception) {
-                    TestResult.Failed(e.message ?: "Couldn't connect")
-                }
-            }
+            test = testConnection(cam)
             (test as? TestResult.Ok)?.probe?.model?.takeIf { it.isNotBlank() }?.let { m -> c = c.copy(model = m) }
         }
     }
@@ -182,7 +154,10 @@ fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
             when (val t = test) {
                 is TestResult.Ok -> TestCard(t, c.kind == CameraKind.AMCREST) {
                     scope.launch {
-                        val ok = withContext(Dispatchers.IO) { runCatching { driverFor(c).enableAudio() }.isSuccess }
+                        val ok = withContext(Dispatchers.IO) {
+                            runCatching { driverFor(c).enableAudio() }
+                                .onFailure { AppLog.w("Camera", "can't switch sound on", it) }.isSuccess
+                        }
                         test = if (ok) t.copy(probe = t.probe.copy(audioEnabled = true)) else TestResult.Failed("Couldn't switch the camera's sound on")
                     }
                 }

@@ -6,6 +6,7 @@ package io.github.lionblaze55.vigil
 
 import android.app.PictureInPictureParams
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Rational
 import androidx.activity.ComponentActivity
@@ -13,10 +14,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import io.github.lionblaze55.vigil.data.StartMode
+import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.record.RecorderService
 import io.github.lionblaze55.vigil.ui.CameraEditScreen
 import io.github.lionblaze55.vigil.ui.ClipsScreen
@@ -42,31 +46,28 @@ class MainActivity : ComponentActivity() {
     private val pip = PipState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         val app = application as VigilApp
         // The default camera opens straight away on a fresh start (not when Android recreates the
         // activity, and not if the camera was removed).
-        val settingsAtStart = app.settings.app.value
-        val start = app.settings.app.value.let { st ->
-            app.cameras.cameras.value.firstOrNull { it.id == st.startCamera && it.isComplete }?.takeIf { savedInstanceState == null }
-        }
+        val settings = app.settings.app
+        val start = app.cameras.get(settings.startCamera.value)?.takeIf { it.isComplete && savedInstanceState == null }
+        val listenAtStart = start != null && settings.startMode.value == StartMode.LISTEN
         // If Android stopped the recorder (low memory, update), opening the app brings it back.
         RecorderService.sync(this)
 
         setContent {
             VigilTheme {
-                val listenAtStart = start != null && settingsAtStart.startMode == io.github.lionblaze55.vigil.data.StartMode.LISTEN
                 // Watching opens the live screen; listening starts the sound and stays on the camera
                 // list, where the Listening bar shows it.
                 val stack = remember { mutableStateListOf<Screen>(Screen.Home).apply { if (start != null && !listenAtStart) add(Screen.Live(start.id)) } }
                 val player = rememberLivePlayer()
                 // Listening as the start mode: begin in sound only for the default camera.
-                androidx.compose.runtime.LaunchedEffect(Unit) {
+                LaunchedEffect(Unit) {
                     if (listenAtStart) player.play(start!!, listen = true)
                 }
                 val cams by app.cameras.cameras.collectAsState()
-                val settings by app.settings.app.collectAsState()
                 fun go(s: Screen) { stack += s }
                 fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) else finish() }
                 BackHandler(stack.size > 1) { back() }
@@ -79,12 +80,12 @@ class MainActivity : ComponentActivity() {
                         onSettings = { go(Screen.Settings) })
                     is Screen.Live -> cams.firstOrNull { it.id == s.cameraId }?.let { cam ->
                         LiveScreen(cam, player, pip, onBack = ::back, onEdit = { go(Screen.Edit(cam.id)) })
-                    } ?: androidx.compose.runtime.LaunchedEffect(s) { back() } // camera was removed
+                    } ?: LaunchedEffect(s) { back() } // camera was removed
                     is Screen.Edit -> CameraEditScreen(cams.firstOrNull { it.id == s.cameraId }, onDone = ::back)
                     Screen.Clips -> ClipsScreen(onBack = ::back)
                     Screen.Settings -> SettingsScreen(onBack = ::back)
                 }
-                UpdatePrompt(settings) { app.settings.updateApp { it.copy(checkUpdates = false) } }
+                UpdatePrompt(settings.checkUpdates)
             }
         }
     }
@@ -94,14 +95,16 @@ class MainActivity : ComponentActivity() {
         super.onUserLeaveHint()
         if (pip.allowed) {
             val a = pip.aspect.coerceIn(0.42f, 2.39f) // Android's allowed PiP range
+            // Android refuses if PiP is turned off for Vigil in the phone's settings.
             runCatching {
                 enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational((a * 1000).toInt(), 1000)).build())
-            }
+            }.onFailure { AppLog.w("App", "picture-in-picture refused", it) }
         }
     }
 
     override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(inPip, newConfig)
+        AppLog.i("App", "picture-in-picture ${if (inPip) "on" else "off"}")
         pip.active = inPip
     }
 }

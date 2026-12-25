@@ -17,9 +17,7 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.NoiseSuppressor
 import android.os.Build
 import io.github.lionblaze55.vigil.camera.CameraDriver
-import io.github.lionblaze55.vigil.camera.TalkSink
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import io.github.lionblaze55.vigil.log.AppLog
 import java.io.IOException
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
@@ -27,6 +25,8 @@ import kotlin.concurrent.withLock
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * A camera has one speaker and takes one talker at a time. Sessions queue here, so pressing Talk
@@ -63,7 +63,10 @@ class TalkSession(
             try {
                 speaker.withLock { if (running) talk() }
             } catch (t: Throwable) {
-                if (running) onError(t)
+                if (running) {
+                    AppLog.w("Talk", "stopped", t)
+                    onError(t)
+                }
             } finally {
                 running = false
                 _level.value = 0f
@@ -73,10 +76,14 @@ class TalkSession(
     }
 
     /** Stops talking. Returns straight away; the connection closes in the background. */
-    fun stop() { running = false }
+    fun stop() {
+        running = false
+    }
 
     private fun talk() {
+        AppLog.i("Talk", "connecting")
         val sink = driver.openTalk()
+        AppLog.i("Talk", "connected (${sink.via})")
         try {
             val chunk = sink.rate * CHUNK_MS / 1000
             val rec = openMic(sink.rate, chunk)

@@ -13,12 +13,15 @@
 package io.github.lionblaze55.vigil.record
 
 import android.content.Context
-import android.util.Log
 import io.github.lionblaze55.vigil.camera.driverFor
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.data.MotionSource
 import io.github.lionblaze55.vigil.data.RecordSettings
+import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.net.AuthException
+import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -30,7 +33,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
-import java.io.IOException
 
 /** What a camera's recorder is doing, shown on its card and the live screen. */
 data class RecStatus(
@@ -55,7 +57,7 @@ object RecorderState {
 class CameraRecorder(
     private val ctx: Context,
     private val cam: CameraConfig,
-    private val settings: StateFlow<RecordSettings>,
+    private val settings: RecordSettings,
 ) {
     private var status = RecStatus()
         set(v) { field = v; RecorderState.set(cam.id, v) }
@@ -71,10 +73,10 @@ class CameraRecorder(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "${cam.name}: ${e.message}")
+                    AppLog.w(TAG, "${cam.name}: session failed", e)
                     status = RecStatus(RecStatus.State.ERROR, message = when (e) {
                         is AuthException -> "Wrong username or password"
-                        is java.net.SocketTimeoutException, is java.net.ConnectException -> "Can't reach the camera"
+                        is SocketTimeoutException, is ConnectException -> "Can't reach the camera"
                         is UnsupportedOperationException -> e.message
                         else -> e.message ?: "Connection lost"
                     })
@@ -90,8 +92,7 @@ class CameraRecorder(
     }
 
     private suspend fun session() = coroutineScope {
-        val rec = settings.value
-        val client = RtspClient(cam.rtspUrl(rec.quality))
+        val client = RtspClient(cam.rtspUrl(settings.quality.value))
         // Closing the socket is the only way to interrupt a blocking read, so a helper coroutine
         // does it the moment this session is cancelled.
         launch { try { awaitCancellation() } finally { client.close() } }
@@ -105,7 +106,7 @@ class CameraRecorder(
         val vTrack = tracks.firstOrNull { it.media == "video" && (it.codec == "H264" || it.codec == "H265") }
             ?: throw UnsupportedOperationException(
                 if (tracks.any { it.media == "video" }) "Only H.264 and H.265 video can be recorded" else "The stream has no video")
-        val aTrack = if (!rec.audio) null else tracks.firstOrNull {
+        val aTrack = if (!settings.audio.value) null else tracks.firstOrNull {
             it.media == "audio" && it.direction != "sendonly" && (it.codec == "MPEG4-GENERIC" || it.codec == "PCMA" || it.codec == "PCMU")
         }
         runInterruptible(Dispatchers.IO) {
@@ -123,25 +124,30 @@ class CameraRecorder(
 
         // Motion: the camera's own events when it has them (and the setting allows), else the phone.
         val driver = driverFor(cam)
-        val useCamera = when (rec.motionSource) {
+        val useCamera = when (settings.motionSource.value) {
             MotionSource.CAMERA, MotionSource.AUTO -> driver.caps.motionEvents
             else -> false
         }
-        val usePhone = rec.motionSource != MotionSource.ALWAYS && !useCamera
+        val usePhone = settings.motionSource.value != MotionSource.ALWAYS && !useCamera
         var soft: SoftMotion? = null
         var params: VideoParams? = null
 
-        val gate = MotionGate(rec.preRollSec * 1_000_000L, rec.postRollSec * 1_000_000L, rec.maxClipMin * 60_000_000L) {
+        val gate = MotionGate(
+            preRollUs = settings.preRollSec.value * 1_000_000L,
+            postRollUs = settings.postRollSec.value * 1_000_000L,
+            maxClipUs = settings.maxClipMin.value * 60_000_000L,
+        ) {
             val p = params ?: return@MotionGate null
-            val startMs = System.currentTimeMillis() - rec.preRollSec * 1000L
+            val startMs = System.currentTimeMillis() - settings.preRollSec.value * 1000L
             runCatching {
                 ClipWriter(ClipLibrary.newPart(ctx, cam.id, startMs), p, audioParams) { file ->
                     status = status.copy(writing = false)
-                    if (file != null) ClipLibrary.enforce(ctx, settings.value)
+                    AppLog.i(TAG, "${cam.name}: ${if (file != null) "saved ${file.name}" else "dropped an empty clip"}")
+                    if (file != null) ClipLibrary.enforce(ctx, settings)
                 }.also { status = status.copy(writing = true) }
-            }.onFailure { Log.w(TAG, "can't open clip: ${it.message}") }.getOrNull()
+            }.onFailure { AppLog.w(TAG, "${cam.name}: can't open a clip", it) }.getOrNull()
         }
-        if (rec.motionSource == MotionSource.ALWAYS) gate.setMotion(true)
+        if (settings.motionSource.value == MotionSource.ALWAYS) gate.setMotion(true)
 
         if (useCamera) launch {
             driver.motionEvents().collect { on ->
@@ -157,6 +163,8 @@ class CameraRecorder(
             }
         }
 
+        val source = if (useCamera) "camera alerts" else if (usePhone) "this phone" else "always on"
+        AppLog.i(TAG, "${cam.name}: recording ${vTrack.codec} + ${aTrack?.codec ?: "no sound"}, motion from $source")
         status = RecStatus(RecStatus.State.WATCHING)
         try {
             runInterruptible(Dispatchers.IO) {
@@ -172,7 +180,8 @@ class CameraRecorder(
                                 soft?.close(); soft = null
                             }
                             if (usePhone && s.key && params != null) {
-                                if (soft == null) soft = runCatching { SoftMotion(params!!, rec.sensitivity) }.getOrNull()
+                                if (soft == null) soft = runCatching { SoftMotion(params!!, settings.sensitivity.value) }
+                                    .onFailure { AppLog.w(TAG, "on-phone motion detection unavailable", it) }.getOrNull()
                                 soft?.feed(s)?.let { moved ->
                                     synchronized(gate) { gate.setMotion(moved) }
                                     if (moved != status.motion) status = status.copy(motion = moved)
@@ -196,9 +205,9 @@ class CameraRecorder(
             synchronized(gate) { gate.reset() }
             soft?.close()
             g711?.close()
-            Log.i(TAG, "${cam.name}: session ended after ${(System.currentTimeMillis() - wallStart) / 1000} s")
+            AppLog.i(TAG, "${cam.name}: session ended after ${(System.currentTimeMillis() - wallStart) / 1000} s")
         }
     }
 
-    private companion object { const val TAG = "VigilRecorder" }
+    private companion object { const val TAG = "Recorder" }
 }

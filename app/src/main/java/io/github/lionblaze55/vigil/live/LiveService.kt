@@ -46,11 +46,12 @@ import com.google.common.util.concurrent.ListenableFuture
 import io.github.lionblaze55.vigil.MainActivity
 import io.github.lionblaze55.vigil.R
 import io.github.lionblaze55.vigil.VigilApp
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import io.github.lionblaze55.vigil.log.AppLog
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.sqrt
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** Live state shared between the service and the screens (same process, so a plain object works). */
 object LiveState {
@@ -87,8 +88,7 @@ class LiveService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        val settings = (application as VigilApp).settings.app.value
-        val buffer = settings.liveBufferMs.coerceIn(200, 4000)
+        val buffer = (application as VigilApp).settings.app.liveBufferMs.value.coerceIn(200, 4000)
         // Small buffers keep the picture close to real time. ExoPlayer's defaults (several
         // seconds) are tuned for movies, not cameras.
         val load = DefaultLoadControl.Builder()
@@ -103,7 +103,10 @@ class LiveService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(false)
             .build()
         player.addListener(object : Player.Listener {
-            override fun onRenderedFirstFrame() { LiveState.hasPicture.value = true }
+            override fun onRenderedFirstFrame() {
+                AppLog.i(TAG, "first video frame drawn")
+                LiveState.hasPicture.value = true
+            }
 
             override fun onPlaybackStateChanged(state: Int) {
                 val phase = when (state) {
@@ -116,14 +119,17 @@ class LiveService : MediaSessionService() {
                     retries = 0
                     LiveState.error.value = null
                 }
-                LiveState.status.value =
-                    PlaybackRules.statusAfter(phase, failed = player.playerError != null, now = LiveState.status.value)
+                setStatus(PlaybackRules.statusAfter(phase, failed = player.playerError != null, now = LiveState.status.value))
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                AppLog.w(TAG, "stream failed (${error.errorCodeName}), retry ${retries + 1}", error)
                 LiveState.error.value = friendlyError(error)
-                if (!player.playWhenReady) { LiveState.status.value = LiveStatus.IDLE; return }
-                LiveState.status.value = LiveStatus.RECONNECTING
+                if (!player.playWhenReady) {
+                    setStatus(LiveStatus.IDLE)
+                    return
+                }
+                setStatus(LiveStatus.RECONNECTING)
                 val wait = PlaybackRules.reconnectDelayMs(retries++)
                 main.postDelayed({ if (player.playWhenReady && player.playerError != null) player.prepare() }, wait)
             }
@@ -158,6 +164,11 @@ class LiveService : MediaSessionService() {
         super.onDestroy()
     }
 
+    private fun setStatus(status: LiveStatus) {
+        if (status != LiveState.status.value) AppLog.i(TAG, status.name.lowercase())
+        LiveState.status.value = status
+    }
+
     /** Turns ExoPlayer's error codes into something a person can act on. */
     private fun friendlyError(e: PlaybackException): String = when (e.errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
@@ -168,6 +179,8 @@ class LiveService : MediaSessionService() {
     }
 
     companion object {
+        private const val TAG = "Live"
+
         /** A media item for camera [id], titled [name] in the media notification. */
         fun cameraItem(id: String, name: String, url: String): MediaItem = MediaItem.Builder()
             .setMediaId(id)
@@ -186,7 +199,7 @@ class LiveService : MediaSessionService() {
 @OptIn(UnstableApi::class)
 private class CameraSourceFactory(private val ctx: Context) : MediaSource.Factory {
     private fun rtsp(): RtspMediaSource.Factory {
-        val tcp = (ctx.applicationContext as VigilApp).settings.app.value.rtspTcp
+        val tcp = (ctx.applicationContext as VigilApp).settings.app.rtspTcp.value
         return RtspMediaSource.Factory().setForceUseRtpTcp(tcp).setTimeoutMs(8_000)
     }
     override fun setDrmSessionManagerProvider(p: DrmSessionManagerProvider) = this

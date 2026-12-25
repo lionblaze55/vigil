@@ -103,6 +103,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:$media3")
 
     testImplementation("junit:junit:4.13.2")
+    // Android's own JSON classes are empty stubs in unit tests; this is the same code, working.
+    testImplementation("org.json:json:20240303")
     // Screenshot tests (src/screens/) render every screen with Robolectric. They need large
     // downloads from Maven Central, so they only run with -Pscreens (CI does this).
     if (screens) {

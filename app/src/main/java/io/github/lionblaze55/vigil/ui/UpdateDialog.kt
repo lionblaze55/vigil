@@ -42,26 +42,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import io.github.lionblaze55.vigil.data.AppSettings
+import io.github.lionblaze55.vigil.data.Setting
+import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.update.AppUpdater
 import kotlinx.coroutines.launch
 
 /**
- * Checks for an update when the app opens, if [settings] allow it, and shows the popup when
- * there is one. [disableChecks] turns the setting off ("Don't show again").
+ * Checks for an update when the app opens, if [checkUpdates] is on, and shows the popup when
+ * there is one. "Don't show again" turns the setting off.
  */
 @Composable
-fun UpdatePrompt(settings: AppSettings, disableChecks: () -> Unit) {
+fun UpdatePrompt(checkUpdates: Setting<Boolean>) {
     val ctx = LocalContext.current
     var release by remember { mutableStateOf<AppUpdater.Release?>(null) }
     LaunchedEffect(Unit) {
-        if (!AppUpdater.shouldAutoCheck(ctx, settings)) return@LaunchedEffect
+        if (!checkUpdates.value || !AppUpdater.checkIsDue(ctx)) return@LaunchedEffect
         // A failed check (offline, GitHub busy) is silent; it tries again on a later open.
-        release = runCatching { AppUpdater.newer(ctx) }.getOrNull()
+        release = runCatching { AppUpdater.newer(ctx) }.onFailure { AppLog.w("Updater", "check failed", it) }.getOrNull()
     }
     release?.let { r ->
         UpdateDialog(r, showNever = true, onDismiss = { release = null }, onNever = {
-            disableChecks(); release = null
+            checkUpdates.set(false)
+            release = null
             Toast.makeText(ctx, "You can check for updates in Settings", Toast.LENGTH_LONG).show()
         })
     }
@@ -84,7 +86,10 @@ fun UpdateDialog(r: AppUpdater.Release, showNever: Boolean, onDismiss: () -> Uni
             scope.launch {
                 runCatching { AppUpdater.download(ctx, r) { progress = it } }
                     .onSuccess { AppUpdater.install(ctx, it); onDismiss() }
-                    .onFailure { error = "Couldn't download the update. Check your connection and try again." }
+                    .onFailure {
+                        AppLog.w("Updater", "download failed", it)
+                        error = "Couldn't download the update. Check your connection and try again."
+                    }
                 downloading = false
             }
         }

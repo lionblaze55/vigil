@@ -28,6 +28,8 @@ import androidx.core.content.ContextCompat
 import io.github.lionblaze55.vigil.MainActivity
 import io.github.lionblaze55.vigil.R
 import io.github.lionblaze55.vigil.VigilApp
+import io.github.lionblaze55.vigil.data.CameraConfig
+import io.github.lionblaze55.vigil.log.AppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,7 +43,7 @@ import kotlinx.coroutines.launch
 class RecorderService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     /** Running recorders: camera id to the settings they started with and their job. */
-    private val jobs = mutableMapOf<String, Pair<io.github.lionblaze55.vigil.data.CameraConfig, Job>>()
+    private val jobs = mutableMapOf<String, Pair<CameraConfig, Job>>()
     private var wake: PowerManager.WakeLock? = null
     private var wifi: WifiManager.WifiLock? = null
 
@@ -52,6 +54,7 @@ class RecorderService : Service() {
     override fun onCreate() {
         super.onCreate()
         startInForeground(notification(emptyList(), emptyMap()))
+        AppLog.i("Recorder", "service started")
         ClipLibrary.cleanParts(this)
         wake = (getSystemService(POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Vigil:recorder").apply { setReferenceCounted(false); acquire() }
@@ -63,8 +66,8 @@ class RecorderService : Service() {
         // Start and stop recorders as cameras are switched on and off. A change to the recording
         // settings restarts them all, so new pre-roll, quality etc. apply straight away.
         scope.launch {
-            var lastRec = app.settings.rec.value
-            combine(app.cameras.cameras.map { list -> list.filter { it.recording && it.isComplete } }, app.settings.rec) { a, b -> a to b }
+            var lastRec: List<Any>? = null
+            combine(app.cameras.cameras.map { list -> list.filter { it.recording && it.isComplete } }, app.settings.rec.changes()) { a, b -> a to b }
                 .distinctUntilChanged()
                 .collect { (wanted, rec) ->
                     if (rec != lastRec) { jobs.values.forEach { it.second.cancel() }; jobs.clear(); lastRec = rec }
@@ -97,6 +100,7 @@ class RecorderService : Service() {
     }
 
     override fun onDestroy() {
+        AppLog.i("Recorder", "service stopped")
         scope.cancel()
         wake?.release()
         wifi?.release()
@@ -150,8 +154,9 @@ class RecorderService : Service() {
 /** Resumes recording after a restart or an app update, if "Resume after restart" is on. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        AppLog.i("Recorder", "phone restarted or Vigil updated (${intent.action})")
         val app = ctx.applicationContext as VigilApp
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED && !app.settings.rec.value.resumeAfterReboot) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED && !app.settings.rec.resumeAfterReboot.value) {
             app.cameras.cameras.value.filter { it.recording }.forEach { c -> app.cameras.update(c.id) { it.copy(recording = false) } }
             return
         }

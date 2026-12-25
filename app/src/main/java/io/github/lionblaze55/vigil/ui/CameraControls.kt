@@ -11,7 +11,10 @@ import io.github.lionblaze55.vigil.camera.CameraDriver
 import io.github.lionblaze55.vigil.camera.NightMode
 import io.github.lionblaze55.vigil.camera.PtzDir
 import io.github.lionblaze55.vigil.live.playTestBeeps
+import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.net.AuthException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,6 +67,7 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
             speakerTest.value = try {
                 "Sent three beeps (${playTestBeeps(driver)}). Heard nothing? Try another way under Talk through."
             } catch (e: Exception) {
+                AppLog.w(TAG, "speaker test failed", e)
                 "Couldn't play: ${e.message ?: "the camera didn't answer"}"
             }
         }
@@ -71,10 +75,13 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
 
     private fun run(block: suspend () -> Unit) {
         scope.launch(serial) {
-            try { block() } catch (e: Exception) {
+            try {
+                block()
+            } catch (e: Exception) {
+                AppLog.w(TAG, "command failed", e)
                 error.value = when (e) {
                     is AuthException -> "The camera refused the login"
-                    is java.net.SocketTimeoutException, is java.net.ConnectException -> "Can't reach the camera"
+                    is SocketTimeoutException, is ConnectException -> "Can't reach the camera"
                     else -> e.message ?: "The camera didn't respond"
                 }
             }
@@ -83,5 +90,8 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
 
     private suspend fun withMain(block: () -> Unit) = withContext(Dispatchers.Main) { block() }
 
-    private companion object { const val TESTING = "Playing three beeps…" }
+    private companion object {
+        const val TAG = "Camera"
+        const val TESTING = "Playing three beeps…"
+    }
 }

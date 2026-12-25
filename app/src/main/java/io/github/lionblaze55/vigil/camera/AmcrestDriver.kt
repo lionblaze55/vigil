@@ -31,17 +31,18 @@ package io.github.lionblaze55.vigil.camera
 
 import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.data.TalkPath
+import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.net.AuthException
 import io.github.lionblaze55.vigil.net.CameraHttp
+import java.io.IOException
+import java.net.HttpURLConnection
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.currentCoroutineContext
-import java.io.IOException
-import java.net.HttpURLConnection
 
 class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
     private val http = CameraHttp(cam.host, cam.httpPort, cam.user, cam.password)
@@ -129,6 +130,7 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
                     }
                 }
             } catch (e: IOException) {
+                AppLog.w("Camera", "${cam.name}: motion alerts lost", e)
                 // Lost the camera (rebooting, Wi-Fi drop). Report "no motion" so a recording can
                 // finish its post-roll instead of running forever, then retry.
                 emit(false)
@@ -157,6 +159,7 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
             } catch (e: AuthException) {
                 throw e
             } catch (e: IOException) {
+                AppLog.w("Talk", "RTSP speaker channel (${if (onvif) "ONVIF" else "plain"} address)", e)
                 problem = e
             }
         }

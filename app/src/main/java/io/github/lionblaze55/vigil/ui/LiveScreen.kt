@@ -87,6 +87,7 @@ import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.data.ViewRatio
 import io.github.lionblaze55.vigil.live.LiveState
 import io.github.lionblaze55.vigil.live.LiveStatus
+import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.record.RecorderService
 import io.github.lionblaze55.vigil.record.RecorderState
 import kotlinx.coroutines.Dispatchers
@@ -124,15 +125,17 @@ fun LiveScreen(
 ) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext as VigilApp
-    val settings by app.settings.app.collectAsState()
+    val settings = app.settings.app
+    val background by settings.background.asState()
+    val keepScreenOn by settings.keepScreenOn.asState()
     // Always the saved version, so fit, shape and record changes show up immediately.
     val cam = app.cameras.cameras.collectAsState().value.firstOrNull { it.id == camIn.id } ?: camIn
     val status by LiveState.status.collectAsState()
     var texture by remember { mutableStateOf<TextureView?>(null) }
 
-    pip.allowed = !player.listenOnly && settings.background == BackgroundMode.PIP
+    pip.allowed = !player.listenOnly && background == BackgroundMode.PIP
     pip.aspect = cam.ratio.value ?: player.aspect
-    PlayWhileOpen(cam, player, pip, settings.background, settings.keepScreenOn)
+    PlayWhileOpen(cam, player, pip, background, keepScreenOn)
     // Screenshot tests show a still picture, so there's never a video frame to wait for.
     KeepPictureShowing(player, texture, status, pip.active, enabled = previewFrame(cam.id) == null)
 
@@ -153,7 +156,7 @@ fun LiveScreen(
     var movePanel by remember { mutableStateOf(moveOpen) }
     val startTalk = rememberMicPermission(
         allowed = {
-            talk.start(controls.driver, settings.talkGain, settings.muteWhileTalking) { controls.error.value = it }
+            talk.start(controls.driver, settings.talkGain.value, settings.muteWhileTalking.value) { controls.error.value = it }
         },
         denied = { controls.error.value = "Talk needs the microphone permission" },
     )
@@ -333,7 +336,7 @@ private fun LiveMovePanel(parts: LiveParts) {
         caps.presets,
         compact = parts.fullScreen.on,
         onPtz = {
-            controls.ptz(it, parts.settings.ptzSpeed)
+            controls.ptz(it, parts.settings.ptzSpeed.value)
             touched()
         },
         onOptical = {
@@ -363,7 +366,8 @@ private fun LiveTalkButton(parts: LiveParts, start: () -> Unit) {
     val level by (talk.session?.level ?: silence).collectAsState()
     val ready by (talk.session?.ready ?: notReady).collectAsState()
     val supported = parts.controls.driver.caps.talk
-    TalkButton(talk.talking, ready, level, parts.settings.holdToTalk, supported, start, talk::stop)
+    val hold by parts.settings.holdToTalk.asState()
+    TalkButton(talk.talking, ready, level, hold, supported, start, talk::stop)
 }
 
 /** Switches motion recording on or off for this camera. */
@@ -467,7 +471,11 @@ private fun rememberCameraControls(cam: CameraConfig, settingsShown: Boolean): C
     // Probe each new driver once, so what's offered (like optical zoom) matches this exact model.
     // Changing Talk through makes a new driver with the camera sheet still open: refill its values.
     LaunchedEffect(controls) {
-        withContext(Dispatchers.IO) { runCatching { controls.driver.probe() } }
+        withContext(Dispatchers.IO) {
+            runCatching { controls.driver.probe() }
+                .onSuccess { AppLog.i("Camera", "${cam.name}: ${it.model.ifBlank { "unknown model" }}, ${it.caps}") }
+                .onFailure { AppLog.w("Camera", "${cam.name}: probe failed", it) }
+        }
         if (settingsShown) controls.loadCameraSettings()
     }
     val error by controls.error.collectAsState()

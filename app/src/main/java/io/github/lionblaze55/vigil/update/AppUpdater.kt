@@ -4,7 +4,7 @@
  * so they install over the top and keep your cameras, settings and clips.
  *
  * When it checks:
- *   - on app open, if "Check for updates when the app opens" is on (AppSettings.checkUpdates),
+ *   - on app open, if "Check for updates when the app opens" is on (the checkUpdates setting),
  *     at most once every [AUTO_CHECK_GAP_MS] so GitHub's limit of 60 requests an hour per
  *     address is never close;
  *   - whenever "Check for updates now" is tapped in Settings.
@@ -15,16 +15,15 @@ package io.github.lionblaze55.vigil.update
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.core.content.FileProvider
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import io.github.lionblaze55.vigil.data.AppSettings
-import org.json.JSONObject
+import io.github.lionblaze55.vigil.log.AppLog
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /** Checks GitHub for new releases, downloads them and opens the installer. */
 object AppUpdater {
@@ -58,12 +57,8 @@ object AppUpdater {
         return false
     }
 
-    /** True if it's time for an automatic check: the setting is on and the last check is old. */
-    fun shouldAutoCheck(ctx: Context, settings: AppSettings): Boolean {
-        if (!settings.checkUpdates) return false
-        val last = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("lastCheck", 0)
-        return System.currentTimeMillis() - last > AUTO_CHECK_GAP_MS
-    }
+    /** True if the last check is old enough for another automatic one. */
+    fun checkIsDue(ctx: Context): Boolean = System.currentTimeMillis() - lastChecked(ctx) > AUTO_CHECK_GAP_MS
 
     /** The latest release on GitHub, or null if it has no APK. Throws if GitHub can't be reached. */
     suspend fun latest(ctx: Context): Release? {
@@ -126,6 +121,7 @@ object AppUpdater {
             conn.instanceFollowRedirects = true
             conn.setRequestProperty("User-Agent", USER_AGENT)
             if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
+            AppLog.i("Updater", "downloading ${r.version}")
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: r.size
             conn.inputStream.use { input ->
                 out.outputStream().use { output ->
