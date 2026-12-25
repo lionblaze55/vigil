@@ -222,13 +222,7 @@ private fun CameraCard(
 }
 
 @Composable
-private fun CardAction(
-    icon: ImageVector,
-    label: String,
-    on: Boolean,
-    tint: Color,
-    onClick: () -> Unit
-) {
+private fun CardAction(icon: ImageVector, label: String, on: Boolean, tint: Color, onClick: () -> Unit) {
     Row(
         Modifier.clip(CircleShape).background(if (on) tint.copy(alpha = 0.15f) else Color.Transparent).clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
