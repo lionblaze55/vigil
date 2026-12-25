@@ -30,9 +30,14 @@ jobs:
       - name: Render screens
         run: |
           set -o pipefail
-          # Robolectric downloads Android jars on first use; try twice in case Maven Central hiccups.
-          ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log ||
-            ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log
+          # The first run downloads large files. Maven Central sometimes answers "too many requests",
+          # so wait and try again. After one good run they come from the Gradle cache.
+          for attempt in 1 2 3 4; do
+            ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' 2>&1 | tee /tmp/render.log && exit 0
+            grep -qE "429|Could not (GET|download|find|resolve)" /tmp/render.log || exit 1
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Publish to the screenshots branch
         if: always()
         run: |

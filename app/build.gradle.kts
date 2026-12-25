@@ -4,8 +4,22 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+/**
+ * The Android system image the screenshot tests draw with. Robolectric would download it by itself
+ * at test time, with no retries and no cache, which made the Screenshots job fail at random. Gradle
+ * fetches it like any other dependency instead. When updating Robolectric or the tests' SDK, the
+ * version here must be the one Robolectric asks for: a mismatch fails with that version in the error.
+ */
+val robolectricAndroid = "org.robolectric:android-all-instrumented:15-robolectric-13954326-i7"
+
 /** True when screenshot tests were asked for: ./gradlew testDebugUnitTest -Pscreens */
 val screens = project.hasProperty("screens")
+
+val robolectricSdk: Configuration by configurations.creating { isTransitive = false }
+val copyRobolectricAndroid by tasks.registering(Copy::class) {
+    from(robolectricSdk)
+    into(layout.buildDirectory.dir("robolectric"))
+}
 
 android {
     namespace = "io.github.lionblaze55.vigil"
@@ -52,6 +66,11 @@ android {
         unitTests.all {
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             it.maxHeapSize = "3g"
+            if (screens) {
+                it.dependsOn(copyRobolectricAndroid)
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty("robolectric.dependency.dir", copyRobolectricAndroid.get().destinationDir.path)
+            }
         }
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
@@ -87,6 +106,7 @@ dependencies {
     // Screenshot tests (src/screens/) render every screen with Robolectric. They need large
     // downloads from Maven Central, so they only run with -Pscreens (CI does this).
     if (screens) {
+        robolectricSdk(robolectricAndroid)
         testImplementation("org.robolectric:robolectric:4.17")
         testImplementation("org.robolectric:nativeruntime-dist-compat:1.0.17")
         testImplementation("androidx.compose.ui:ui-test-junit4")
