@@ -32,7 +32,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-class LivePlayer(private val ctx: Context) {
+class LivePlayer(private val ctx: Context) : CameraSound {
     private var controller: MediaController? = null
     /** A request made before the controller finished connecting; run once it's ready. */
     private var pending: (() -> Unit)? = null
@@ -45,7 +45,7 @@ class LivePlayer(private val ctx: Context) {
     var listenOnly by mutableStateOf(false); private set
     /** Width / height of the picture, 16:9 until the stream says otherwise. */
     var aspect by mutableFloatStateOf(16f / 9f); private set
-    var muted by mutableStateOf(false); private set
+    override var muted by mutableStateOf(false); private set
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = sync()
@@ -127,7 +127,7 @@ class LivePlayer(private val ctx: Context) {
     }
 
     /** Mutes or unmutes the camera's sound (used while you talk). */
-    fun mute(on: Boolean) = whenReady { c -> c.volume = if (on) 0f else 1f }
+    override fun mute(on: Boolean) = whenReady { c -> c.volume = if (on) 0f else 1f }
 
     // ---- the picture ----
     // The video surface goes straight to the service's ExoPlayer (LiveState.player), not through

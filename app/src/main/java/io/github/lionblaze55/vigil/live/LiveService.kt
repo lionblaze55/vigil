@@ -3,7 +3,7 @@
  * sound keep going when you switch apps or turn the screen off: Android sees a media session and
  * shows the usual media notification (with play/pause) instead of killing the stream.
  *
- * The screens talk to it through a MediaController (see LiveConnection.kt):
+ * The screens talk to it through a MediaController (see ui/LivePlayer.kt):
  *   - play a camera:   setMediaItem(cameraItem(...)); prepare(); play()
  *   - listen only:     disable the video track, so no video is decoded or drawn (easy on the
  *                      battery with the screen off)
@@ -51,9 +51,6 @@ import kotlinx.coroutines.flow.StateFlow
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.sqrt
-
-/** Where the live stream is at, for the status pill on the live screen. */
-enum class LiveStatus { IDLE, CONNECTING, LIVE, RECONNECTING }
 
 /** Live state shared between the service and the screens (same process, so a plain object works). */
 object LiveState {
@@ -109,20 +106,25 @@ class LiveService : MediaSessionService() {
             override fun onRenderedFirstFrame() { LiveState.hasPicture.value = true }
 
             override fun onPlaybackStateChanged(state: Int) {
-                if (state == Player.STATE_IDLE) LiveState.hasPicture.value = false
-                when (state) {
-                    Player.STATE_READY -> { retries = 0; LiveState.error.value = null; LiveState.status.value = LiveStatus.LIVE }
-                    Player.STATE_BUFFERING -> if (LiveState.status.value != LiveStatus.RECONNECTING) LiveState.status.value = LiveStatus.CONNECTING
-                    Player.STATE_IDLE, Player.STATE_ENDED -> if (player.playerError == null) LiveState.status.value = LiveStatus.IDLE
+                val phase = when (state) {
+                    Player.STATE_READY -> PlayerPhase.PLAYING
+                    Player.STATE_BUFFERING -> PlayerPhase.BUFFERING
+                    else -> PlayerPhase.STOPPED
                 }
+                if (state == Player.STATE_IDLE) LiveState.hasPicture.value = false
+                if (phase == PlayerPhase.PLAYING) {
+                    retries = 0
+                    LiveState.error.value = null
+                }
+                LiveState.status.value =
+                    PlaybackRules.statusAfter(phase, failed = player.playerError != null, now = LiveState.status.value)
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 LiveState.error.value = friendlyError(error)
                 if (!player.playWhenReady) { LiveState.status.value = LiveStatus.IDLE; return }
                 LiveState.status.value = LiveStatus.RECONNECTING
-                val wait = (1000L shl retries.coerceAtMost(4)).coerceAtMost(15_000L)
-                retries++
+                val wait = PlaybackRules.reconnectDelayMs(retries++)
                 main.postDelayed({ if (player.playWhenReady && player.playerError != null) player.prepare() }, wait)
             }
         })
