@@ -115,14 +115,7 @@ class PipState {
  *   CameraControls                      everything sent to the camera (move, night vision...)
  */
 @Composable
-fun LiveScreen(
-    camIn: CameraConfig,
-    player: LivePlayer,
-    pip: PipState,
-    onBack: () -> Unit,
-    onEdit: () -> Unit,
-    moveOpen: Boolean = false,
-) {
+fun LiveScreen(camIn: CameraConfig, player: LivePlayer, pip: PipState, onBack: () -> Unit, onEdit: () -> Unit, moveOpen: Boolean = false) {
     val ctx = LocalContext.current
     val app = ctx.applicationContext as VigilApp
     val settings = app.settings.app
@@ -158,7 +151,7 @@ fun LiveScreen(
         allowed = {
             talk.start(controls.driver, settings.talkGain.value, settings.muteWhileTalking.value) { controls.error.value = it }
         },
-        denied = { controls.error.value = "Talk needs the microphone permission" },
+        denied = { controls.error.value = "Talk needs the microphone permission" }
     )
     val parts = LiveParts(cam, player, controls, talk, zoom, fullScreen, overlay, settings) { change ->
         app.cameras.update(cam.id, change)
@@ -182,7 +175,7 @@ fun LiveScreen(
                 "%.1f×  ·  double-tap to reset".format(zoom.zoom),
                 Accent,
                 dot = false,
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp),
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp)
             )
         }
 
@@ -198,7 +191,7 @@ fun LiveScreen(
                     controls.loadCameraSettings()
                     sheet = true
                 },
-                onSnapshot = { texture?.let { saveSnapshot(ctx, it, cam.name) } },
+                onSnapshot = { texture?.let { saveSnapshot(ctx, it, cam.name) } }
             )
         }
     }
@@ -213,7 +206,7 @@ fun LiveScreen(
                 onEdit()
             },
             save = parts.saveCam,
-            player = player,
+            player = player
         )
     }
 }
@@ -229,7 +222,7 @@ private class LiveParts(
     val overlay: Overlay,
     val settings: AppSettings,
     /** Changes something about the camera and saves it, like `saveCam { it.copy(fit = fit) }`. */
-    val saveCam: ((CameraConfig) -> CameraConfig) -> Unit,
+    val saveCam: ((CameraConfig) -> CameraConfig) -> Unit
 )
 
 /** Everything that floats over the picture: the top bar, the control strip and the move panel. */
@@ -242,7 +235,7 @@ private fun LiveOverlay(
     onTalk: () -> Unit,
     onBack: () -> Unit,
     onSettings: () -> Unit,
-    onSnapshot: () -> Unit,
+    onSnapshot: () -> Unit
 ) {
     val cam = parts.cam
     val player = parts.player
@@ -258,12 +251,12 @@ private fun LiveOverlay(
             recorder,
             landscape,
             Modifier.align(Alignment.TopCenter),
-            onBack = { if (landscape) parts.fullScreen.set(false) else onBack() },
+            onBack = { if (landscape) parts.fullScreen.set(false) else onBack() }
         ) {
             GlassButton(
                 if (player.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                 if (player.muted) "Unmute" else "Mute",
-                active = player.muted,
+                active = player.muted
             ) {
                 player.mute(!player.muted)
                 touched()
@@ -272,7 +265,7 @@ private fun LiveOverlay(
             GlassButton(Icons.Default.Tune, "Camera settings", onClick = onSettings)
             GlassButton(
                 if (landscape) Icons.Default.FullscreenExit else Icons.Default.ScreenRotation,
-                if (landscape) "Back to portrait" else "Landscape",
+                if (landscape) "Back to portrait" else "Landscape"
             ) { parts.fullScreen.set(!landscape) }
         }
 
@@ -284,7 +277,7 @@ private fun LiveOverlay(
                 movePanel,
                 Modifier.align(Alignment.CenterEnd).navigationBarsPadding().padding(end = 16.dp, top = 40.dp),
                 enter = fadeIn(),
-                exit = fadeOut(),
+                exit = fadeOut()
             ) { move() }
         }
         Column(
@@ -292,7 +285,7 @@ private fun LiveOverlay(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
                 .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 28.dp, bottom = 12.dp),
             horizontalAlignment = if (landscape) Alignment.Start else Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (!landscape) AnimatedVisibility(movePanel, enter = fadeIn(), exit = fadeOut()) { move() }
             ControlStrip(if (landscape) Modifier.width(400.dp) else Modifier.fillMaxWidth()) {
@@ -303,7 +296,7 @@ private fun LiveOverlay(
                 StripButton(
                     Icons.Default.Headphones,
                     if (player.listenOnly) "Listening" else "Listen",
-                    active = player.listenOnly,
+                    active = player.listenOnly
                 ) {
                     player.listen(!player.listenOnly)
                     touched()
@@ -313,7 +306,7 @@ private fun LiveOverlay(
                 StripButton(
                     if (caps.panTilt) Icons.Default.OpenWith else Icons.Default.ZoomIn,
                     if (caps.panTilt) "Move" else "Zoom",
-                    active = movePanel,
+                    active = movePanel
                 ) {
                     onMovePanel()
                     touched()
@@ -353,7 +346,7 @@ private fun LiveMovePanel(parts: LiveParts) {
         },
         onSavePreset = { n ->
             controls.savePreset(n) { Toast.makeText(ctx, "Saved as position $n", Toast.LENGTH_SHORT).show() }
-        },
+        }
     )
 }
 
@@ -381,7 +374,7 @@ private fun RecordButton(parts: LiveParts) {
         Icons.Default.FiberManualRecord,
         if (cam.recording) "Recording" else "Record",
         active = cam.recording,
-        tint = Danger,
+        tint = Danger
     ) {
         if (Build.VERSION.SDK_INT >= 33 && !cam.recording) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         parts.saveCam { it.copy(recording = !it.recording) }
@@ -406,7 +399,7 @@ private fun FitButton(parts: LiveParts) {
             full = parts.fullScreen.on,
             onDismiss = { menu = false },
             onFit = { fit -> parts.saveCam { it.copy(fit = fit) } },
-            onRatio = { ratio -> parts.saveCam { it.copy(ratio = ratio) } },
+            onRatio = { ratio -> parts.saveCam { it.copy(ratio = ratio) } }
         )
     }
 }

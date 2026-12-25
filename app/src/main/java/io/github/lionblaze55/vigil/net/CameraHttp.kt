@@ -28,9 +28,10 @@ class CameraHttp(
     private val port: Int,
     private val user: String,
     private val password: String,
-    private val https: Boolean = false,
+    private val https: Boolean = false
 ) {
     @Volatile private var challenge: DigestChallenge? = null
+
     @Volatile private var basicOnly = false
 
     /** The base URL, like `http://192.168.1.50:80`. */
@@ -71,7 +72,10 @@ class CameraHttp(
             val head = probe.getInputStream().bufferedReader().lineSequence().takeWhile { it.isNotEmpty() }.toList()
             if (head.firstOrNull()?.contains(" 401") == true) {
                 val auth = head.firstOrNull { it.startsWith("WWW-Authenticate:", ignoreCase = true) }?.substringAfter(':')?.trim()
-                DigestChallenge.parse(auth)?.let { challenge = it; basicOnly = false }
+                DigestChallenge.parse(auth)?.let {
+                    challenge = it
+                    basicOnly = false
+                }
                     ?: run { if (auth?.startsWith("Basic", ignoreCase = true) == true) basicOnly = true }
             }
         } finally {
@@ -101,12 +105,20 @@ class CameraHttp(
             if (code != 401) throw IOException("HTTP $code from $path")
             val next = DigestChallenge.parse(wwwAuth)
             when {
-                next != null -> { challenge = next; basicOnly = false }
+                next != null -> {
+                    challenge = next
+                    basicOnly = false
+                }
                 wwwAuth?.startsWith("Basic", ignoreCase = true) == true && !basicOnly -> basicOnly = true
                 else -> throw AuthException("The camera didn't accept the username or password")
             }
             // A second 401 straight after a fresh challenge means the password is wrong.
-            if (attempt >= 1 && next != null && !next.isStale(wwwAuth)) throw AuthException("The camera didn't accept the username or password")
+            if (attempt >= 1 &&
+                next != null &&
+                !next.isStale(wwwAuth)
+            ) {
+                throw AuthException("The camera didn't accept the username or password")
+            }
         }
         throw AuthException("The camera didn't accept the username or password")
     }
@@ -118,8 +130,12 @@ class CameraHttp(
             socket.connect(InetSocketAddress(host, port), 8_000)
             socket.tcpNoDelay = true
             val auth = authHeader("POST", path)?.let { "Authorization: $it\r\n" }.orEmpty()
-            socket.getOutputStream().write(("POST $path HTTP/1.1\r\nHost: $host:$port\r\n$auth" +
-                "Content-Type: $contentType\r\nContent-Length: $length\r\n\r\n").toByteArray())
+            socket.getOutputStream().write(
+                (
+                    "POST $path HTTP/1.1\r\nHost: $host:$port\r\n$auth" +
+                        "Content-Type: $contentType\r\nContent-Length: $length\r\n\r\n"
+                    ).toByteArray()
+            )
             return socket
         } catch (e: IOException) {
             socket.close()

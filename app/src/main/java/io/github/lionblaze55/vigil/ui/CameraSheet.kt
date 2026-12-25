@@ -27,8 +27,12 @@ import io.github.lionblaze55.vigil.data.ViewRatio
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CameraSheet(
-    cam: CameraConfig, controls: CameraControls, onDismiss: () -> Unit, onEdit: () -> Unit,
-    save: ((CameraConfig) -> CameraConfig) -> Unit, player: LivePlayer,
+    cam: CameraConfig,
+    controls: CameraControls,
+    onDismiss: () -> Unit,
+    onEdit: () -> Unit,
+    save: ((CameraConfig) -> CameraConfig) -> Unit,
+    player: LivePlayer
 ) {
     val caps = controls.driver.caps
     val night by controls.night.collectAsState()
@@ -38,14 +42,24 @@ fun CameraSheet(
             Text(cam.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 18.dp))
             if (cam.model.isNotBlank()) Text(cam.model, color = TextDim, modifier = Modifier.padding(horizontal = 18.dp))
             Spacer(Modifier.height(8.dp))
-            if (cam.hasSubStream) ChoiceRow("Live picture", null, cam.liveQuality, StreamQuality.entries, { it.label }) { q ->
-                save { it.copy(liveQuality = q) }
-                player.play(cam.copy(liveQuality = q), listen = player.listenOnly)
+            if (cam.hasSubStream) {
+                ChoiceRow("Live picture", null, cam.liveQuality, StreamQuality.entries, { it.label }) { q ->
+                    save { it.copy(liveQuality = q) }
+                    player.play(cam.copy(liveQuality = q), listen = player.listenOnly)
+                }
             }
             ChoiceRow("Fit", null, cam.fit, VideoFit.entries, { it.label }) { f -> save { it.copy(fit = f) } }
             ChoiceRow("Shape", null, cam.ratio, ViewRatio.entries, { it.label }) { r -> save { it.copy(ratio = r) } }
-            if (caps.nightVision) ChoiceRow("Night vision", night?.label ?: "…", night ?: NightMode.AUTO, NightMode.entries, { it.label }, controls::setNight)
-            if (caps.privacyMode) SwitchRow("Privacy mode", "Turns the lens away and stops the picture", privacy == true) { controls.setPrivacy(it) }
+            if (caps.nightVision) {
+                ChoiceRow("Night vision", night?.label ?: "…", night ?: NightMode.AUTO, NightMode.entries, {
+                    it.label
+                }, controls::setNight)
+            }
+            if (caps.privacyMode) {
+                SwitchRow("Privacy mode", "Turns the lens away and stops the picture", privacy == true) {
+                    controls.setPrivacy(it)
+                }
+            }
             if (caps.talk) {
                 val test by controls.speakerTest.collectAsState()
                 Row2("Test the camera's speaker", test ?: "Plays three beeps through the camera", onClick = controls::testSpeaker)

@@ -16,14 +16,7 @@ fun SwitchRow(title: String, summary: String?, setting: Setting<Boolean>) {
 
 /** A slider for a whole number. [format] turns the value into the text shown, like "60 min". */
 @Composable
-fun SliderRow(
-    title: String,
-    summary: String?,
-    setting: Setting<Int>,
-    range: IntRange,
-    step: Int = 1,
-    format: (Int) -> String = { "$it" },
-) {
+fun SliderRow(title: String, summary: String?, setting: Setting<Int>, range: IntRange, step: Int = 1, format: (Int) -> String = { "$it" }) {
     val value by setting.asState()
     SliderRow(title, summary, value, range, step, format, setting::set)
 }

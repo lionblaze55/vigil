@@ -38,7 +38,7 @@ fun VideoStage(
     onTouch: () -> Unit,
     onTap: () -> Unit,
     onTexture: (TextureView) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
         // The picture's real shape comes from the stream; a forced shape only changes the window.
@@ -62,10 +62,10 @@ fun VideoStage(
                         onDoubleTap = {
                             view.set(if (view.zoomed) 1f else 2.5f, Offset.Zero)
                             touchNow()
-                        },
+                        }
                     )
                 },
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             val (width, height) = with(LocalDensity.current) { box.size.first.toDp() to box.size.second.toDp() }
             val picture = Modifier.requiredSize(width, height).graphicsLayer {
@@ -97,6 +97,6 @@ private fun VideoSurface(player: LivePlayer, onTexture: (TextureView) -> Unit, m
             }
         },
         modifier = modifier,
-        onRelease = { player.detach(it) },
+        onRelease = { player.detach(it) }
     )
 }

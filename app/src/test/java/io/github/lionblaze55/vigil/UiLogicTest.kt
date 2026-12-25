@@ -20,14 +20,15 @@ class UiLogicTest {
         // A 16:9 picture in a 4:3 window (400 x 300).
         assertEquals(400f to 225f, fitSize(400f, 300f, 16f / 9f, VideoFit.FIT))
         val (w, h) = fitSize(400f, 300f, 16f / 9f, VideoFit.FILL)
-        assertEquals(300f, h); assertEquals(533.3f, w, 0.1f)
+        assertEquals(300f, h)
+        assertEquals(533.3f, w, 0.1f)
         assertEquals(400f to 300f, fitSize(400f, 300f, 16f / 9f, VideoFit.STRETCH))
         // A 16:9 picture on a 20:9 landscape phone: bars left and right.
         assertEquals(1080f * 16 / 9 to 1080f, fitSize(2400f, 1080f, 16f / 9f, VideoFit.FIT))
     }
 
     @Test fun joystick() {
-        assertEquals(PtzDir.UP, directionOf(Offset(0f, -10f)))   // screen y grows downwards
+        assertEquals(PtzDir.UP, directionOf(Offset(0f, -10f))) // screen y grows downwards
         assertEquals(PtzDir.RIGHT, directionOf(Offset(10f, 1f)))
         assertEquals(PtzDir.DOWN_LEFT, directionOf(Offset(-10f, 10f)))
         assertEquals(PtzDir.UP_RIGHT, directionOf(Offset(8f, -9f)))
@@ -40,7 +41,11 @@ class UiLogicTest {
     }
 
     @Test fun updaterNotes() {
-        val body = "- Live view redesign. Bigger talk button and a dock\n  for the main controls.\n- **Faster** reconnects.\n\n**Install:** download `Vigil.apk`"
-        assertEquals("• Live view redesign. Bigger talk button and a dock for the main controls.\n• Faster reconnects.", AppUpdater.cleanNotes(body))
+        val body = "- Live view redesign. Bigger talk button and a dock\n  for the main controls.\n" +
+            "- **Faster** reconnects.\n\n**Install:** download `Vigil.apk`"
+        assertEquals(
+            "• Live view redesign. Bigger talk button and a dock for the main controls.\n• Faster reconnects.",
+            AppUpdater.cleanNotes(body)
+        )
     }
 }

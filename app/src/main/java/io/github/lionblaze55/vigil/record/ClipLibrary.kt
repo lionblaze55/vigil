@@ -97,7 +97,8 @@ object ClipLibrary {
             for (c in left) {
                 if (bytes <= capBytes) break
                 if (c in newest) continue
-                doomed += c; bytes -= size(c)
+                doomed += c
+                bytes -= size(c)
             }
         }
         return doomed.toList()

@@ -54,7 +54,11 @@ fun ListeningView(name: String, modifier: Modifier = Modifier, level: Float? = n
                         val p = (phase + i / 3f) % 1f
                         drawCircle(Accent.copy(alpha = (1 - p) * 0.28f), r * (0.36f + p * 0.64f), center, style = Stroke(2.dp.toPx()))
                     }
-                    drawCircle(Accent.copy(alpha = 0.14f + lvl * 0.3f), r * 0.34f * (1f + lvl * 0.45f + 0.03f * sin(phase * 6.283f)), center)
+                    drawCircle(
+                        Accent.copy(alpha = 0.14f + lvl * 0.3f),
+                        r * 0.34f * (1f + lvl * 0.45f + 0.03f * sin(phase * 6.283f)),
+                        center
+                    )
                 }
                 Icon(Icons.Default.Headphones, null, tint = Accent, modifier = Modifier.size(ringBox * 0.2f))
             }

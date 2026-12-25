@@ -32,6 +32,7 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
     val error = MutableStateFlow<String?>(null)
     val night = MutableStateFlow<NightMode?>(null)
     val privacy = MutableStateFlow<Boolean?>(null)
+
     /** The speaker test's progress or result, null before the first test. */
     val speakerTest = MutableStateFlow<String?>(null)
 
@@ -44,11 +45,19 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
 
     fun zoom(tele: Boolean?) = run {
         // null = stop; stop both ways since we don't track which one is running.
-        if (tele == null) { driver.zoomStop(true); driver.zoomStop(false) } else driver.zoom(tele)
+        if (tele == null) {
+            driver.zoomStop(true)
+            driver.zoomStop(false)
+        } else {
+            driver.zoom(tele)
+        }
     }
 
     fun gotoPreset(n: Int) = run { driver.gotoPreset(n) }
-    fun savePreset(n: Int, done: () -> Unit) = run { driver.savePreset(n); withMain(done) }
+    fun savePreset(n: Int, done: () -> Unit) = run {
+        driver.savePreset(n)
+        withMain(done)
+    }
 
     /** Reads night vision and privacy mode so the camera sheet shows the real values. */
     fun loadCameraSettings() = run {
@@ -56,8 +65,14 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
         if (driver.caps.privacyMode) privacy.value = driver.privacy()
     }
 
-    fun setNight(m: NightMode) = run { driver.setNightMode(m); night.value = m }
-    fun setPrivacy(on: Boolean) = run { driver.setPrivacy(on); privacy.value = on }
+    fun setNight(m: NightMode) = run {
+        driver.setNightMode(m)
+        night.value = m
+    }
+    fun setPrivacy(on: Boolean) = run {
+        driver.setPrivacy(on)
+        privacy.value = on
+    }
 
     /** Plays three beeps through the camera and reports how they were sent. */
     fun testSpeaker() {

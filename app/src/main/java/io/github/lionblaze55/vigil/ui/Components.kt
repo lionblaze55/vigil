@@ -7,7 +7,6 @@ package io.github.lionblaze55.vigil.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -55,8 +54,12 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
 /** A section heading above a card, like "Recording". */
 @Composable
 fun SectionTitle(text: String) {
-    Text(text.uppercase(), color = TextDim, style = MaterialTheme.typography.labelMedium,
-        modifier = Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp))
+    Text(
+        text.uppercase(),
+        color = TextDim,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp)
+    )
 }
 
 /** A round icon button with an optional label under it. [active] fills it with [tint]. */
@@ -69,7 +72,7 @@ fun RoundButton(
     size: Dp = 56.dp,
     active: Boolean = false,
     tint: Color = Accent,
-    enabled: Boolean = true,
+    enabled: Boolean = true
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -77,10 +80,18 @@ fun RoundButton(
                 .background(if (active) tint else Surface2)
                 .border(1.dp, if (active) tint else Line, CircleShape)
                 .clickable(enabled = enabled, onClick = onClick),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
-            Icon(icon, label, tint = when { !enabled -> TextDim.copy(alpha = 0.4f); active -> OnAccent; else -> TextMain },
-                modifier = Modifier.size(size * 0.42f))
+            Icon(
+                icon,
+                label,
+                tint = when {
+                    !enabled -> TextDim.copy(alpha = 0.4f)
+                    active -> OnAccent
+                    else -> TextMain
+                },
+                modifier = Modifier.size(size * 0.42f)
+            )
         }
         if (label != null) {
             Spacer(Modifier.height(6.dp))
@@ -95,9 +106,12 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier, dot: Boolean
     Row(
         modifier.clip(CircleShape).background(if (filled) color.copy(alpha = 0.18f) else Color.Black.copy(alpha = 0.55f))
             .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        if (dot) { Box(Modifier.size(7.dp).clip(CircleShape).background(color)); Spacer(Modifier.width(6.dp)) }
+        if (dot) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(color))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(text, color = if (filled) color else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
     }
 }
@@ -110,21 +124,33 @@ fun Row2(title: String, summary: String? = null, onClick: (() -> Unit)? = null, 
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, color = TextMain, style = MaterialTheme.typography.bodyLarge)
             if (summary != null) Text(summary, color = TextDim, style = MaterialTheme.typography.bodyMedium)
         }
-        if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
+        if (trailing != null) {
+            Spacer(Modifier.width(12.dp))
+            trailing()
+        }
     }
 }
 
 @Composable
 fun SwitchRow(title: String, summary: String?, checked: Boolean, onChange: (Boolean) -> Unit) =
     Row2(title, summary, onClick = { onChange(!checked) }) {
-        Switch(checked, onChange, colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = OnAccent,
-            uncheckedTrackColor = Surface2, uncheckedBorderColor = Line, uncheckedThumbColor = TextDim))
+        Switch(
+            checked,
+            onChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = Accent,
+                checkedThumbColor = OnAccent,
+                uncheckedTrackColor = Surface2,
+                uncheckedBorderColor = Line,
+                uncheckedThumbColor = TextDim
+            )
+        )
     }
 
 /**
@@ -132,7 +158,15 @@ fun SwitchRow(title: String, summary: String?, checked: Boolean, onChange: (Bool
  * "60 min". The value is saved when you let go, not on every step.
  */
 @Composable
-fun SliderRow(title: String, summary: String?, value: Int, range: IntRange, step: Int = 1, format: (Int) -> String, onChange: (Int) -> Unit) {
+fun SliderRow(
+    title: String,
+    summary: String?,
+    value: Int,
+    range: IntRange,
+    step: Int = 1,
+    format: (Int) -> String,
+    onChange: (Int) -> Unit
+) {
     var live by remember(value) { mutableFloatStateOf(value.toFloat()) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -141,10 +175,11 @@ fun SliderRow(title: String, summary: String?, value: Int, range: IntRange, step
         }
         if (summary != null) Text(summary, color = TextDim, style = MaterialTheme.typography.bodyMedium)
         Slider(
-            value = live, onValueChange = { live = it },
+            value = live,
+            onValueChange = { live = it },
             onValueChangeFinished = { onChange(snap(live, range, step)) },
             valueRange = range.first.toFloat()..range.last.toFloat(),
-            colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Surface2),
+            colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Surface2)
         )
     }
 }
@@ -160,7 +195,21 @@ fun <T> ChoiceRow(title: String, summary: String?, current: T, options: List<T>,
         Row2(title, summary ?: label(current), onClick = { open = true })
         DropdownMenu(open, { open = false }, Modifier.background(Surface2)) {
             options.forEach { o ->
-                DropdownMenuItem(text = { Text(label(o), color = if (o == current) Accent else TextMain) }, onClick = { open = false; onChange(o) })
+                DropdownMenuItem(text = {
+                    Text(
+                        label(o),
+                        color = if (o ==
+                            current
+                        ) {
+                            Accent
+                        } else {
+                            TextMain
+                        }
+                    )
+                }, onClick = {
+                    open = false
+                    onChange(o)
+                })
             }
         }
     }

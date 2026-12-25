@@ -3,7 +3,9 @@ package io.github.lionblaze55.vigil
 
 import android.content.SharedPreferences
 
-class FakePrefs(vararg saved: Pair<String, Any>) : SharedPreferences, SharedPreferences.Editor {
+class FakePrefs(vararg saved: Pair<String, Any>) :
+    SharedPreferences,
+    SharedPreferences.Editor {
     val values = mutableMapOf(*saved)
 
     override fun getAll(): Map<String, *> = values

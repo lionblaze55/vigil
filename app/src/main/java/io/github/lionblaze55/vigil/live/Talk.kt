@@ -41,11 +41,7 @@ private const val CHUNK_MS = 40
  * One talk session. [start] opens the connection and the mic on a background thread; [stop] ends
  * both. [onError] is called (on that thread) if the camera can't be reached or the mic is blocked.
  */
-class TalkSession(
-    private val driver: CameraDriver,
-    private val gain: Float,
-    private val onError: (Throwable) -> Unit,
-) {
+class TalkSession(private val driver: CameraDriver, private val gain: Float, private val onError: (Throwable) -> Unit) {
     @Volatile private var running = false
     private val _level = MutableStateFlow(0f)
     private val _ready = MutableStateFlow(false)
@@ -100,7 +96,9 @@ class TalkSession(
                     _ready.value = true
                     // About once a second, check that Android isn't feeding us silence.
                     if (++sent % 25 == 5 && isSilenced(rec)) {
-                        throw IOException("Android is blocking the microphone. Check the mic switch in quick settings, or another app using it")
+                        throw IOException(
+                            "Android is blocking the microphone. Check the mic switch in quick settings, or another app using it"
+                        )
                     }
                 }
             } finally {
@@ -108,7 +106,12 @@ class TalkSession(
                 rec.release()
             }
             // A moment of silence before hanging up, so the camera plays your last word.
-            runCatching { repeat(8) { sink.write(ShortArray(chunk), chunk); Thread.sleep(CHUNK_MS.toLong()) } }
+            runCatching {
+                repeat(8) {
+                    sink.write(ShortArray(chunk), chunk)
+                    Thread.sleep(CHUNK_MS.toLong())
+                }
+            }
         } finally {
             runCatching { sink.close() }
         }
@@ -119,7 +122,10 @@ class TalkSession(
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         for (source in intArrayOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.MIC)) {
             val rec = AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, chunk * 8))
-            if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); continue }
+            if (rec.state != AudioRecord.STATE_INITIALIZED) {
+                rec.release()
+                continue
+            }
             if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(rec.audioSessionId)?.enabled = true
             if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(rec.audioSessionId)?.enabled = true
             return rec
@@ -138,8 +144,7 @@ class TalkSession(
         return peak
     }
 
-    private fun isSilenced(rec: AudioRecord) =
-        Build.VERSION.SDK_INT >= 29 && rec.activeRecordingConfiguration?.isClientSilenced == true
+    private fun isSilenced(rec: AudioRecord) = Build.VERSION.SDK_INT >= 29 && rec.activeRecordingConfiguration?.isClientSilenced == true
 }
 
 /**

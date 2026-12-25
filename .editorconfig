@@ -13,3 +13,5 @@ max_line_length = 140
 ktlint_code_style = android_studio
 # Compose functions are named like the things they draw: LiveScreen, not liveScreen.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# File names say what's in the file (DigestAuth.kt), not always the one class in it.
+ktlint_standard_filename = disabled

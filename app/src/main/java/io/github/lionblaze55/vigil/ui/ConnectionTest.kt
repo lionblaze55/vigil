@@ -10,10 +10,10 @@ import io.github.lionblaze55.vigil.data.CameraConfig
 import io.github.lionblaze55.vigil.log.AppLog
 import io.github.lionblaze55.vigil.net.AuthException
 import io.github.lionblaze55.vigil.record.RtspClient
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.net.ConnectException
 import java.net.SocketTimeoutException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** What the Test button found. */
 sealed interface TestResult {
@@ -43,7 +43,7 @@ suspend fun testConnection(cam: CameraConfig): TestResult = withContext(Dispatch
                     "No answer from ${cam.controlHost}. Check the address and that your phone is on the same network."
                 is ConnectException -> "Couldn't connect to ${cam.controlHost}. Check the address and ports."
                 else -> e.message ?: "Couldn't connect"
-            },
+            }
         )
     }
 }

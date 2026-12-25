@@ -12,6 +12,7 @@
 package io.github.lionblaze55.vigil.record
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -42,6 +43,7 @@ import kotlinx.coroutines.launch
 
 class RecorderService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     /** Running recorders: camera id to the settings they started with and their job. */
     private val jobs = mutableMapOf<String, Pair<CameraConfig, Job>>()
     private var wake: PowerManager.WakeLock? = null
@@ -57,27 +59,41 @@ class RecorderService : Service() {
         AppLog.i("Recorder", "service started")
         ClipLibrary.cleanParts(this)
         wake = (getSystemService(POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Vigil:recorder").apply { setReferenceCounted(false); acquire() }
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Vigil:recorder").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
         @Suppress("DEPRECATION") // WIFI_MODE_FULL_HIGH_PERF is deprecated on 34+, where LOW_LATENCY is used.
         val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
         wifi = (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
-            .createWifiLock(mode, "Vigil:recorder").apply { setReferenceCounted(false); acquire() }
+            .createWifiLock(mode, "Vigil:recorder").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
 
         // Start and stop recorders as cameras are switched on and off. A change to the recording
         // settings restarts them all, so new pre-roll, quality etc. apply straight away.
         scope.launch {
             var lastRec: List<Any>? = null
-            combine(app.cameras.cameras.map { list -> list.filter { it.recording && it.isComplete } }, app.settings.rec.changes()) { a, b -> a to b }
+            combine(app.cameras.cameras.map { list -> list.filter { it.recording && it.isComplete } }, app.settings.rec.changes()) { a, b ->
+                a to
+                    b
+            }
                 .distinctUntilChanged()
                 .collect { (wanted, rec) ->
-                    if (rec != lastRec) { jobs.values.forEach { it.second.cancel() }; jobs.clear(); lastRec = rec }
+                    if (rec != lastRec) {
+                        jobs.values.forEach { it.second.cancel() }
+                        jobs.clear()
+                        lastRec = rec
+                    }
                     val ids = wanted.map { it.id }.toSet()
                     (jobs.keys - ids).forEach { jobs.remove(it)?.second?.cancel() }
                     for (cam in wanted) {
                         // Unchanged cameras keep running; a changed one (new address, password) restarts.
                         if (jobs[cam.id]?.first == cam.recorderKey()) continue
                         jobs[cam.id]?.second?.cancel()
-                        jobs[cam.id] = cam.recorderKey() to scope.launch { CameraRecorder(this@RecorderService, cam, app.settings.rec).run() }
+                        jobs[cam.id] =
+                            cam.recorderKey() to scope.launch { CameraRecorder(this@RecorderService, cam, app.settings.rec).run() }
                     }
                     if (wanted.isEmpty()) stopSelf()
                 }
@@ -86,7 +102,7 @@ class RecorderService : Service() {
         scope.launch {
             combine(app.cameras.cameras, RecorderState.all) { cams, st -> cams.filter { it.recording } to st }
                 .collect { (cams, st) ->
-                    ContextCompat.getSystemService(this@RecorderService, android.app.NotificationManager::class.java)
+                    ContextCompat.getSystemService(this@RecorderService, NotificationManager::class.java)
                         ?.notify(NOTIFICATION_ID, notification(cams.map { it.id to it.name }, st))
                 }
         }
@@ -121,9 +137,18 @@ class RecorderService : Service() {
             cams.size == 1 -> "Watching ${cams[0].second} for motion"
             else -> "Watching ${cams.size} cameras for motion"
         }
-        val text = if (failing.isNotEmpty()) "Can't reach " + failing.joinToString() + ". Retrying." else "Clips loop to your set length. Tap to open Vigil."
+        val text = if (failing.isNotEmpty()) {
+            "Can't reach ${failing.joinToString()}. Retrying."
+        } else {
+            "Clips loop to your set length. Tap to open Vigil."
+        }
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val stop = PendingIntent.getService(this, 1, Intent(this, RecorderService::class.java).setAction(ACTION_STOP_ALL), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, RecorderService::class.java).setAction(ACTION_STOP_ALL),
+            PendingIntent.FLAG_IMMUTABLE
+        )
         return NotificationCompat.Builder(this, VigilApp.CHANNEL_RECORDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)

@@ -17,6 +17,7 @@ package io.github.lionblaze55.vigil.live
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
@@ -56,13 +57,17 @@ import kotlinx.coroutines.flow.StateFlow
 /** Live state shared between the service and the screens (same process, so a plain object works). */
 object LiveState {
     val status = MutableStateFlow(LiveStatus.IDLE)
+
     /** The last connection error, shown under the status while reconnecting. */
     val error = MutableStateFlow<String?>(null)
+
     /** Sound level from the camera, 0..1, smoothed. Drives the listening meter. */
     private val _level = MutableStateFlow(0f)
     val level: StateFlow<Float> = _level
 
-    internal fun setLevel(v: Float) { _level.value = v }
+    internal fun setLevel(v: Float) {
+        _level.value = v
+    }
 
     /**
      * The service's ExoPlayer, while the service exists. The live screen hands its video surface
@@ -135,21 +140,32 @@ class LiveService : MediaSessionService() {
             }
         })
 
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE
+        )
         LiveState.player.value = player
         session = MediaSession.Builder(this, player)
             .setSessionActivity(open)
             .setCallback(object : MediaSession.Callback {
                 // Media items arrive from the controller without their URI (Media3 strips it for
                 // safety). We put the RTSP address in requestMetadata.mediaUri and restore it here.
-                override fun onAddMediaItems(s: MediaSession, c: MediaSession.ControllerInfo, items: MutableList<MediaItem>): ListenableFuture<MutableList<MediaItem>> =
+                override fun onAddMediaItems(
+                    s: MediaSession,
+                    c: MediaSession.ControllerInfo,
+                    items: MutableList<MediaItem>
+                ): ListenableFuture<MutableList<MediaItem>> =
                     Futures.immediateFuture(items.map { it.buildUpon().setUri(it.requestMetadata.mediaUri).build() }.toMutableList())
             })
             .build()
-        setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this)
-            .setChannelId(VigilApp.CHANNEL_LIVE).setChannelName(R.string.app_name).build()
-            .apply { setSmallIcon(R.drawable.ic_notification) })
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this)
+                .setChannelId(VigilApp.CHANNEL_LIVE).setChannelName(R.string.app_name).build()
+                .apply { setSmallIcon(R.drawable.ic_notification) }
+        )
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -157,7 +173,10 @@ class LiveService : MediaSessionService() {
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         LiveState.player.value = null
-        session?.run { player.release(); release() }
+        session?.run {
+            player.release()
+            release()
+        }
         session = null
         LiveState.status.value = LiveStatus.IDLE
         LiveState.setLevel(0f)
@@ -185,7 +204,7 @@ class LiveService : MediaSessionService() {
         fun cameraItem(id: String, name: String, url: String): MediaItem = MediaItem.Builder()
             .setMediaId(id)
             .setUri(url)
-            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(android.net.Uri.parse(url)).build())
+            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(url)).build())
             .setMediaMetadata(MediaMetadata.Builder().setTitle(name).setArtist("Vigil · live").setIsPlayable(true).build())
             .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(500).build())
             .build()
@@ -236,7 +255,11 @@ private object LevelMeter : TeeAudioProcessor.AudioBufferSink {
         val b = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         var sum = 0.0
         var n = 0
-        while (b.remaining() >= 2) { val s = b.short / 32768.0; sum += s * s; n++ }
+        while (b.remaining() >= 2) {
+            val s = b.short / 32768.0
+            sum += s * s
+            n++
+        }
         // Map RMS to 0..1 on a gentle curve, so quiet rooms still move the meter a little.
         val rms = sqrt(sum / n).toFloat()
         val v = (sqrt(rms) * 1.6f).coerceIn(0f, 1f)

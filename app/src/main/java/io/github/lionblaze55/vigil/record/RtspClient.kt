@@ -39,7 +39,7 @@ data class SdpFormat(
     val clockRate: Int,
     val channels: Int,
     /** a=fmtp parameters, keys lower case. */
-    val fmtp: Map<String, String>,
+    val fmtp: Map<String, String>
 )
 
 /** One track from the SDP. The codec properties are those of its first (preferred) format. */
@@ -50,7 +50,7 @@ data class SdpTrack(
     /** a=control: the track's URL, absolute or relative to the base. */
     val control: String,
     /** "recvonly" from the camera to us (the default), "sendonly" for the camera's speaker. */
-    val direction: String,
+    val direction: String
 ) {
     val payloadType get() = formats[0].payloadType
     val codec get() = formats[0].codec
@@ -79,10 +79,21 @@ object Sdp {
             val pt = id.toIntOrNull() ?: return@mapNotNull null
             // a=rtpmap:96 H264/90000   or   a=rtpmap:97 MPEG4-GENERIC/16000/1
             // Payload types 0 and 8 are fixed by the RTP standard and may come without one.
-            val map = (rtpmap[id] ?: when (pt) { 0 -> "PCMU/8000"; 8 -> "PCMA/8000"; else -> "" }).split('/')
-            SdpFormat(pt, map[0].uppercase(), map.getOrNull(1)?.toIntOrNull() ?: 90000, map.getOrNull(2)?.toIntOrNull() ?: 1,
+            val map = (
+                rtpmap[id] ?: when (pt) {
+                    0 -> "PCMU/8000"
+                    8 -> "PCMA/8000"
+                    else -> ""
+                }
+                ).split('/')
+            SdpFormat(
+                pt,
+                map[0].uppercase(),
+                map.getOrNull(1)?.toIntOrNull() ?: 90000,
+                map.getOrNull(2)?.toIntOrNull() ?: 1,
                 fmtp[id].orEmpty().split(';').map { it.trim() }.filter { '=' in it }
-                    .associate { it.substringBefore('=').lowercase() to it.substringAfter('=') })
+                    .associate { it.substringBefore('=').lowercase() to it.substringAfter('=') }
+            )
         }
         if (formats.isEmpty()) return null
         val direction = listOf("sendonly", "sendrecv", "inactive").firstOrNull { "a=$it" in lines } ?: "recvonly"
@@ -101,13 +112,16 @@ class RtspClient(
     url: String,
     private val timeoutMs: Int = 10_000,
     /** Ask for the camera's speaker track too (ONVIF "backchannel"), for two-way talk. */
-    private val backchannel: Boolean = false,
+    private val backchannel: Boolean = false
 ) : Closeable {
     private val uri = URI(url)
     private val user = uri.rawUserInfo?.substringBefore(':')?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
     private val pass = uri.rawUserInfo?.substringAfter(':', "")?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
+
     /** The URL without the login, which is what goes in requests. */
-    private val cleanUrl = "rtsp://${uri.host}:${if (uri.port > 0) uri.port else 554}${uri.rawPath ?: "/"}${uri.rawQuery?.let { "?$it" } ?: ""}"
+    private val cleanUrl = "rtsp://${uri.host}:${if (uri.port > 0) uri.port else 554}${uri.rawPath ?: "/"}${uri.rawQuery?.let {
+        "?$it"
+    } ?: ""}"
     private val socket = Socket()
     private lateinit var input: DataInputStream
     private lateinit var output: OutputStream
@@ -116,6 +130,7 @@ class RtspClient(
     private var challenge: DigestChallenge? = null
     private var basic = false
     private var baseUrl = cleanUrl
+
     /** Seconds the camera keeps the session without a keep-alive (from the Session header). */
     var sessionTimeoutSec = 60
         private set
@@ -220,8 +235,14 @@ class RtspClient(
             if (r.status == 401 && user != null) {
                 val www = r.headers["www-authenticate"]
                 val c = DigestChallenge.parse(www)
-                if (c != null && challenge == null) { challenge = c; return@repeat }
-                if (c == null && www?.startsWith("Basic", true) == true && !basic) { basic = true; return@repeat }
+                if (c != null && challenge == null) {
+                    challenge = c
+                    return@repeat
+                }
+                if (c == null && www?.startsWith("Basic", true) == true && !basic) {
+                    basic = true
+                    return@repeat
+                }
                 throw AuthException("The camera didn't accept the username or password")
             }
             if (r.status !in 200..299) throw IOException("$method failed: RTSP ${r.status}")
@@ -237,8 +258,12 @@ class RtspClient(
         if (backchannel) sb.append("Require: www.onvif.org/ver20/backchannel\r\n")
         if (user != null) {
             when {
-                basic -> sb.append("Authorization: Basic ").append(Base64.getEncoder().encodeToString("$user:$pass".toByteArray())).append("\r\n")
-                challenge != null -> sb.append("Authorization: ").append(challenge!!.authorization(user, pass.orEmpty(), method, url)).append("\r\n")
+                basic -> sb.append(
+                    "Authorization: Basic "
+                ).append(Base64.getEncoder().encodeToString("$user:$pass".toByteArray())).append("\r\n")
+                challenge != null -> sb.append(
+                    "Authorization: "
+                ).append(challenge!!.authorization(user, pass.orEmpty(), method, url)).append("\r\n")
             }
         }
         sb.append("\r\n")
@@ -251,13 +276,20 @@ class RtspClient(
         var first: Int
         while (true) {
             first = input.readUnsignedByte()
-            if (first == '$'.code) { input.readUnsignedByte(); input.skipBytes(input.readUnsignedShort()); continue }
+            if (first == '$'.code) {
+                input.readUnsignedByte()
+                input.skipBytes(input.readUnsignedShort())
+                continue
+            }
             if (first == 'R'.code) break
         }
         val head = readHeaderBlock("R")
         val lines = head.split("\r\n")
         val status = lines.first().split(' ').getOrNull(1)?.toIntOrNull() ?: 0
-        val headers = lines.drop(1).filter { ':' in it }.associate { it.substringBefore(':').trim().lowercase() to it.substringAfter(':').trim() }
+        val headers = lines.drop(1).filter { ':' in it }.associate {
+            it.substringBefore(':').trim().lowercase() to
+                it.substringAfter(':').trim()
+        }
         val len = headers["content-length"]?.toIntOrNull() ?: 0
         val body = if (len > 0) ByteArray(len).also { input.readFully(it) }.toString(Charsets.UTF_8) else ""
         return Response(status, headers, body)

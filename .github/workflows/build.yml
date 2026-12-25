@@ -1,4 +1,4 @@
-# Builds the app and runs the unit tests on every push and pull request, and keeps the debug APK
+# Checks the code style, builds the app and runs the unit tests on every push and pull request, and keeps the debug APK
 # as a downloadable artifact.
 name: Build
 
@@ -26,7 +26,7 @@ jobs:
       - name: Build and test
         run: |
           set -o pipefail
-          ./gradlew --no-daemon assembleDebug testDebugUnitTest 2>&1 | tee /tmp/build.log
+          ./gradlew --no-daemon styleCheck assembleDebug testDebugUnitTest 2>&1 | tee /tmp/build.log
       - name: Publish the log to the ci-logs branch
         if: failure() && github.event_name != 'pull_request'
         run: |

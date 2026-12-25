@@ -36,6 +36,7 @@ import io.github.lionblaze55.vigil.ui.rememberLivePlayer
 sealed interface Screen {
     data object Home : Screen
     data class Live(val cameraId: String) : Screen
+
     /** Add (null id) or edit a camera. */
     data class Edit(val cameraId: String?) : Screen
     data object Clips : Screen
@@ -61,23 +62,37 @@ class MainActivity : ComponentActivity() {
             VigilTheme {
                 // Watching opens the live screen; listening starts the sound and stays on the camera
                 // list, where the Listening bar shows it.
-                val stack = remember { mutableStateListOf<Screen>(Screen.Home).apply { if (start != null && !listenAtStart) add(Screen.Live(start.id)) } }
+                val stack = remember {
+                    mutableStateListOf<Screen>(Screen.Home).apply {
+                        if (start != null &&
+                            !listenAtStart
+                        ) {
+                            add(Screen.Live(start.id))
+                        }
+                    }
+                }
                 val player = rememberLivePlayer()
                 // Listening as the start mode: begin in sound only for the default camera.
                 LaunchedEffect(Unit) {
                     if (listenAtStart) player.play(start!!, listen = true)
                 }
                 val cams by app.cameras.cameras.collectAsState()
-                fun go(s: Screen) { stack += s }
-                fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) else finish() }
+                fun go(s: Screen) {
+                    stack += s
+                }
+                fun back() {
+                    if (stack.size > 1) stack.removeAt(stack.lastIndex) else finish()
+                }
                 BackHandler(stack.size > 1) { back() }
 
                 when (val s = stack.last()) {
-                    Screen.Home -> HomeScreen(player,
+                    Screen.Home -> HomeScreen(
+                        player,
                         onOpen = { go(Screen.Live(it.id)) },
                         onEdit = { go(Screen.Edit(it?.id)) },
                         onClips = { go(Screen.Clips) },
-                        onSettings = { go(Screen.Settings) })
+                        onSettings = { go(Screen.Settings) }
+                    )
                     is Screen.Live -> cams.firstOrNull { it.id == s.cameraId }?.let { cam ->
                         LiveScreen(cam, player, pip, onBack = ::back, onEdit = { go(Screen.Edit(cam.id)) })
                     } ?: LaunchedEffect(s) { back() } // camera was removed

@@ -82,10 +82,15 @@ fun UpdateDialog(r: AppUpdater.Release, showNever: Boolean, onDismiss: () -> Uni
     var error by remember { mutableStateOf<String?>(null) }
     Dialog(onDismissRequest = { if (!downloading) onDismiss() }, properties = DialogProperties(dismissOnClickOutside = !downloading)) {
         UpdateCard(r, AppUpdater.installedVersion(ctx), showNever, downloading, progress, error, onDismiss, onNever) {
-            downloading = true; error = null; progress = 0f
+            downloading = true
+            error = null
+            progress = 0f
             scope.launch {
                 runCatching { AppUpdater.download(ctx, r) { progress = it } }
-                    .onSuccess { AppUpdater.install(ctx, it); onDismiss() }
+                    .onSuccess {
+                        AppUpdater.install(ctx, it)
+                        onDismiss()
+                    }
                     .onFailure {
                         AppLog.w("Updater", "download failed", it)
                         error = "Couldn't download the update. Check your connection and try again."
@@ -99,12 +104,19 @@ fun UpdateDialog(r: AppUpdater.Release, showNever: Boolean, onDismiss: () -> Uni
 /** What the popup shows. Kept separate from the dialog window so tests can draw it. */
 @Composable
 fun UpdateCard(
-    r: AppUpdater.Release, installed: String, showNever: Boolean, downloading: Boolean, progress: Float, error: String?,
-    onDismiss: () -> Unit, onNever: () -> Unit, onUpdate: () -> Unit,
+    r: AppUpdater.Release,
+    installed: String,
+    showNever: Boolean,
+    downloading: Boolean,
+    progress: Float,
+    error: String?,
+    onDismiss: () -> Unit,
+    onNever: () -> Unit,
+    onUpdate: () -> Unit
 ) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Surface1).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Update available", color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Medium)
         Text("Vigil ${r.version} is ready. You have $installed.", color = TextDim, fontSize = 15.sp)
@@ -124,7 +136,7 @@ fun UpdateCard(
             Button(
                 onClick = onUpdate,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)
             ) { Text(if (error != null) "Try again" else "Update", fontSize = 16.sp) }
             Row(Modifier.fillMaxWidth()) {
                 if (showNever) TextButton(onClick = onNever) { Text("Don't show again", color = TextDim) }
