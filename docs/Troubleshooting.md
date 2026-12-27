@@ -49,9 +49,14 @@ Wi-Fi. If the camera is on Wi-Fi, the light stream helps a lot.
 
 ## Listening stops with the screen off
 
+- Update Vigil. Up to 0.1.6 it could stop for good after a short dropout, usually overnight. 0.1.7
+  reconnects.
 - Give Vigil unrestricted battery use: Settings › Recording › Run without battery limits.
 - Some phone makers (Samsung, Xiaomi, OnePlus, Huawei) also have their own app sleeping lists.
   Take Vigil off them. [dontkillmyapp.com](https://dontkillmyapp.com) has steps for each phone.
+- If it still stops, tap **Settings › Share log** when you notice it. The log says when the sound was
+  lost, what Vigil tried, and whether the phone closed the app. Then
+  [report it](#reporting-a-problem).
 
 ## Talk doesn't work
 

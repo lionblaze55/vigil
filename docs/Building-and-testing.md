@@ -45,6 +45,17 @@ those files should report 75 frames at 1280 × 720.
 [ktlint](https://pinterest.github.io/ktlint/) does the checking, with its few settings in
 `.editorconfig`. Android Studio reads the same file.
 
+## Testing live playback
+
+`LiveServiceTest` plays a fake camera with the real service and player, and checks that sound comes
+back after the camera goes quiet, disappears, or restarts its clock. It takes about two minutes:
+
+```
+./gradlew testDebugUnitTest -Pscreens --tests '*LiveServiceTest*'
+```
+
+The Screenshots job on GitHub runs it on every push that changes the app.
+
 ## Screenshot tests
 
 `app/src/screens/` renders each screen with Robolectric into `app/build/screens/*.png`, with

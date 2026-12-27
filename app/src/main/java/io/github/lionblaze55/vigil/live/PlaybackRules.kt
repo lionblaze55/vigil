@@ -28,13 +28,32 @@ object PlaybackRules {
     /** Wait before reconnect number [attempt] (0 for the first): 1, 2, 4, 8, then 15 seconds. */
     fun reconnectDelayMs(attempt: Int): Long = (1_000L shl attempt.coerceIn(0, 4)).coerceAtMost(15_000L)
 
-    /** The status to show once the player is in [phase]. [failed] is true while it holds an error. */
-    fun statusAfter(phase: PlayerPhase, failed: Boolean, now: LiveStatus): LiveStatus = when (phase) {
-        PlayerPhase.PLAYING -> LiveStatus.LIVE
-        // A retry buffers too. Keep saying "reconnecting" until it works.
-        PlayerPhase.BUFFERING -> if (now == LiveStatus.RECONNECTING) now else LiveStatus.CONNECTING
-        // A failed player stops as well, but the error handler is about to retry.
-        PlayerPhase.STOPPED -> if (failed) now else LiveStatus.IDLE
+    /** How long a stream may stay connecting before it's started over. */
+    const val CONNECTING_TOO_LONG_MS = 20_000L
+
+    /** How often to check that a playing stream really makes sound, and how long is too long. */
+    const val SOUND_CHECK_MS = 10_000L
+    const val SILENT_AFTER_MS = 15_000L
+
+    /** How long to wait before starting a stream you want over, or null if it's fine as it is. */
+    fun restartAfterMs(phase: PlayerPhase, attempt: Int): Long? = when (phase) {
+        PlayerPhase.PLAYING -> null
+        PlayerPhase.BUFFERING -> CONNECTING_TOO_LONG_MS
+        PlayerPhase.STOPPED -> reconnectDelayMs(attempt)
+    }
+
+    /**
+     * True if a stream that made sound before ([heardSound]) has gone [sinceMs] without any. A
+     * camera without a microphone never makes any, and that's fine.
+     */
+    fun wentSilent(heardSound: Boolean, sinceMs: Long): Boolean = heardSound && sinceMs > SILENT_AFTER_MS
+
+    /** The status to show. While [reconnecting], keep saying so until the stream plays again. */
+    fun statusFor(phase: PlayerPhase, reconnecting: Boolean): LiveStatus = when {
+        phase == PlayerPhase.PLAYING -> LiveStatus.LIVE
+        reconnecting -> LiveStatus.RECONNECTING
+        phase == PlayerPhase.BUFFERING -> LiveStatus.CONNECTING
+        else -> LiveStatus.IDLE
     }
 
     /** You left the app (Home, another app, screen off). */

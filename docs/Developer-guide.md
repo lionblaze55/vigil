@@ -81,6 +81,20 @@ Find the first line that's missing or different:
 Once you know the cause, add it to `PlaybackRulesTest` if it was a wrong decision, so it can't
 come back.
 
+## When listening stops overnight
+
+The log answers this too. Look at the last lines before it went quiet:
+
+| In the log | What it means | Where to look |
+|---|---|---|
+| `stream lost`, then `restarting the stream` over and over | The camera or Wi-Fi was away, and Vigil was trying | The error next to it |
+| `still playing` every hour, then nothing, and `last closed` at the next start | The phone closed the whole app | The reason in that line; usually battery settings |
+| `playing, but no sound for` | The stream stalled without an error, and was restarted | `live/StreamKeeper.kt` if it repeats |
+| `pause (another app took over the sound)` | Android gave the speaker to another app | Nothing is broken; pressing play resumes |
+
+`LiveServiceTest` runs the real player against a fake camera that fails in these ways. If you find a
+new one, teach the fake camera to do it first, watch the test fail, then fix it.
+
 ## Code that looks odd but is right
 
 Please read the reason before tidying these up. Each one fixed a real problem.
@@ -91,6 +105,11 @@ Please read the reason before tidying these up. Each one fixed a real problem.
   doesn't reliably resume video that was switched off mid-stream (fixed in 0.1.3).
 - **The stream restarts by itself after 5 seconds without a picture** (`KeepPictureShowing`). It's a
   safety net for causes nobody has found yet.
+- **A finished stream counts as lost** (`StreamKeeper`). ExoPlayer says "ended", without an error, when
+  a camera sends nothing for 8 seconds. Vigil used to leave it at that (fixed in 0.1.7).
+- **Vigil holds its own wake and Wi-Fi locks** (`StreamKeeper`) and **shows its own notification while
+  reconnecting** (`LiveService.onUpdateNotification`). ExoPlayer and Media3 let go of theirs as soon
+  as a stream fails, and then the phone falls asleep before the next try.
 - **Talk tries RTSP before HTTP** (`AmcrestDriver.openTalk`). Some cameras accept audio over HTTP
   without an error and never play it (fixed in 0.1.5).
 - **Camera commands run one at a time** (`CameraControls`). If "stop" overtook "start", the camera

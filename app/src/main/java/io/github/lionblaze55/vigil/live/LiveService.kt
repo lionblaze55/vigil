@@ -9,18 +9,22 @@
  *                      battery with the screen off)
  *   - mute for talk:   volume = 0
  *
- * If the connection drops (camera reboots, Wi-Fi blips) it reconnects by itself, waiting
- * 1, 2, 4... up to 15 seconds between tries, for as long as you're still watching or listening.
+ * If the connection drops (camera reboots, Wi-Fi blips) it reconnects by itself, for as long as
+ * you're still watching or listening. StreamKeeper.kt does that; this file's part is to stay a
+ * foreground service meanwhile (see onUpdateNotification), or Android would cut off its network.
  */
 package io.github.lionblaze55.vigil.live
 
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
+import android.os.Build
+import android.os.SystemClock
 import androidx.annotation.OptIn
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -82,14 +86,17 @@ object LiveState {
      * video got stuck, and the stream is restarted.
      */
     val hasPicture = MutableStateFlow(false)
+
+    /** When the camera's sound last reached the speaker (SystemClock.elapsedRealtime), 0 if never. */
+    @Volatile var lastSoundAt = 0L
+        internal set
 }
 
 @OptIn(UnstableApi::class)
 class LiveService : MediaSessionService() {
     private var session: MediaSession? = null
     private lateinit var player: ExoPlayer
-    private val main = Handler(Looper.getMainLooper())
-    private var retries = 0
+    private lateinit var keeper: StreamKeeper
 
     override fun onCreate() {
         super.onCreate()
@@ -103,8 +110,6 @@ class LiveService : MediaSessionService() {
             .setLoadControl(load)
             .setMediaSourceFactory(CameraSourceFactory(this))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
-            // Keeps Wi-Fi and the CPU awake while playing, so listening survives screen-off.
-            .setWakeMode(C.WAKE_MODE_NETWORK)
             .setHandleAudioBecomingNoisy(false)
             .build()
         player.addListener(object : Player.Listener {
@@ -114,31 +119,25 @@ class LiveService : MediaSessionService() {
             }
 
             override fun onPlaybackStateChanged(state: Int) {
-                val phase = when (state) {
-                    Player.STATE_READY -> PlayerPhase.PLAYING
-                    Player.STATE_BUFFERING -> PlayerPhase.BUFFERING
-                    else -> PlayerPhase.STOPPED
-                }
                 if (state == Player.STATE_IDLE) LiveState.hasPicture.value = false
-                if (phase == PlayerPhase.PLAYING) {
-                    retries = 0
-                    LiveState.error.value = null
-                }
-                setStatus(PlaybackRules.statusAfter(phase, failed = player.playerError != null, now = LiveState.status.value))
+                if (state == Player.STATE_READY) LiveState.error.value = null
+                if (state == Player.STATE_ENDED) LiveState.error.value = "The camera stopped sending. Reconnecting…"
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                AppLog.w(TAG, "stream failed (${error.errorCodeName}), retry ${retries + 1}", error)
+                AppLog.w(TAG, "stream failed (${error.errorCodeName})", error)
                 LiveState.error.value = friendlyError(error)
-                if (!player.playWhenReady) {
-                    setStatus(LiveStatus.IDLE)
-                    return
-                }
-                setStatus(LiveStatus.RECONNECTING)
-                val wait = PlaybackRules.reconnectDelayMs(retries++)
-                main.postDelayed({ if (player.playWhenReady && player.playerError != null) player.prepare() }, wait)
+            }
+
+            override fun onPlayWhenReadyChanged(play: Boolean, reason: Int) {
+                // Another app taking over the speaker pauses Vigil too, which is good to know later.
+                val taken = reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS
+                AppLog.i(TAG, (if (play) "play" else "pause") + (if (taken) " (another app took over the sound)" else ""))
             }
         })
+        keeper = StreamKeeper(this, player) {
+            setStatus(PlaybackRules.statusFor(StreamKeeper.phaseOf(player), keeper.reconnecting))
+        }
 
         val open = PendingIntent.getActivity(
             this,
@@ -170,8 +169,46 @@ class LiveService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    /**
+     * Media3 calls this to update the notification. While the stream is lost it would take the
+     * notification away, and the foreground status with it. In the night's deep sleep Android then
+     * blocks the app's network, and doesn't let it become a foreground service again. So for as long
+     * as we're reconnecting, show our own notification in the same place instead.
+     */
+    override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+        if (!keeper.reconnecting) return super.onUpdateNotification(session, startInForegroundRequired)
+        val stop = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, LiveService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(this, VigilApp.CHANNEL_LIVE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(player.mediaMetadata.title)
+            .setContentText("Lost the camera. Reconnecting…")
+            .setOngoing(true)
+            .setSilent(true)
+            .setContentIntent(session.sessionActivity)
+            .addAction(0, "Stop", stop)
+            .build()
+        val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
+        runCatching { ServiceCompat.startForeground(this, DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID, notification, type) }
+            .onFailure { AppLog.w(TAG, "Android won't let Vigil stay in the foreground", it) }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            AppLog.i(TAG, "stopped from the notification")
+            player.stop()
+            player.clearMediaItems()
+        }
+        return super.onStartCommand(intent, flags, startId)
+    }
+
     override fun onDestroy() {
-        main.removeCallbacksAndMessages(null)
+        AppLog.i(TAG, "service stopped")
+        keeper.release()
         LiveState.player.value = null
         session?.run {
             player.release()
@@ -199,6 +236,7 @@ class LiveService : MediaSessionService() {
 
     companion object {
         private const val TAG = "Live"
+        private const val ACTION_STOP = "io.github.lionblaze55.vigil.STOP_LISTENING"
 
         /** A media item for camera [id], titled [name] in the media notification. */
         fun cameraItem(id: String, name: String, url: String): MediaItem = MediaItem.Builder()
@@ -251,6 +289,7 @@ private object LevelMeter : TeeAudioProcessor.AudioBufferSink {
     }
 
     override fun handleBuffer(buffer: ByteBuffer) {
+        LiveState.lastSoundAt = SystemClock.elapsedRealtime()
         if (!pcm16 || buffer.remaining() < 2) return
         val b = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         var sum = 0.0

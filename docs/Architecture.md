@@ -31,6 +31,7 @@ app/src/main/java/io/github/lionblaze55/vigil/
 │   └── OnvifDriver.kt   ONVIF SOAP: PTZ and snapshots
 ├── live/                watching and listening
 │   ├── LiveService.kt   MediaSessionService with ExoPlayer (keeps audio going screen-off)
+│   ├── StreamKeeper.kt  restarts a lost or stuck stream, and keeps the phone awake meanwhile
 │   ├── PlaybackRules.kt what to do on leaving, returning, reconnecting (no Android code)
 │   ├── Talk.kt          mic → camera speaker, and the speaker test
 │   └── G711.kt          A-law / u-law

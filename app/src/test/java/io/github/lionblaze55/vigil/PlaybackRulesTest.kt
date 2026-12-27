@@ -24,16 +24,30 @@ class PlaybackRulesTest {
     }
 
     @Test fun statusFollowsThePlayer() {
-        assertEquals(LiveStatus.CONNECTING, PlaybackRules.statusAfter(PlayerPhase.BUFFERING, false, LiveStatus.IDLE))
-        assertEquals(LiveStatus.LIVE, PlaybackRules.statusAfter(PlayerPhase.PLAYING, false, LiveStatus.CONNECTING))
-        assertEquals(LiveStatus.IDLE, PlaybackRules.statusAfter(PlayerPhase.STOPPED, false, LiveStatus.LIVE))
+        assertEquals(LiveStatus.CONNECTING, PlaybackRules.statusFor(PlayerPhase.BUFFERING, reconnecting = false))
+        assertEquals(LiveStatus.LIVE, PlaybackRules.statusFor(PlayerPhase.PLAYING, reconnecting = false))
+        assertEquals(LiveStatus.IDLE, PlaybackRules.statusFor(PlayerPhase.STOPPED, reconnecting = false))
     }
 
     @Test fun statusSaysReconnectingUntilItWorksAgain() {
-        // The player stops because of the error, then buffers while it retries.
-        assertEquals(LiveStatus.RECONNECTING, PlaybackRules.statusAfter(PlayerPhase.STOPPED, true, LiveStatus.RECONNECTING))
-        assertEquals(LiveStatus.RECONNECTING, PlaybackRules.statusAfter(PlayerPhase.BUFFERING, false, LiveStatus.RECONNECTING))
-        assertEquals(LiveStatus.LIVE, PlaybackRules.statusAfter(PlayerPhase.PLAYING, false, LiveStatus.RECONNECTING))
+        assertEquals(LiveStatus.RECONNECTING, PlaybackRules.statusFor(PlayerPhase.STOPPED, reconnecting = true))
+        assertEquals(LiveStatus.RECONNECTING, PlaybackRules.statusFor(PlayerPhase.BUFFERING, reconnecting = true))
+        assertEquals(LiveStatus.LIVE, PlaybackRules.statusFor(PlayerPhase.PLAYING, reconnecting = true))
+    }
+
+    @Test fun aStreamThatStoppedOrHangsIsStartedOver() {
+        // Listening stopped overnight in 0.1.6: a stream that had "ended" was never started again.
+        assertEquals(1_000L, PlaybackRules.restartAfterMs(PlayerPhase.STOPPED, attempt = 0))
+        assertEquals(15_000L, PlaybackRules.restartAfterMs(PlayerPhase.STOPPED, attempt = 50))
+        assertEquals(20_000L, PlaybackRules.restartAfterMs(PlayerPhase.BUFFERING, attempt = 0))
+        assertEquals(null, PlaybackRules.restartAfterMs(PlayerPhase.PLAYING, attempt = 0))
+    }
+
+    @Test fun silenceCountsOnlyAfterThereWasSound() {
+        assertTrue(PlaybackRules.wentSilent(heardSound = true, sinceMs = 16_000))
+        assertFalse(PlaybackRules.wentSilent(heardSound = true, sinceMs = 5_000))
+        // A camera without a microphone.
+        assertFalse(PlaybackRules.wentSilent(heardSound = false, sinceMs = 3_600_000))
     }
 
     @Test fun leavingTheAppFollowsTheSetting() {

@@ -11,6 +11,7 @@ import io.github.lionblaze55.vigil.data.CameraStore
 import io.github.lionblaze55.vigil.data.SettingsStore
 import io.github.lionblaze55.vigil.data.ViewStore
 import io.github.lionblaze55.vigil.log.AppLog
+import io.github.lionblaze55.vigil.log.logLastExit
 import io.github.lionblaze55.vigil.update.AppUpdater
 import java.io.File
 
@@ -27,6 +28,7 @@ class VigilApp : Application() {
         // First, so everything after it can log.
         AppLog.start(File(filesDir, "log"))
         AppLog.i("App", "started, version ${AppUpdater.installedVersion(this)}")
+        logLastExit(this)
         settings = SettingsStore(this)
         cameras = CameraStore(this)
         views = ViewStore(this)

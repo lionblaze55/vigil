@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.7
+- Fixed: listening could stop for good during the night. If the camera or Wi-Fi dropped out for
+  about 8 seconds, Vigil took the stream for finished and never reconnected. Now it keeps trying
+  until the sound is back or you stop it.
+- Vigil keeps the phone awake enough to reconnect with the screen off, and its notification says when
+  it's reconnecting.
+- It also starts the stream over if connecting hangs, or if it seems to play but no sound comes out.
+- The log says when the sound was lost, and why Android closed Vigil if it did.
+
 ## 0.1.6
 - New: Settings › Share log. It puts what Vigil did lately in a text file you can attach to a bug
   report. Logins are left out, and nothing is sent until you choose where.

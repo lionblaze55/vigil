@@ -104,8 +104,9 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     /** Starts [cam] (if it isn't already playing), in watch or listen mode. */
     fun play(cam: CameraConfig, listen: Boolean = false) = whenReady { c ->
         val url = cam.rtspUrl(cam.liveQuality)
+        val over = c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED
         val fresh =
-            cameraId != cam.id || c.playbackState == Player.STATE_IDLE || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != url
+            cameraId != cam.id || over || c.currentMediaItem?.requestMetadata?.mediaUri.toString() != url
         val what = if (listen) "sound only" else "picture"
         AppLog.i(TAG, "play ${cam.name} (${cam.liveQuality}, $what, ${if (fresh) "new stream" else "already open"})")
         if (fresh) {

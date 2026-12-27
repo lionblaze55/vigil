@@ -10,8 +10,17 @@ This works like a music app: Vigil runs a media session with a notification you 
 from. Android keeps it running with the screen off. The video isn't decoded while listening,
 which keeps battery use low.
 
-If the connection drops, Vigil reconnects by itself (after 1, 2, 4… up to 15 seconds) for as long
-as you're listening.
+### Listening all night
+
+If the camera or the Wi-Fi drops out, Vigil keeps trying (after 1, 2, 4… up to 15 seconds) until the
+sound is back or you stop it. It also starts the stream over if the sound stops without an error.
+While it's reconnecting, its notification says "Lost the camera. Reconnecting…".
+
+Vigil doesn't make a noise when the connection is lost, so please don't rely on it as the only
+monitor for someone who needs watching.
+
+For a whole night, plug the phone in and turn off battery limits for Vigil:
+Settings › Recording › Run without battery limits.
 
 Tips:
 

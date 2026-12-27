@@ -227,11 +227,11 @@ private fun BatteryRow() {
         ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, uri))
     }
     if (unrestricted) {
-        Row2("Run without battery limits", "On: Android won't pause the recorder")
+        Row2("Run without battery limits", "On: Android won't pause listening or recording")
     } else {
         Row2(
             "Run without battery limits",
-            "Recommended. Android may otherwise pause recording with the screen off",
+            "Recommended. Android may otherwise stop listening or recording with the screen off",
             onClick = ask
         )
     }
