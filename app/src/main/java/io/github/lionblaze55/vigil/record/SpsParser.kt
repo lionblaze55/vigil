@@ -7,6 +7,7 @@
  */
 package io.github.lionblaze55.vigil.record
 
+/** Finds the picture size in an SPS. */
 object SpsParser {
     /** Width and height from an H.264 SPS (including its 1-byte NAL header). */
     fun h264(nal: ByteArray): Pair<Int, Int> {

@@ -1,6 +1,8 @@
 /*
  * The one activity. It hosts the Compose screens and a tiny back stack (no navigation library:
  * a list of [Screen]s, Back pops one), and handles picture-in-picture.
+ *
+ * To add a screen: add it to [Screen], add a line for it to the `when` below, and open it with go().
  */
 package io.github.lionblaze55.vigil
 
@@ -43,6 +45,7 @@ sealed interface Screen {
     data object Settings : Screen
 }
 
+/** Vigil's only activity. See the top of the file. */
 class MainActivity : ComponentActivity() {
     private val pip = PipState()
 
@@ -64,11 +67,7 @@ class MainActivity : ComponentActivity() {
                 // list, where the Listening bar shows it.
                 val stack = remember {
                     mutableStateListOf<Screen>(Screen.Home).apply {
-                        if (start != null &&
-                            !listenAtStart
-                        ) {
-                            add(Screen.Live(start.id))
-                        }
+                        if (start != null && !listenAtStart) add(Screen.Live(start.id))
                     }
                 }
                 val player = rememberLivePlayer()

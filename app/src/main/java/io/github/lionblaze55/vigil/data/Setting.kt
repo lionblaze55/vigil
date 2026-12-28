@@ -24,6 +24,7 @@ class Setting<T : Any>(val key: String, val default: T, initial: T, private val 
     val flow: StateFlow<T> = current.asStateFlow()
     val value: T get() = current.value
 
+    /** Changes the setting, saves it and tells everyone following it. */
     fun set(value: T) {
         if (value == current.value) return
         save(value)
@@ -50,15 +51,19 @@ abstract class SettingsGroup(private val prefs: SharedPreferences) {
     /** Emits all the values now, and again each time any of them changes. */
     fun changes(): Flow<List<Any>> = combine(all.map { it.flow }) { values -> values.toList() }
 
+    /** An on/off setting. */
     protected fun boolean(key: String, default: Boolean) =
         add(Setting(key, default, prefs.getBoolean(key, default)) { prefs.edit().putBoolean(key, it).apply() })
 
+    /** A whole number. */
     protected fun int(key: String, default: Int) =
         add(Setting(key, default, prefs.getInt(key, default)) { prefs.edit().putInt(key, it).apply() })
 
+    /** A number with decimals. */
     protected fun float(key: String, default: Float) =
         add(Setting(key, default, prefs.getFloat(key, default)) { prefs.edit().putFloat(key, it).apply() })
 
+    /** Text. */
     protected fun text(key: String, default: String) =
         add(Setting(key, default, prefs.getString(key, default) ?: default) { prefs.edit().putString(key, it).apply() })
 

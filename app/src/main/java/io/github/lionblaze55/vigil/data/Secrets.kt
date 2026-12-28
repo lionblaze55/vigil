@@ -16,10 +16,13 @@ import javax.crypto.spec.GCMParameterSpec
 
 /** Where passwords are kept. [Secrets] in the app, a plain map in tests. */
 interface SecretStore {
+    /** Saves [value] under [name], replacing what was there. */
     fun put(name: String, value: String)
 
     /** The saved value, or null if there is none or it can't be read. */
     fun get(name: String): String?
+
+    /** Forgets [name]. */
     fun remove(name: String)
 }
 

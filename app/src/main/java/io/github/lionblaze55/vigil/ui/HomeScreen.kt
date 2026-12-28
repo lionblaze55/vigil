@@ -5,12 +5,8 @@
  */
 package io.github.lionblaze55.vigil.ui
 
-import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,6 +75,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
+/** The camera list. */
 @Composable
 fun HomeScreen(
     player: LivePlayer,
@@ -87,80 +84,95 @@ fun HomeScreen(
     onClips: () -> Unit,
     onSettings: () -> Unit
 ) {
-    val ctx = LocalContext.current
-    val app = ctx.applicationContext as VigilApp
+    val app = LocalContext.current.applicationContext as VigilApp
     val cams by app.cameras.cameras.collectAsState()
-    val rec by RecorderState.all.collectAsState()
-    val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
     Box(Modifier.fillMaxSize().background(Bg)) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Vigil", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = onClips) { Icon(Icons.Default.VideoLibrary, "Clips", tint = TextMain) }
-                IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Settings", tint = TextMain) }
-            }
+            HomeTopBar(onClips, onSettings)
             if (cams.isEmpty()) {
                 EmptyState { onEdit(null) }
             } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(cams, key = { it.id }) { cam ->
-                        CameraCard(
-                            cam,
-                            rec[cam.id],
-                            listening = player.playing && player.listenOnly && player.cameraId == cam.id,
-                            onOpen = { onOpen(cam) },
-                            onEdit = { onEdit(cam) },
-                            onListen = {
-                                if (player.playing && player.listenOnly && player.cameraId == cam.id) {
-                                    player.stop()
-                                } else {
-                                    if (Build.VERSION.SDK_INT >=
-                                        33
-                                    ) {
-                                        notif.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    }
-                                    player.play(cam, listen = true)
-                                }
-                            },
-                            onRecord = {
-                                if (Build.VERSION.SDK_INT >= 33) notif.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                app.cameras.update(cam.id) { it.copy(recording = !it.recording) }
-                                RecorderService.sync(ctx)
-                            }
-                        )
-                    }
-                    item {
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).border(1.dp, Line, RoundedCornerShape(20.dp))
-                                .clickable { onEdit(null) }.padding(18.dp),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Add, null, tint = Accent)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Add camera", color = Accent, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                }
+                CameraList(cams, player, onOpen, onEdit)
             }
         }
-        // "Now listening" bar.
+        // Listening carries on while you're here, so say so.
         if (player.playing && player.listenOnly) {
-            val cam = cams.firstOrNull { it.id == player.cameraId }
-            ListeningBar(player.cameraName, Modifier.align(Alignment.BottomCenter), onOpen = {
-                cam?.let(onOpen)
-            }, onStop = { player.stop() })
+            ListeningBar(
+                player.cameraName,
+                Modifier.align(Alignment.BottomCenter),
+                onOpen = { cams.firstOrNull { it.id == player.cameraId }?.let(onOpen) },
+                onStop = { player.stop() }
+            )
         }
     }
 }
 
+/** The app's name, with the Clips and Settings buttons. */
+@Composable
+private fun HomeTopBar(onClips: () -> Unit, onSettings: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Vigil", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+        IconButton(onClick = onClips) { Icon(Icons.Default.VideoLibrary, "Clips", tint = TextMain) }
+        IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Settings", tint = TextMain) }
+    }
+}
+
+/** A card per camera, then the Add camera button. */
+@Composable
+private fun CameraList(cams: List<CameraConfig>, player: LivePlayer, onOpen: (CameraConfig) -> Unit, onEdit: (CameraConfig?) -> Unit) {
+    val ctx = LocalContext.current
+    val app = ctx.applicationContext as VigilApp
+    val recorders by RecorderState.all.collectAsState()
+    val askNotifications = rememberNotificationPermission()
+    LazyColumn(
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        items(cams, key = { it.id }) { cam ->
+            val listening = player.playing && player.listenOnly && player.cameraId == cam.id
+            CameraCard(
+                cam,
+                recorders[cam.id],
+                listening,
+                onOpen = { onOpen(cam) },
+                onEdit = { onEdit(cam) },
+                onListen = {
+                    if (listening) {
+                        player.stop()
+                    } else {
+                        askNotifications()
+                        player.play(cam, listen = true)
+                    }
+                },
+                onRecord = {
+                    askNotifications()
+                    app.cameras.update(cam.id) { it.copy(recording = !it.recording) }
+                    RecorderService.sync(ctx)
+                }
+            )
+        }
+        item { AddCameraButton { onEdit(null) } }
+    }
+}
+
+@Composable
+private fun AddCameraButton(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).border(1.dp, Line, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick).padding(18.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Default.Add, null, tint = Accent)
+        Spacer(Modifier.width(8.dp))
+        Text("Add camera", color = Accent, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** One camera: its latest snapshot with badges, and the Listen, Record and Edit buttons. */
 @Composable
 private fun CameraCard(
     cam: CameraConfig,
@@ -195,9 +207,7 @@ private fun CameraCard(
             Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
                 Text(cam.name, color = Color.White, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    listOf(cam.model, cam.controlHost).filter {
-                        it.isNotBlank()
-                    }.joinToString(" · "),
+                    listOf(cam.model, cam.controlHost).filter { it.isNotBlank() }.joinToString(" · "),
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = 13.sp
                 )
@@ -221,6 +231,7 @@ private fun CameraCard(
     }
 }
 
+/** A small button under the picture. While [on] it's filled with [tint]. */
 @Composable
 private fun CardAction(icon: ImageVector, label: String, on: Boolean, tint: Color, onClick: () -> Unit) {
     Row(
@@ -234,15 +245,13 @@ private fun CardAction(icon: ImageVector, label: String, on: Boolean, tint: Colo
     }
 }
 
+/** Which camera you're listening to. Tapping it opens the camera. */
 @Composable
 private fun ListeningBar(name: String, modifier: Modifier, onOpen: () -> Unit, onStop: () -> Unit) {
     Row(
         modifier.navigationBarsPadding().padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Surface2)
-            .border(
-                1.dp,
-                Accent.copy(alpha = 0.4f),
-                RoundedCornerShape(22.dp)
-            ).clickable(onClick = onOpen).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            .border(1.dp, Accent.copy(alpha = 0.4f), RoundedCornerShape(22.dp)).clickable(onClick = onOpen)
+            .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Default.Headphones, null, tint = Accent)
@@ -255,6 +264,7 @@ private fun ListeningBar(name: String, modifier: Modifier, onOpen: () -> Unit, o
     }
 }
 
+/** Shown until the first camera is added. */
 @Composable
 private fun EmptyState(onAdd: () -> Unit) {
     Column(

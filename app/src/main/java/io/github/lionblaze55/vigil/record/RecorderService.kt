@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+/** The recording service. [sync] starts it; it stops itself when no camera is set to record. */
 class RecorderService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -75,10 +76,8 @@ class RecorderService : Service() {
         // settings restarts them all, so new pre-roll, quality etc. apply straight away.
         scope.launch {
             var lastRec: List<Any>? = null
-            combine(app.cameras.cameras.map { list -> list.filter { it.recording && it.isComplete } }, app.settings.rec.changes()) { a, b ->
-                a to
-                    b
-            }
+            val wantedCameras = app.cameras.cameras.map { list -> list.filter { it.recording && it.isComplete } }
+            combine(wantedCameras, app.settings.rec.changes()) { cams, rec -> cams to rec }
                 .distinctUntilChanged()
                 .collect { (wanted, rec) ->
                     if (rec != lastRec) {

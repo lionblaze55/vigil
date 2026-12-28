@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 
+/** Every control of an Amcrest or Dahua camera, over its HTTP API. Calls block: use a background thread. */
 class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
     private val http = CameraHttp(cam.host, cam.httpPort, cam.user, cam.password)
 
@@ -107,6 +108,7 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
     override fun gotoPreset(n: Int) = ptz("start", "GotoPreset", 0, n)
     override fun savePreset(n: Int) = ptz("start", "SetPreset", 0, n)
 
+    /** One motor command. What arg1 and arg2 mean depends on [code]. */
     private fun ptz(action: String, code: String, a1: Int, a2: Int) {
         http.get("/cgi-bin/ptz.cgi?action=$action&channel=$ptzChannel&code=$code&arg1=$a1&arg2=$a2&arg3=0")
     }
@@ -133,8 +135,8 @@ class AmcrestDriver(private val cam: CameraConfig) : CameraDriver {
             var conn: HttpURLConnection? = null
             try {
                 // [ and ] must be sent percent-encoded; the Digest "uri" must match byte for byte.
-                conn =
-                    http.openStream("/cgi-bin/eventManager.cgi?action=attach&codes=%5BVideoMotion%5D&heartbeat=5", readTimeoutMs = 20_000)
+                val path = "/cgi-bin/eventManager.cgi?action=attach&codes=%5BVideoMotion%5D&heartbeat=5"
+                conn = http.openStream(path, readTimeoutMs = 20_000)
                 backoff = 2_000L
                 conn.inputStream.bufferedReader().useLines { lines ->
                     for (line in lines) {

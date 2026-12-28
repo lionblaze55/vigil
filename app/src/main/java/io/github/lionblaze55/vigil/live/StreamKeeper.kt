@@ -75,6 +75,7 @@ class StreamKeeper(ctx: Context, private val player: ExoPlayer, private val onCh
         loggedAt = startedAt
     }
 
+    /** Looks at the player after every change and works out what to do about it. */
     private fun update() {
         val phase = phaseOf(player)
         val lost = player.playbackState == Player.STATE_ENDED || player.playerError != null
@@ -101,6 +102,7 @@ class StreamKeeper(ctx: Context, private val player: ExoPlayer, private val onCh
         if (wait != null) main.postDelayed(next, wait) else main.postDelayed(soundCheck, PlaybackRules.SOUND_CHECK_MS)
     }
 
+    /** Starts the stream over from nothing. */
     private fun restart() {
         attempt++
         AppLog.i(TAG, "restarting the stream, try $attempt")
@@ -131,6 +133,7 @@ class StreamKeeper(ctx: Context, private val player: ExoPlayer, private val onCh
         }
     }
 
+    /** Keeps the processor and Wi-Fi awake, or lets them sleep again. */
     private fun holdLocks(on: Boolean) {
         if (on == cpu.isHeld) return
         if (on) {

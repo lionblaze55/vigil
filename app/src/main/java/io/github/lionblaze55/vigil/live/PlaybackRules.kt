@@ -21,6 +21,7 @@ enum class LeaveAction { NOTHING, LISTEN, STOP }
 /** What to do with the stream when the app comes back to the front. */
 enum class ReturnAction { NOTHING, SHOW_PICTURE, PLAY }
 
+/** The rules. Each answers one question and has no side effects. */
 object PlaybackRules {
     /** How long a stream may be LIVE without drawing a frame before it counts as stuck. */
     const val STUCK_AFTER_MS = 5_000L

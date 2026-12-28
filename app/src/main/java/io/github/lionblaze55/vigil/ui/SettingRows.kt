@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import io.github.lionblaze55.vigil.data.Setting
 
+/** A switch for an on/off setting. */
 @Composable
 fun SwitchRow(title: String, summary: String?, setting: Setting<Boolean>) {
     val value by setting.asState()

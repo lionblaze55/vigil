@@ -17,6 +17,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 
+/** The app's log. See the top of the file for what to write in it. */
 object AppLog {
     private var file: LogFile? = null
 
@@ -29,14 +30,17 @@ object AppLog {
         logCrashes()
     }
 
+    /** Logs that something normal happened. */
     fun i(tag: String, message: String) = write("I", tag, message)
 
+    /** Logs that something went wrong, with the [error] that caused it if there is one. */
     fun w(tag: String, message: String, error: Throwable? = null) =
         write("W", tag, if (error == null) message else "$message: ${describe(error)}")
 
     /** The whole log, once everything logged so far is on disk. Call from a background thread. */
     fun read(): String = writer.submit<String> { file?.read().orEmpty() }.get()
 
+    /** Takes out logins, then writes to logcat and, once [start] ran, to the file. */
     private fun write(level: String, tag: String, message: String) {
         val text = redact(message)
         if (level == "W") Log.w("Vigil/$tag", text) else Log.i("Vigil/$tag", text)

@@ -1,6 +1,6 @@
 /*
  * Decides which frames end up in a clip. This is the heart of motion recording, kept free of
- * Android classes so it can be unit-tested (see MotionGateTest).
+ * Android classes so it can be unit-tested (see RecordingTest).
  *
  * While nothing is moving, frames go into a short pre-roll buffer, grouped by key frame:
  *
@@ -19,6 +19,7 @@ package io.github.lionblaze55.vigil.record
 
 /** Where the gate writes a clip. The real one is [ClipWriter]; tests use a fake. */
 interface ClipSink {
+    /** Adds a frame. Frames arrive in the order the camera sent them. */
     fun write(s: Sample)
 
     /** Length so far, from the first to the last video frame written. */
@@ -28,6 +29,7 @@ interface ClipSink {
     fun finish()
 }
 
+/** Decides what gets recorded. Feed it every frame with [onSample], and say when things move with [setMotion]. */
 class MotionGate(
     private val preRollUs: Long,
     private val postRollUs: Long,
@@ -60,6 +62,7 @@ class MotionGate(
     /** True while motion is happening or we're still inside the post-roll window. */
     private val active: Boolean get() = motion || nowUs - motionEndUs <= postRollUs
 
+    /** Takes one frame of video or sound: buffers it, records it, or ends the clip. */
     fun onSample(s: Sample) {
         if (s.video) nowUs = maxOf(nowUs, s.ptsUs)
         val c = clip
@@ -90,6 +93,7 @@ class MotionGate(
         gops.clear()
     }
 
+    /** Remembers a frame for the pre-roll, and forgets the ones that are too old. */
     private fun buffer(s: Sample) {
         if (s.video && s.key) gops.addLast(mutableListOf())
         // Anything before the first key frame can't be played, so it isn't kept.
@@ -99,6 +103,7 @@ class MotionGate(
         while (gops.size > 1 && gops[1].first().ptsUs <= nowUs - preRollUs) gops.removeFirst()
     }
 
+    /** Opens a clip and puts the remembered frames at its start. */
     private fun startClip() {
         if (gops.isEmpty()) return
         val c = open() ?: return

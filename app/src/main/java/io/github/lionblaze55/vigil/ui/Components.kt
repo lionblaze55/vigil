@@ -137,6 +137,7 @@ fun Row2(title: String, summary: String? = null, onClick: (() -> Unit)? = null, 
     }
 }
 
+/** A row with a switch. For a saved setting, use the shorter one in SettingRows.kt. */
 @Composable
 fun SwitchRow(title: String, summary: String?, checked: Boolean, onChange: (Boolean) -> Unit) =
     Row2(title, summary, onClick = { onChange(!checked) }) {
@@ -195,21 +196,13 @@ fun <T> ChoiceRow(title: String, summary: String?, current: T, options: List<T>,
         Row2(title, summary ?: label(current), onClick = { open = true })
         DropdownMenu(open, { open = false }, Modifier.background(Surface2)) {
             options.forEach { o ->
-                DropdownMenuItem(text = {
-                    Text(
-                        label(o),
-                        color = if (o ==
-                            current
-                        ) {
-                            Accent
-                        } else {
-                            TextMain
-                        }
-                    )
-                }, onClick = {
-                    open = false
-                    onChange(o)
-                })
+                DropdownMenuItem(
+                    text = { Text(label(o), color = if (o == current) Accent else TextMain) },
+                    onClick = {
+                        open = false
+                        onChange(o)
+                    }
+                )
             }
         }
     }

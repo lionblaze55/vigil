@@ -4,10 +4,6 @@
  */
 package io.github.lionblaze55.vigil.ui
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -15,8 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import io.github.lionblaze55.vigil.camera.CameraDriver
 import io.github.lionblaze55.vigil.live.TalkSession
 import kotlinx.coroutines.launch
@@ -24,6 +18,8 @@ import kotlinx.coroutines.launch
 /** The camera's sound, which talk may need to mute. [LivePlayer] in the app, a fake in tests. */
 interface CameraSound {
     val muted: Boolean
+
+    /** Silences the camera, or lets it be heard again. */
     fun mute(on: Boolean)
 }
 
@@ -39,6 +35,7 @@ class TalkControl(private val sound: CameraSound, private val onMain: (() -> Uni
 
     val talking: Boolean get() = session != null
 
+    /** Starts talking. Does nothing if you already are. [onError] gets a sentence to show. */
     fun start(driver: CameraDriver, gain: Float, muteCamera: Boolean, onError: (String) -> Unit) {
         if (talking) return
         if (muteCamera && !sound.muted) {
@@ -55,6 +52,7 @@ class TalkControl(private val sound: CameraSound, private val onMain: (() -> Uni
         started.start()
     }
 
+    /** Stops talking and gives the camera its sound back. */
     fun stop() {
         val s = session ?: return
         s.stop()
@@ -74,17 +72,4 @@ fun rememberTalkControl(sound: CameraSound): TalkControl {
     val talk = remember(sound) { TalkControl(sound) { block -> scope.launch { block() } } }
     DisposableEffect(talk) { onDispose { talk.stop() } }
     return talk
-}
-
-/** Runs [allowed] once Vigil may use the microphone, asking first if needed. */
-@Composable
-fun rememberMicPermission(allowed: () -> Unit, denied: () -> Unit): () -> Unit {
-    val ctx = LocalContext.current
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) allowed() else denied()
-    }
-    return {
-        val has = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO)
-        if (has == PackageManager.PERMISSION_GRANTED) allowed() else ask.launch(Manifest.permission.RECORD_AUDIO)
-    }
 }

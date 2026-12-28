@@ -7,6 +7,7 @@
  */
 package io.github.lionblaze55.vigil.live
 
+/** Converts single samples between 16-bit sound and the two kinds of G.711. */
 object G711 {
     /** One 16-bit PCM sample to A-law. */
     fun linearToAlaw(pcm: Short): Byte {

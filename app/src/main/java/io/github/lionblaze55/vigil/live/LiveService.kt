@@ -69,6 +69,7 @@ object LiveState {
     private val _level = MutableStateFlow(0f)
     val level: StateFlow<Float> = _level
 
+    /** Called by the sound tap in this file, for every bit of sound played. */
     internal fun setLevel(v: Float) {
         _level.value = v
     }
@@ -92,6 +93,7 @@ object LiveState {
         internal set
 }
 
+/** The playback service. Android starts it when the app connects to it or plays something. */
 @OptIn(UnstableApi::class)
 class LiveService : MediaSessionService() {
     private var session: MediaSession? = null

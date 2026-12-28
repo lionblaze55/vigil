@@ -7,7 +7,7 @@
  *        *.part                a clip still being written (deleted on startup if left over)
  *
  * The app storage folder is Android/data/io.github.lionblaze55.vigil/files/ on the phone. It's
- * removed if the app is uninstalled; use "Save to gallery" on a clip to keep a copy elsewhere.
+ * removed if the app is uninstalled; use "To gallery" on a clip to keep a copy elsewhere.
  *
  * The loop: after each clip, the newest clips are kept until they add up to "Loop length" minutes
  * per camera; older ones are deleted. Then, if all cameras together use more than "Storage cap",
@@ -28,13 +28,16 @@ data class Clip(val file: File, val cameraId: String, val startMs: Long, val dur
     val sizeBytes: Long get() = file.length()
 }
 
+/** Everything to do with clip files. Nothing else in the app touches the folder. */
 object ClipLibrary {
     private val stamp get() = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
     private val nameRe = Regex("""(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d)_(\d+)s\.mp4""")
 
+    /** The folder with all clips. It's made if needed. */
     fun root(ctx: Context): File =
         File(ctx.getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: File(ctx.filesDir, "Movies"), "Vigil").apply { mkdirs() }
 
+    /** One camera's folder. */
     fun dir(ctx: Context, cameraId: String) = File(root(ctx), cameraId).apply { mkdirs() }
 
     /** A new file to write a clip that starts at [startMs]. */

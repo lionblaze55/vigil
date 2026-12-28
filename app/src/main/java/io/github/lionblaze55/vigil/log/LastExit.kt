@@ -12,6 +12,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Logs why the last run of Vigil ended. Android 11 and newer remember this. */
 fun logLastExit(ctx: Context) {
     if (Build.VERSION.SDK_INT < 30) return
     val exits = ctx.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, 0, 1)

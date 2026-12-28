@@ -52,6 +52,7 @@ class TalkSession(private val driver: CameraDriver, private val gain: Float, pri
     /** False while connecting, true once your voice is going out. */
     val ready: StateFlow<Boolean> = _ready
 
+    /** Connects and starts sending your voice. Returns straight away; watch [ready]. */
     fun start() {
         if (running) return
         running = true
@@ -76,6 +77,7 @@ class TalkSession(private val driver: CameraDriver, private val gain: Float, pri
         running = false
     }
 
+    /** One conversation, from connecting to hanging up. Runs on its own thread until [stop]. */
     private fun talk() {
         AppLog.i("Talk", "connecting")
         val sink = driver.openTalk()
@@ -144,6 +146,7 @@ class TalkSession(private val driver: CameraDriver, private val gain: Float, pri
         return peak
     }
 
+    /** True if Android gives us silence instead of the microphone (another app has it, or it's blocked). */
     private fun isSilenced(rec: AudioRecord) = Build.VERSION.SDK_INT >= 29 && rec.activeRecordingConfiguration?.isClientSilenced == true
 }
 

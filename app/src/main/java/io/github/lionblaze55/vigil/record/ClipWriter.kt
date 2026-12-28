@@ -136,6 +136,7 @@ class G711ToAac(private val ulaw: Boolean) {
         return out
     }
 
+    /** Lets go of the encoder. */
     fun close() {
         runCatching { codec.stop() }
         codec.release()

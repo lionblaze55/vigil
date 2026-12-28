@@ -28,6 +28,7 @@ import kotlin.random.Random
 /** Thrown when a camera lists no speaker track, or none with a codec we can send. */
 class NoBackchannelException(message: String) : IOException(message)
 
+/** Talk over the RTSP speaker track. Made by [open], which finds the track and a codec we can send. */
 class RtspTalkSink private constructor(private val client: RtspClient, private val channel: Int, private val format: SdpFormat) :
     TalkSink {
     override val rate get() = format.clockRate
@@ -114,6 +115,7 @@ class RtspTalkSink private constructor(private val client: RtspClient, private v
     }
 }
 
+/** Talk over the older HTTP upload. Constructing it connects. */
 class HttpTalkSink(http: CameraHttp, channel: Int) : TalkSink {
     override val rate = 8000
     override val via = "HTTP, PCMA 8000 Hz"

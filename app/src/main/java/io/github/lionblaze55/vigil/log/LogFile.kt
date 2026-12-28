@@ -6,10 +6,12 @@ package io.github.lionblaze55.vigil.log
 
 import java.io.File
 
+/** A log in [dir], of at most about twice [maxBytes]. */
 class LogFile(private val dir: File, private val maxBytes: Long = 256 * 1024L) {
     private val current = File(dir, "vigil.log")
     private val older = File(dir, "vigil-older.log")
 
+    /** Adds one line at the end. */
     @Synchronized
     fun append(line: String) {
         dir.mkdirs()

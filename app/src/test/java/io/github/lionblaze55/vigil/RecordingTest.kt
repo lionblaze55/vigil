@@ -4,12 +4,15 @@
  */
 package io.github.lionblaze55.vigil
 
+import io.github.lionblaze55.vigil.data.MotionSource
 import io.github.lionblaze55.vigil.record.AacDepacketizer
+import io.github.lionblaze55.vigil.record.CameraRecorder
 import io.github.lionblaze55.vigil.record.Clip
 import io.github.lionblaze55.vigil.record.ClipLibrary
 import io.github.lionblaze55.vigil.record.ClipSink
 import io.github.lionblaze55.vigil.record.MotionGate
 import io.github.lionblaze55.vigil.record.MotionGrid
+import io.github.lionblaze55.vigil.record.RecordingSession
 import io.github.lionblaze55.vigil.record.RtpClock
 import io.github.lionblaze55.vigil.record.RtpPacket
 import io.github.lionblaze55.vigil.record.Sample
@@ -191,5 +194,19 @@ class RecordingTest {
         assertFalse("a lighting change isn't motion", MotionGrid.moved(base, light, 10))
         val small = base.copyOf().also { for (i in 0 until 4) it[i] = 200 } // under 1%
         assertFalse(MotionGrid.moved(base, small, 1))
+    }
+
+    @Test fun recorderWaitsLongerAfterEachFailure() {
+        assertEquals(listOf(2_000L, 4_000L, 8_000L, 16_000L, 32_000L, 60_000L, 60_000L), (0..6).map { CameraRecorder.retryDelayMs(it) })
+        assertEquals(60_000L, CameraRecorder.retryDelayMs(1_000_000))
+    }
+
+    @Test fun motionComesFromTheCameraOnlyIfItCan() {
+        fun from(setting: MotionSource, alerts: Boolean) = RecordingSession.motionSource(setting, alerts)
+        assertEquals(MotionSource.CAMERA, from(MotionSource.AUTO, alerts = true))
+        assertEquals(MotionSource.PHONE, from(MotionSource.AUTO, alerts = false))
+        assertEquals(MotionSource.PHONE, from(MotionSource.CAMERA, alerts = false))
+        assertEquals(MotionSource.PHONE, from(MotionSource.PHONE, alerts = true))
+        assertEquals(MotionSource.ALWAYS, from(MotionSource.ALWAYS, alerts = true))
     }
 }

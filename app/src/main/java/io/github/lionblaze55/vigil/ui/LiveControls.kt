@@ -190,6 +190,7 @@ fun MovePanel(
     }
 }
 
+/** A round see-through button for on top of the picture. [active] shows it as switched on. */
 @Composable
 fun GlassButton(
     icon: ImageVector,

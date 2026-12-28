@@ -66,6 +66,8 @@ interface TalkSink {
 
     /** Encodes and sends [len] samples. Throws IOException if the camera hung up or refused. */
     fun write(pcm: ShortArray, len: Int)
+
+    /** Hangs up. The camera can be talked to again afterwards. */
     fun close()
 }
 
@@ -82,10 +84,14 @@ interface CameraDriver {
 
     /** Starts moving in [dir] at [speed] (1-8) until [stop]. */
     fun move(dir: PtzDir, speed: Int) {}
+
+    /** Stops a [move]. [dir] is the direction it was moving in, which some cameras want to hear. */
     fun stop(dir: PtzDir) {}
 
     /** Starts the zoom lens moving: [tele] true zooms in. Stop with [zoomStop]. */
     fun zoom(tele: Boolean) {}
+
+    /** Stops the lens after [zoom]. */
     fun zoomStop(tele: Boolean) {}
 
     /** Moves to saved position [n] (1-based). */
@@ -106,9 +112,16 @@ interface CameraDriver {
     /** Opens the camera's speaker for two-way talk. */
     fun openTalk(): TalkSink = throw UnsupportedOperationException("This camera doesn't support talk")
 
+    /** The current night vision setting, or null if the camera doesn't say. */
     fun nightMode(): NightMode? = null
+
+    /** Changes the night vision setting on the camera. */
     fun setNightMode(mode: NightMode) {}
+
+    /** Whether privacy mode (lens covered or picture blanked) is on, or null if the camera doesn't say. */
     fun privacy(): Boolean? = null
+
+    /** Switches privacy mode. While it's on, the camera sends no picture. */
     fun setPrivacy(on: Boolean) {}
 
     /** Switches the camera's audio on for both streams (some ship with it off). */

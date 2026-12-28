@@ -15,6 +15,7 @@ import io.github.lionblaze55.vigil.log.logLastExit
 import io.github.lionblaze55.vigil.update.AppUpdater
 import java.io.File
 
+/** The app itself: made once, before any screen or service. Holds the stores they all share. */
 class VigilApp : Application() {
     lateinit var settings: SettingsStore
         private set

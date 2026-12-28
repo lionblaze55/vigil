@@ -9,7 +9,6 @@
 package io.github.lionblaze55.vigil.net
 
 import java.io.IOException
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -72,11 +71,13 @@ class CameraHttp(
             val head = probe.getInputStream().bufferedReader().lineSequence().takeWhile { it.isNotEmpty() }.toList()
             if (head.firstOrNull()?.contains(" 401") == true) {
                 val auth = head.firstOrNull { it.startsWith("WWW-Authenticate:", ignoreCase = true) }?.substringAfter(':')?.trim()
-                DigestChallenge.parse(auth)?.let {
-                    challenge = it
+                val digest = DigestChallenge.parse(auth)
+                if (digest != null) {
+                    challenge = digest
                     basicOnly = false
+                } else if (auth?.startsWith("Basic", ignoreCase = true) == true) {
+                    basicOnly = true
                 }
-                    ?: run { if (auth?.startsWith("Basic", ignoreCase = true) == true) basicOnly = true }
             }
         } finally {
             probe.close()
@@ -113,10 +114,7 @@ class CameraHttp(
                 else -> throw AuthException("The camera didn't accept the username or password")
             }
             // A second 401 straight after a fresh challenge means the password is wrong.
-            if (attempt >= 1 &&
-                next != null &&
-                !next.isStale(wwwAuth)
-            ) {
+            if (attempt >= 1 && next != null && !next.isStale(wwwAuth)) {
                 throw AuthException("The camera didn't accept the username or password")
             }
         }
@@ -151,6 +149,3 @@ class CameraHttp(
     /** True if [header] says the nonce expired (so a retry with the new one is worth it). */
     private fun DigestChallenge.isStale(header: String?) = header?.contains("stale=true", ignoreCase = true) == true
 }
-
-/** Reads lines from a streaming response without buffering more than needed. */
-fun InputStream.lineSequenceUtf8(): Sequence<String> = bufferedReader(Charsets.UTF_8).lineSequence()

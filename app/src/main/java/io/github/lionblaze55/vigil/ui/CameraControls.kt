@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Sends the live screen's commands to [driver]. Problems end up in [error]. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope) {
     /** One worker thread's worth of IO: commands run strictly in the order they were sent. */
@@ -43,6 +44,7 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
         if (dir != null) driver.move(dir, speed)
     }
 
+    /** Moves the zoom lens: true zooms in, false out, null stops. */
     fun zoom(tele: Boolean?) = run {
         // null = stop; stop both ways since we don't track which one is running.
         if (tele == null) {
@@ -53,7 +55,10 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
         }
     }
 
+    /** Turns the camera to saved position [n]. */
     fun gotoPreset(n: Int) = run { driver.gotoPreset(n) }
+
+    /** Saves where the camera points as position [n], then runs [done]. */
     fun savePreset(n: Int, done: () -> Unit) = run {
         driver.savePreset(n)
         withMain(done)
@@ -65,10 +70,13 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
         if (driver.caps.privacyMode) privacy.value = driver.privacy()
     }
 
+    /** Changes night vision on the camera, and [night] once it agreed. */
     fun setNight(m: NightMode) = run {
         driver.setNightMode(m)
         night.value = m
     }
+
+    /** Switches privacy mode, and [privacy] once the camera agreed. */
     fun setPrivacy(on: Boolean) = run {
         driver.setPrivacy(on)
         privacy.value = on
@@ -88,6 +96,7 @@ class CameraControls(val driver: CameraDriver, private val scope: CoroutineScope
         }
     }
 
+    /** Runs [block] in the background, after the commands before it, and shows what went wrong. */
     private fun run(block: suspend () -> Unit) {
         scope.launch(serial) {
             try {

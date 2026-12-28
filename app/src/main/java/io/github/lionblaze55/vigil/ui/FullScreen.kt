@@ -21,6 +21,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 /** Switches between portrait and full screen (landscape). [on] is how the phone is now. */
 class FullScreen(val on: Boolean, private val activity: Activity?) {
+    /** Turns full screen on or off by turning the picture. */
     fun set(on: Boolean) {
         activity?.requestedOrientation =
             if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

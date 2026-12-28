@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "Live"
 
+/** What's playing, and the buttons to change it. Get one with [rememberLivePlayer]. */
 class LivePlayer(private val ctx: Context) : CameraSound {
     private var controller: MediaController? = null
 
@@ -76,6 +77,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
         listenOnly = listen
     }
 
+    /** Connects to the playback service, starting it if needed. */
     fun connect() {
         // Whenever the service's player appears (first start, or after the service restarted),
         // give it the current view.
@@ -94,6 +96,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
         }, ContextCompat.getMainExecutor(ctx))
     }
 
+    /** Lets go of the service. The sound carries on if it was playing. */
     fun release() {
         scope.cancel()
         controller?.removeListener(listener)
@@ -152,6 +155,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
     /** Restarts the current stream (the safety net calls this when the picture is stuck). */
     fun reload() = whenReady { c -> if (c.currentMediaItem != null) restart(c) }
 
+    /** Starts the current stream over, and gives the new one the picture's view. */
     private fun restart(c: MediaController) {
         LiveState.hasPicture.value = false
         c.stop()
@@ -188,6 +192,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
         if (this.view === view) this.view = null
     }
 
+    /** Runs [block] now, or as soon as the service is connected. */
     private fun whenReady(block: (MediaController) -> Unit) {
         val c = controller
         if (c != null) {
@@ -201,6 +206,7 @@ class LivePlayer(private val ctx: Context) : CameraSound {
         }
     }
 
+    /** Copies the player's state to the fields above, which makes the screens redraw. */
     private fun sync() {
         val c = controller ?: return
         cameraId = c.currentMediaItem?.mediaId

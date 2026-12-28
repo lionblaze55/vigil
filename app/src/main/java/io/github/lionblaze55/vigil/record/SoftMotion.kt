@@ -116,6 +116,7 @@ class SoftMotion(params: VideoParams, private val sensitivity: Int) {
         return result
     }
 
+    /** Lets go of the video decoder. */
     fun close() {
         runCatching { codec.stop() }
         codec.release()

@@ -17,6 +17,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Writes the report and opens the share sheet. */
 suspend fun shareLog(ctx: Context) {
     val app = ctx.applicationContext as VigilApp
     val file = withContext(Dispatchers.IO) {

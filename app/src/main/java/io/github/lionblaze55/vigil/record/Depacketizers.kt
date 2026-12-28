@@ -33,6 +33,7 @@ class RtpClock(private val clockRate: Int, private val arrival: () -> Long = { 0
     private var last = 0L
     private var wraps = 0L
 
+    /** The time of RTP timestamp [ts], in microseconds since the connection started. */
     fun toUs(ts: Long): Long {
         if (first < 0) {
             first = ts
@@ -63,6 +64,7 @@ class VideoParams(val hevc: Boolean, val vps: ByteArray?, val sps: ByteArray, va
         listOf(START + sps, START + pps)
     }
 
+    /** True if [o] describes the same video, so both can go in one file. */
     fun sameAs(o: VideoParams?) = o != null && o.hevc == hevc && o.sps.contentEquals(sps) && o.pps.contentEquals(pps)
 
     companion object {
@@ -122,6 +124,7 @@ class VideoDepacketizer(private val hevc: Boolean, fmtp: Map<String, String>, pr
         return out
     }
 
+    /** Adds an H.264 packet. The names and numbers are from RFC 6184. */
     private fun pushH264(p: RtpPacket) {
         val d = p.payload
         val o = p.offset
@@ -159,6 +162,7 @@ class VideoDepacketizer(private val hevc: Boolean, fmtp: Map<String, String>, pr
         }
     }
 
+    /** Adds an H.265 packet. The names and numbers are from RFC 7798. */
     private fun pushH265(p: RtpPacket) {
         val d = p.payload
         val o = p.offset
@@ -243,6 +247,7 @@ class VideoDepacketizer(private val hevc: Boolean, fmtp: Map<String, String>, pr
         frame.write(d, o, n)
     }
 
+    /** Hands over the frame collected so far, or null if there's nothing in it. */
     private fun finish(): Sample? {
         if (frame.size() == 0 || frameTs < 0) {
             frameKey = false
@@ -254,6 +259,7 @@ class VideoDepacketizer(private val hevc: Boolean, fmtp: Map<String, String>, pr
         return s
     }
 
+    /** Builds [params] once all the parameter sets are there. */
     private fun updateParams() {
         val s = sps ?: return
         val p = pps ?: return
@@ -284,6 +290,7 @@ class AacDepacketizer(fmtp: Map<String, String>, private val clock: RtpClock) {
     val sampleRate: Int get() = RATES.getOrElse(((config[0].toInt() and 0x07) shl 1) or ((config[1].toInt() and 0x80) shr 7)) { 16000 }
     val channels: Int get() = ((config[1].toInt() shr 3) and 0x0F).coerceAtLeast(1)
 
+    /** The AAC frames in one packet. */
     fun push(p: RtpPacket): List<Sample> {
         val d = p.payload
         var o = p.offset
@@ -319,6 +326,7 @@ class AacDepacketizer(fmtp: Map<String, String>, private val clock: RtpClock) {
 class BitReader(private val d: ByteArray, private val start: Int, private val len: Int) {
     private var pos = 0
 
+    /** The next [n] bits as a number. Past the end it reads zeros. */
     fun read(n: Int): Int {
         var v = 0
         repeat(n) {
@@ -330,6 +338,7 @@ class BitReader(private val d: ByteArray, private val start: Int, private val le
         return v
     }
 
+    /** Skips [n] bits. */
     fun skip(n: Int) {
         pos += n
     }
@@ -341,6 +350,7 @@ class BitReader(private val d: ByteArray, private val start: Int, private val le
         return (1 shl zeros) - 1 + read(zeros)
     }
 
+    /** Exp-Golomb signed value. */
     fun se(): Int {
         val k = ue()
         return if (k and 1 == 1) (k + 1) / 2 else -(k / 2)

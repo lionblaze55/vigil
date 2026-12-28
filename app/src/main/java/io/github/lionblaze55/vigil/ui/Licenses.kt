@@ -93,10 +93,7 @@ fun LicensesDialog(onClose: () -> Unit) {
                 SectionTitle("Apache License 2.0")
                 Card {
                     if (!showText) {
-                        Row2("Show the full licence text", "The terms the Apache 2.0 libraries above are used under", onClick = {
-                            showText =
-                                true
-                        })
+                        Row2("Show the full licence text", "The terms the libraries above are used under", onClick = { showText = true })
                     } else {
                         Text(
                             apache,

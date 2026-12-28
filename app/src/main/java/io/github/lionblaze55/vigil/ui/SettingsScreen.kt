@@ -61,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** The Settings screen. Each card has its own function below. */
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as VigilApp
@@ -245,6 +246,7 @@ private fun UpdatesCard(settings: AppSettings) = Card {
     var checking by remember { mutableStateOf(false) }
     val last = remember(checking) { AppUpdater.lastChecked(ctx) }
 
+    /** Asks GitHub now, whatever the last check was. */
     fun check() {
         checking = true
         scope.launch {

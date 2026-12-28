@@ -22,6 +22,7 @@ sealed interface TestResult {
     data class Failed(val message: String) : TestResult
 }
 
+/** Tries [cam] as it's filled in, saved or not. Never throws: a problem is a [TestResult.Failed]. */
 suspend fun testConnection(cam: CameraConfig): TestResult = withContext(Dispatchers.IO) {
     try {
         val probe = driverFor(cam).probe()

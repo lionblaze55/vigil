@@ -61,6 +61,7 @@ data class SdpTrack(
 
 /** Parses the bits of an SDP description that recording and talk need. */
 object Sdp {
+    /** The tracks in [sdp]. Lines it doesn't know are skipped. */
     fun parse(sdp: String): List<SdpTrack> {
         // One block of lines per "m=" line; what comes before the first describes the session.
         val blocks = mutableListOf<MutableList<String>>()
@@ -70,6 +71,7 @@ object Sdp {
         return blocks.mapNotNull(::track)
     }
 
+    /** One "m=" block as a track, or null if it has no usable format. */
     private fun track(lines: List<String>): SdpTrack? {
         val m = lines[0].substring(2).split(' ')
         fun attr(name: String) = lines.filter { it.startsWith("a=$name:") }.map { it.substringAfter(':') }
@@ -118,10 +120,11 @@ class RtspClient(
     private val user = uri.rawUserInfo?.substringBefore(':')?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
     private val pass = uri.rawUserInfo?.substringAfter(':', "")?.let { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }
 
+    private val port = if (uri.port > 0) uri.port else 554
+
     /** The URL without the login, which is what goes in requests. */
-    private val cleanUrl = "rtsp://${uri.host}:${if (uri.port > 0) uri.port else 554}${uri.rawPath ?: "/"}${uri.rawQuery?.let {
-        "?$it"
-    } ?: ""}"
+    private val cleanUrl =
+        "rtsp://${uri.host}:$port${uri.rawPath ?: "/"}" + uri.rawQuery?.let { "?$it" }.orEmpty()
     private val socket = Socket()
     private lateinit var input: DataInputStream
     private lateinit var output: OutputStream
@@ -135,8 +138,9 @@ class RtspClient(
     var sessionTimeoutSec = 60
         private set
 
+    /** Opens the connection. Throws if the camera can't be reached. */
     fun connect() {
-        socket.connect(InetSocketAddress(uri.host, if (uri.port > 0) uri.port else 554), timeoutMs)
+        socket.connect(InetSocketAddress(uri.host, port), timeoutMs)
         socket.soTimeout = timeoutMs
         socket.tcpNoDelay = true
         input = DataInputStream(BufferedInputStream(socket.getInputStream(), 256 * 1024))
@@ -251,20 +255,18 @@ class RtspClient(
         throw AuthException("The camera didn't accept the username or password")
     }
 
+    /** Writes one request. Every request has a number (CSeq) and, once we know how, the login. */
     @Synchronized
     private fun send(method: String, url: String, headers: Map<String, String>) {
         val sb = StringBuilder("$method $url RTSP/1.0\r\nCSeq: ${++cseq}\r\nUser-Agent: Vigil\r\n")
         for ((k, v) in headers) sb.append(k).append(": ").append(v).append("\r\n")
         if (backchannel) sb.append("Require: www.onvif.org/ver20/backchannel\r\n")
         if (user != null) {
-            when {
-                basic -> sb.append(
-                    "Authorization: Basic "
-                ).append(Base64.getEncoder().encodeToString("$user:$pass".toByteArray())).append("\r\n")
-                challenge != null -> sb.append(
-                    "Authorization: "
-                ).append(challenge!!.authorization(user, pass.orEmpty(), method, url)).append("\r\n")
+            val login = when {
+                basic -> "Basic " + Base64.getEncoder().encodeToString("$user:$pass".toByteArray())
+                else -> challenge?.authorization(user, pass.orEmpty(), method, url)
             }
+            if (login != null) sb.append("Authorization: $login\r\n")
         }
         sb.append("\r\n")
         output.write(sb.toString().toByteArray())
@@ -286,10 +288,8 @@ class RtspClient(
         val head = readHeaderBlock("R")
         val lines = head.split("\r\n")
         val status = lines.first().split(' ').getOrNull(1)?.toIntOrNull() ?: 0
-        val headers = lines.drop(1).filter { ':' in it }.associate {
-            it.substringBefore(':').trim().lowercase() to
-                it.substringAfter(':').trim()
-        }
+        val headers = lines.drop(1).filter { ':' in it }
+            .associate { it.substringBefore(':').trim().lowercase() to it.substringAfter(':').trim() }
         val len = headers["content-length"]?.toIntOrNull() ?: 0
         val body = if (len > 0) ByteArray(len).also { input.readFully(it) }.toString(Charsets.UTF_8) else ""
         return Response(status, headers, body)

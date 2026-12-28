@@ -32,6 +32,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+/** Pan, tilt, zoom and snapshots over ONVIF (experimental). Calls block: use a background thread. */
 class OnvifDriver(private val cam: CameraConfig) : CameraDriver {
     @Volatile override var caps = Caps(panTilt = true, opticalZoom = true, snapshot = true)
         private set
@@ -81,6 +82,7 @@ class OnvifDriver(private val cam: CameraConfig) : CameraDriver {
 
     // ---- ONVIF plumbing ----
 
+    /** Moves at a speed of -1 to 1 along each axis, until [stopAll]. */
     private fun continuous(x: Float, y: Float, z: Float) {
         discover()
         val url = ptzUrl ?: throw IOException("This camera has no ONVIF pan/tilt")

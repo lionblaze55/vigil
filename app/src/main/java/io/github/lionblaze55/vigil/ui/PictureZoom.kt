@@ -39,11 +39,13 @@ class PictureZoom(saved: ViewState = ViewState()) {
         if (zoom == 1f) pan = Offset.Zero
     }
 
+    /** Zooms and moves at once, while two fingers are on the picture. */
     fun set(zoom: Float, pan: Offset) {
         this.zoom = zoom.coerceIn(1f, MAX_ZOOM)
         this.pan = pan
     }
 
+    /** What [ViewStore] keeps. */
     fun toSaved() = ViewState(zoom, pan.x, pan.y)
 }
 
@@ -64,6 +66,7 @@ class PictureBox(private val boxW: Float, private val boxH: Float, aspect: Float
     /** The picture's size before zooming. */
     val size: Pair<Float, Float> = fitSize(boxW, boxH, aspect, fit)
 
+    /** [pan] in pixels of this window. */
     fun toPixels(pan: Offset) = Offset(pan.x * boxW, pan.y * boxH)
 
     /**

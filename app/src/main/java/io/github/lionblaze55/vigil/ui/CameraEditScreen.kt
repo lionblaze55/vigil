@@ -65,215 +65,189 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Edits [existing], or adds a new camera if that's null. Nothing is saved until you tap Save. */
 @Composable
 fun CameraEditScreen(existing: CameraConfig?, onDone: () -> Unit) {
-    val ctx = LocalContext.current
-    val app = ctx.applicationContext as VigilApp
+    val app = LocalContext.current.applicationContext as VigilApp
     val scope = rememberCoroutineScope()
-    var c by remember { mutableStateOf(existing ?: CameraConfig(name = "Camera ${app.cameras.cameras.value.size + 1}")) }
+    var cam by remember { mutableStateOf(existing ?: CameraConfig(name = "Camera ${app.cameras.cameras.value.size + 1}")) }
     var test by remember { mutableStateOf<TestResult?>(null) }
-    var showPw by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var askRemove by remember { mutableStateOf(false) }
     val startCamera = app.settings.app.startCamera
     var isDefault by remember { mutableStateOf(existing != null && startCamera.value == existing.id) }
+
+    /** Saves the camera and whether it's the one Vigil opens with. */
     fun save() {
-        app.cameras.save(c)
+        app.cameras.save(cam)
         // Default camera: set it to this one, or clear it if this one was the default.
         if (isDefault) {
-            startCamera.set(c.id)
-        } else if (startCamera.value == c.id) {
+            startCamera.set(cam.id)
+        } else if (startCamera.value == cam.id) {
             startCamera.set("")
         }
     }
 
+    /** Tries the connection with what's filled in now. */
     fun runTest() {
         test = TestResult.Running
-        val cam = c
         scope.launch {
-            test = testConnection(cam)
-            (test as? TestResult.Ok)?.probe?.model?.takeIf { it.isNotBlank() }?.let { m -> c = c.copy(model = m) }
+            val result = testConnection(cam)
+            test = result
+            // Keep the model it reported, to show in the camera list.
+            if (result is TestResult.Ok && result.probe.model.isNotBlank()) cam = cam.copy(model = result.probe.model)
+        }
+    }
+
+    /** Fixes a camera that ships with its microphone switched off. */
+    fun switchSoundOn(found: TestResult.Ok) {
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { driverFor(cam).enableAudio() }
+                    .onFailure { AppLog.w("Camera", "can't switch sound on", it) }.isSuccess
+            }
+            test = if (ok) {
+                found.copy(probe = found.probe.copy(audioEnabled = true))
+            } else {
+                TestResult.Failed("Couldn't switch the camera's sound on")
+            }
         }
     }
 
     Column(Modifier.fillMaxSize().background(Bg).statusBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextMain) }
-            Text(
-                if (existing ==
-                    null
-                ) {
-                    "Add camera"
-                } else {
-                    "Edit camera"
-                },
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = {
-                save()
-                onDone()
-            }, enabled = c.isComplete) {
-                Text("Save", color = if (c.isComplete) Accent else TextDim, fontWeight = FontWeight.SemiBold)
-            }
+        EditTopBar(if (existing == null) "Add camera" else "Edit camera", canSave = cam.isComplete, onBack = onDone) {
+            save()
+            onDone()
         }
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp)
         ) {
             SectionTitle("Kind of camera")
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CameraKind.entries.forEach { k ->
-                    val on = c.kind == k
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (on) Accent.copy(alpha = 0.12f) else Surface1)
-                            .border(1.dp, if (on) Accent else Line, RoundedCornerShape(16.dp)).clickable {
-                                c = c.copy(kind = k)
-                                test = null
-                            }
-                            .padding(14.dp)
-                    ) {
-                        Text(k.label, color = if (on) Accent else TextMain, fontWeight = FontWeight.Medium)
-                        Text(k.blurb, color = TextDim, fontSize = 13.sp)
-                    }
-                }
+            KindPicker(cam.kind) {
+                cam = cam.copy(kind = it)
+                test = null
             }
-
             SectionTitle("Camera")
-            Field("Name", c.name, "Nursery, Living room…") { c = c.copy(name = it) }
-            if (c.kind == CameraKind.AMCREST) {
-                Field("IP address", c.host, "192.168.1.50", KeyboardType.Uri) { c = c.copy(host = it.trim()) }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Field("HTTP port", c.httpPort.toString(), "80", KeyboardType.Number, Modifier.weight(1f)) { v ->
-                        v.toIntOrNull()?.let {
-                            c =
-                                c.copy(httpPort = it)
-                        }
-                    }
-                    Field("RTSP port", c.rtspPort.toString(), "554", KeyboardType.Number, Modifier.weight(1f)) { v ->
-                        v.toIntOrNull()?.let {
-                            c =
-                                c.copy(rtspPort = it)
-                        }
-                    }
-                    Field("Channel", c.channel.toString(), "1", KeyboardType.Number, Modifier.weight(1f)) { v ->
-                        v.toIntOrNull()?.let {
-                            c =
-                                c.copy(channel = it.coerceAtLeast(1))
-                        }
-                    }
-                }
-            } else {
-                Field("Main stream (RTSP address)", c.mainUrl, "rtsp://192.168.1.60:554/stream1", KeyboardType.Uri) {
-                    c =
-                        c.copy(mainUrl = it.trim())
-                }
-                Field("Sub stream (optional)", c.subUrl, "rtsp://192.168.1.60:554/stream2", KeyboardType.Uri) {
-                    c =
-                        c.copy(subUrl = it.trim())
-                }
-                if (c.kind ==
-                    CameraKind.ONVIF
-                ) {
-                    Field("ONVIF port", c.httpPort.toString(), "80", KeyboardType.Number) { v ->
-                        v.toIntOrNull()?.let {
-                            c =
-                                c.copy(httpPort = it)
-                        }
-                    }
-                }
-            }
-
+            AddressFields(cam) { cam = it }
             SectionTitle("Login")
-            Field("Username", c.user, "admin") { c = c.copy(user = it.trim()) }
-            Field(
-                "Password",
-                c.password,
-                "",
-                KeyboardType.Password,
-                visual = if (showPw) VisualTransformation.None else PasswordVisualTransformation(),
-                trailing = {
-                    IconButton(onClick = {
-                        showPw = !showPw
-                    }) { Icon(if (showPw) Icons.Default.VisibilityOff else Icons.Default.Visibility, "Show password", tint = TextDim) }
-                }
-            ) {
-                c = c.copy(password = it)
-            }
-            Text(
-                "Saved encrypted on this phone. Vigil only talks to the camera on your network.",
-                color = TextDim,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-            )
-
+            LoginFields(cam) { cam = it }
             Spacer(Modifier.height(12.dp))
             Card {
-                SwitchRow("Open when Vigil starts", "Makes this the default camera. Change how it opens in Settings", isDefault) {
-                    isDefault =
-                        it
-                }
+                val summary = "Makes this the default camera. Change how it opens in Settings"
+                SwitchRow("Open when Vigil starts", summary, isDefault) { isDefault = it }
             }
-
             Spacer(Modifier.height(20.dp))
-            Row(
-                Modifier.fillMaxWidth().clip(CircleShape).background(if (c.isComplete) Surface2 else Surface1)
-                    .border(1.dp, Line, CircleShape).clickable(enabled = c.isComplete && test != TestResult.Running) {
-                        runTest()
-                    }.padding(14.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (test ==
-                    TestResult.Running
-                ) {
-                    CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), color = Accent, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(10.dp))
-                }
-                Text(if (test == TestResult.Running) "Testing…" else "Test connection", color = TextMain, fontWeight = FontWeight.Medium)
-            }
-            when (val t = test) {
-                is TestResult.Ok -> TestCard(t, c.kind == CameraKind.AMCREST) {
-                    scope.launch {
-                        val ok = withContext(Dispatchers.IO) {
-                            runCatching { driverFor(c).enableAudio() }
-                                .onFailure { AppLog.w("Camera", "can't switch sound on", it) }.isSuccess
-                        }
-                        test =
-                            if (ok) {
-                                t.copy(
-                                    probe = t.probe.copy(audioEnabled = true)
-                                )
-                            } else {
-                                TestResult.Failed("Couldn't switch the camera's sound on")
-                            }
-                    }
-                }
-                is TestResult.Failed -> Text(t.message, color = Danger, modifier = Modifier.padding(top = 12.dp, start = 4.dp))
+            TestButton(running = test == TestResult.Running, enabled = cam.isComplete, onClick = ::runTest)
+            when (val result = test) {
+                is TestResult.Ok -> TestCard(result, cam.kind == CameraKind.AMCREST) { switchSoundOn(result) }
+                is TestResult.Failed -> Text(result.message, color = Danger, modifier = Modifier.padding(top = 12.dp, start = 4.dp))
                 else -> {}
             }
-
             if (existing != null) {
                 Spacer(Modifier.height(28.dp))
-                TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) { Text("Remove camera", color = Danger) }
+                TextButton(onClick = { askRemove = true }, modifier = Modifier.fillMaxWidth()) { Text("Remove camera", color = Danger) }
             }
             Spacer(Modifier.height(32.dp))
         }
     }
 
-    if (confirmDelete && existing != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Remove ${existing.name}?") },
-            text = { Text("Its settings are removed from Vigil. Recorded clips stay in the Clips list until you delete them.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    app.cameras.delete(existing.id)
-                    confirmDelete = false
-                    onDone()
-                }) { Text("Remove", color = Danger) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel", color = TextMain) } },
-            containerColor = Surface1
-        )
+    if (askRemove && existing != null) {
+        RemoveDialog(existing.name, onDismiss = { askRemove = false }) {
+            app.cameras.delete(existing.id)
+            askRemove = false
+            onDone()
+        }
+    }
+}
+
+@Composable
+private fun EditTopBar(title: String, canSave: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextMain) }
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        TextButton(onClick = onSave, enabled = canSave) {
+            Text("Save", color = if (canSave) Accent else TextDim, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** One box per [CameraKind]. A new kind shows up here by itself. */
+@Composable
+private fun KindPicker(current: CameraKind, onPick: (CameraKind) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CameraKind.entries.forEach { kind ->
+            val on = current == kind
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (on) Accent.copy(alpha = 0.12f) else Surface1)
+                    .border(1.dp, if (on) Accent else Line, RoundedCornerShape(16.dp)).clickable { onPick(kind) }
+                    .padding(14.dp)
+            ) {
+                Text(kind.label, color = if (on) Accent else TextMain, fontWeight = FontWeight.Medium)
+                Text(kind.blurb, color = TextDim, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+/** The name, and how to reach the camera. Which fields there are depends on its kind. */
+@Composable
+private fun AddressFields(cam: CameraConfig, onChange: (CameraConfig) -> Unit) {
+    Field("Name", cam.name, "Nursery, Living room…") { onChange(cam.copy(name = it)) }
+    if (cam.kind == CameraKind.AMCREST) {
+        // Vigil works out the stream addresses of these cameras itself (see CameraConfig.rtspUrl).
+        Field("IP address", cam.host, "192.168.1.50", KeyboardType.Uri) { onChange(cam.copy(host = it.trim())) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            NumberField("HTTP port", cam.httpPort, Modifier.weight(1f)) { onChange(cam.copy(httpPort = it)) }
+            NumberField("RTSP port", cam.rtspPort, Modifier.weight(1f)) { onChange(cam.copy(rtspPort = it)) }
+            NumberField("Channel", cam.channel, Modifier.weight(1f)) { onChange(cam.copy(channel = it.coerceAtLeast(1))) }
+        }
+        return
+    }
+    Field("Main stream (RTSP address)", cam.mainUrl, "rtsp://192.168.1.60:554/stream1", KeyboardType.Uri) {
+        onChange(cam.copy(mainUrl = it.trim()))
+    }
+    Field("Sub stream (optional)", cam.subUrl, "rtsp://192.168.1.60:554/stream2", KeyboardType.Uri) {
+        onChange(cam.copy(subUrl = it.trim()))
+    }
+    if (cam.kind == CameraKind.ONVIF) NumberField("ONVIF port", cam.httpPort) { onChange(cam.copy(httpPort = it)) }
+}
+
+@Composable
+private fun LoginFields(cam: CameraConfig, onChange: (CameraConfig) -> Unit) {
+    var show by remember { mutableStateOf(false) }
+    Field("Username", cam.user, "admin") { onChange(cam.copy(user = it.trim())) }
+    Field(
+        "Password",
+        cam.password,
+        "",
+        KeyboardType.Password,
+        visual = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+        trailing = {
+            IconButton(onClick = { show = !show }) {
+                Icon(if (show) Icons.Default.VisibilityOff else Icons.Default.Visibility, "Show password", tint = TextDim)
+            }
+        }
+    ) { onChange(cam.copy(password = it)) }
+    Text(
+        "Saved encrypted on this phone. Vigil only talks to the camera on your network.",
+        color = TextDim,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+    )
+}
+
+@Composable
+private fun TestButton(running: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(CircleShape).background(if (enabled) Surface2 else Surface1)
+            .border(1.dp, Line, CircleShape).clickable(enabled = enabled && !running, onClick = onClick).padding(14.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (running) {
+            CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), color = Accent, strokeWidth = 2.dp)
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(if (running) "Testing…" else "Test connection", color = TextMain, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -287,13 +261,7 @@ private fun TestCard(t: TestResult.Ok, canFixAudio: Boolean, fixAudio: () -> Uni
             if (t.probe.firmware.isNotBlank()) Text("Firmware: ${t.probe.firmware}", color = TextDim, fontSize = 13.sp)
             Text("Video: ${t.video}", color = TextDim, fontSize = 13.sp)
             Text(
-                "Sound: " + if (t.probe.audioEnabled) {
-                    t.probe.audioCodec.ifEmpty {
-                        "yes"
-                    }
-                } else {
-                    "switched off on the camera"
-                },
+                "Sound: " + if (t.probe.audioEnabled) t.probe.audioCodec.ifEmpty { "yes" } else "switched off on the camera",
                 color = TextDim,
                 fontSize = 13.sp
             )
@@ -312,6 +280,24 @@ private fun TestCard(t: TestResult.Ok, canFixAudio: Boolean, fixAudio: () -> Uni
     }
 }
 
+@Composable
+private fun RemoveDialog(name: String, onDismiss: () -> Unit, onRemove: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Remove $name?") },
+        text = { Text("Its settings are removed from Vigil. Recorded clips stay in the Clips list until you delete them.") },
+        confirmButton = { TextButton(onClick = onRemove) { Text("Remove", color = Danger) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = TextMain) } },
+        containerColor = Surface1
+    )
+}
+
+/** A whole number. Anything that isn't one is ignored while typing. */
+@Composable
+private fun NumberField(label: String, value: Int, modifier: Modifier = Modifier.fillMaxWidth(), onChange: (Int) -> Unit) =
+    Field(label, value.toString(), "", KeyboardType.Number, modifier) { text -> text.toIntOrNull()?.let(onChange) }
+
+/** A text box in Vigil's colours. [hint] shows while it's empty. */
 @Composable
 private fun Field(
     label: String,

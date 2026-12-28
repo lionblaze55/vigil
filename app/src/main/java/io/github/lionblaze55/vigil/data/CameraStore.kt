@@ -19,6 +19,7 @@ class CameraStore(private val prefs: SharedPreferences, private val secrets: Sec
     private val _cameras = MutableStateFlow(load())
     val cameras: StateFlow<List<CameraConfig>> = _cameras.asStateFlow()
 
+    /** The camera with this [id], or null if it was removed. */
     fun get(id: String): CameraConfig? = _cameras.value.firstOrNull { it.id == id }
 
     /** Adds [cam], or replaces the camera with the same id. */
@@ -29,6 +30,7 @@ class CameraStore(private val prefs: SharedPreferences, private val secrets: Sec
         write(list)
     }
 
+    /** Removes a camera and its password. Its clips stay (see ClipLibrary). */
     fun delete(id: String) {
         secrets.remove("pw.$id")
         write(_cameras.value.filterNot { it.id == id })

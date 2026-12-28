@@ -28,12 +28,8 @@
  */
 package io.github.lionblaze55.vigil.ui
 
-import android.Manifest
-import android.os.Build
 import android.view.TextureView
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -93,7 +89,6 @@ import io.github.lionblaze55.vigil.record.RecorderState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Picture-in-picture state, shared with MainActivity (which owns entering PiP). */
@@ -368,15 +363,14 @@ private fun LiveTalkButton(parts: LiveParts, start: () -> Unit) {
 private fun RecordButton(parts: LiveParts) {
     val ctx = LocalContext.current
     val cam = parts.cam
-    // Recording works without this permission; you just wouldn't see its notification.
-    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val askNotifications = rememberNotificationPermission()
     StripButton(
         Icons.Default.FiberManualRecord,
         if (cam.recording) "Recording" else "Record",
         active = cam.recording,
         tint = Danger
     ) {
-        if (Build.VERSION.SDK_INT >= 33 && !cam.recording) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (!cam.recording) askNotifications()
         parts.saveCam { it.copy(recording = !it.recording) }
         RecorderService.sync(ctx)
         parts.overlay.touched()
@@ -433,6 +427,7 @@ private class Overlay {
         touches++
     }
 
+    /** The picture was tapped: hide the controls, or show them again. */
     fun toggle() {
         shown = !shown
         touches++
