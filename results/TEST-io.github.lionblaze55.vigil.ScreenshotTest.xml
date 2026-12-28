@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.lionblaze55.vigil.ScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-28T18:05:25.611Z" hostname="runnervmee2he" time="8.783">
+  <properties/>
+  <testcase name="listen" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="5.075"/>
+  <testcase name="addCamera" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.507"/>
+  <testcase name="home" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.412"/>
+  <testcase name="live" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.384"/>
+  <testcase name="clips" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.4"/>
+  <testcase name="liveMotion" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.385"/>
+  <testcase name="liveMove" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.39"/>
+  <testcase name="landscape" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.524"/>
+  <testcase name="settings" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.412"/>
+  <testcase name="liveCameraShape" classname="io.github.lionblaze55.vigil.ScreenshotTest" time="0.292"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
