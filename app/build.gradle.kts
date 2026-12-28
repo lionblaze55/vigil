@@ -66,6 +66,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Its own id and name (src/debug/res), so a test build sits next to the real app on your
+            // phone instead of refusing to install over it.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

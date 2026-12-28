@@ -5,7 +5,8 @@ the app's built-in updater.
 
 ## Making a release
 
-1. Add a section for the new version at the top of `CHANGELOG.md` (`## 0.2.0`, then the notes).
+1. In `CHANGELOG.md`, rename the `## Unreleased` section at the top to the new version, like `## 0.2.0`.
+   People see these notes in the update popup, so write them for users.
 2. Bump `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main`.
 3. Publish it, in one of two ways:
 
@@ -56,7 +57,8 @@ whenever `site/`, `docs/`, `CHANGELOG.md` or `README.md` change, and after each 
 
 - Landing page: `site/pages/index.html`; shared header and footer: `site/template.html`.
 - Styles: `site/assets/style.css`. Screenshots: `site/assets/shots/`.
-- Wiki pages are the files in `docs/`; add new ones to the `WIKI` list in `site/build.py`.
+- Wiki pages are the files in `docs/`; add new ones to `WIKI_PARTS` in `site/build.py` and to
+  `docs/Home.md`.
 
 Preview locally:
 

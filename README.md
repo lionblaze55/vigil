@@ -50,9 +50,14 @@ other brands.
 
 ## Documentation
 
-The [wiki](https://lionblaze55.github.io/vigil/wiki/) (the files in [docs/](docs/)) covers using
-the app, every recording setting, troubleshooting, how the code is put together, building,
-testing and releasing.
+The [wiki](https://lionblaze55.github.io/vigil/wiki/) has two parts. It's also in this repository, in
+[docs/](docs/).
+
+- **User guide:** [getting started](docs/Getting-started.md), the live view, listening and talk, motion
+  recording, every setting, and [troubleshooting](docs/Troubleshooting.md).
+- **Developer guide:** [setting up and a first change](docs/Developer-guide.md), how the app works, step by
+  step [changes](docs/Making-changes.md), the camera protocols, finding problems, and
+  [making your own version](docs/Your-own-version.md).
 
 ## Building
 
@@ -61,8 +66,7 @@ testing and releasing.
 ./gradlew testDebugUnitTest
 ```
 
-Details in [Building and testing](docs/Building-and-testing.md). To change something, start with the
-[developer guide](docs/Developer-guide.md).
+Details in [Building and testing](docs/Building-and-testing.md).
 
 ## Support
 

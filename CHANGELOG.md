@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Fixed: after a few dropouts, motion recording waited a full minute before every new try, even if it
+  had worked fine in between.
+- Fixed: recording works with cameras that choose their own channel numbers.
+- The wiki now has a user guide, with every setting explained, and a developer guide for changing Vigil
+  or making your own version of it.
+
 ## 0.1.7
 - Fixed: listening could stop for good during the night. If the camera or Wi-Fi dropped out for
   about 8 seconds, Vigil took the stream for finished and never reconnected. Now it keeps trying

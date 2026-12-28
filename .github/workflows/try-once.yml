@@ -1,0 +1,31 @@
+# One-off test run on a throwaway branch. Not for main.
+name: Try once
+on:
+  push:
+    branches: [style]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          for n in 1 2 3; do
+            ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*CameraRecorderTest*' --tests '*LiveServiceTest*' --tests '*RtspIntegrationTest*' --tests '*ScreenshotTest*' > try.log 2>&1 && break
+            grep -qE "429|Could not (GET|download|find|resolve)" try.log || break
+            sleep 60
+          done
+          ./gradlew --no-daemon styleFix > style.log 2>&1 || true
+          mkdir -p results && cp app/build/test-results/testDebugUnitTest/*.xml results/ || true
+          cp -r app/build/screens results/screens || true
+          rm .github/workflows/try-once.yml
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git checkout -q -b style-fixed
+          git add -A && git commit -q -m "One-off result"
+          git push -q -f origin style-fixed
