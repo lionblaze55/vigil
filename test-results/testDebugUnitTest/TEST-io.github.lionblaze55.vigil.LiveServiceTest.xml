@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.lionblaze55.vigil.LiveServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T18:18:20.896Z" hostname="runnervmee2he" time="99.262">
+  <properties/>
+  <testcase name="staysPausedWhenYouPause" classname="io.github.lionblaze55.vigil.LiveServiceTest" time="16.929"/>
+  <testcase name="letsGoWhenYouStop" classname="io.github.lionblaze55.vigil.LiveServiceTest" time="2.106"/>
+  <testcase name="soundSurvivesTheCamerasClockStartingOver" classname="io.github.lionblaze55.vigil.LiveServiceTest" time="56.377"/>
+  <testcase name="comesBackAfterTheCameraWasAwayForAWhile" classname="io.github.lionblaze55.vigil.LiveServiceTest" time="12.685"/>
+  <testcase name="comesBackAfterTheCameraGoesQuiet" classname="io.github.lionblaze55.vigil.LiveServiceTest" time="11.165"/>
+  <system-out><![CDATA[I/ExoPlayerImpl: Init bb86228 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/MediaSessionImpl: Init 1c91c1c1 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+W/MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+I/MediaController: Init 4f4c31f4 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/Vigil/Live: play
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: pause
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: idle
+I/Vigil/Live: service stopped
+I/ExoPlayerImpl: Release bb86228 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaSessionImpl: Release 1c91c1c1 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaController: Release 4f4c31f4 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+W/OverlayConfig: partition_order.xml does not exist.
+I/Vigil/App: started, version 0.1.8
+I/ExoPlayerImpl: Init 572a1a00 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/MediaSessionImpl: Init 60a1e4d0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+W/MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+I/MediaController: Init 7544f289 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/Vigil/Live: play
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: idle
+I/Vigil/Live: service stopped
+I/ExoPlayerImpl: Release 572a1a00 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaSessionImpl: Release 60a1e4d0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaController: Release 7544f289 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+W/OverlayConfig: partition_order.xml does not exist.
+I/Vigil/App: started, version 0.1.8
+I/ExoPlayerImpl: Init 543456c0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/MediaSessionImpl: Init 240aa6e0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+W/MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+I/MediaController: Init 4b533d40 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/Vigil/Live: play
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: restarting the stream, try 1
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+LiveServiceTest: sound is -40 ms past the wrap, CONNECTING, player state 2, error null, camera sessions 1; at the end CONNECTING, player state 2, error null, camera sessions 2
+I/Vigil/Live: service stopped
+I/ExoPlayerImpl: Release 543456c0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaSessionImpl: Release 240aa6e0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaController: Release 4b533d40 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+W/OverlayConfig: partition_order.xml does not exist.
+I/Vigil/App: started, version 0.1.8
+I/ExoPlayerImpl: Init 4160a748 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/MediaSessionImpl: Init 15610a95 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+W/MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+I/MediaController: Init 50bf9ff0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/Vigil/Live: play
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+W/Vigil/Live: stream lost (it just stopped)
+I/Vigil/Live: reconnecting
+I/Vigil/Live: restarting the stream, try 1
+E/ExoPlayerImplInternal: Playback error
+  androidx.media3.exoplayer.ExoPlaybackException: Source error
+      at androidx.media3.exoplayer.ExoPlaybackException.copyWithMediaPeriodId(ExoPlaybackException.java:354)
+      at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:737)
+      at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:713)
+      at android.os.Handler.$$robo$$android_os_Handler$dispatchMessage(Handler.java:103)
+      at android.os.Handler.dispatchMessage(Handler.java)
+      at android.os.Looper.$$robo$$android_os_Looper$loopOnce(Looper.java:232)
+      at android.os.Looper.loopOnce(Looper.java)
+      at android.os.Looper.$$robo$$android_os_Looper$loop(Looper.java:317)
+      at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+      at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+      at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+      at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+      at org.robolectric.shadows.ShadowPausedLooper$LooperReflector$$Reflector16.loop(Unknown Source)
+      at org.robolectric.shadows.ShadowPausedLooper.loop(ShadowPausedLooper.java:444)
+      at android.os.Looper.loop(Looper.java)
+      at android.os.HandlerThread.$$robo$$android_os_HandlerThread$run(HandlerThread.java:85)
+      at android.os.HandlerThread.run(HandlerThread.java)
+  Caused by: java.net.ConnectException: Connection refused
+      at java.base/sun.nio.ch.Net.connect0(Native Method)
+      at java.base/sun.nio.ch.Net.connect(Net.java:591)
+      at java.base/sun.nio.ch.Net.connect(Net.java:580)
+      at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:593)
+      at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:351)
+      at java.base/java.net.Socket.connect(Socket.java:633)
+      at java.base/java.net.Socket.connect(Socket.java:583)
+      at java.base/java.net.Socket.<init>(Socket.java:507)
+      at java.base/java.net.Socket.<init>(Socket.java:287)
+      at java.base/javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:271)
+      at androidx.media3.exoplayer.rtsp.RtspClient.getSocket(RtspClient.java:321)
+      at androidx.media3.exoplayer.rtsp.RtspClient.start(RtspClient.java:211)
+      at androidx.media3.exoplayer.rtsp.RtspMediaPeriod.prepare(RtspMediaPeriod.java:160)
+      at androidx.media3.exoplayer.source.MaskingMediaPeriod.prepare(MaskingMediaPeriod.java:148)
+      at androidx.media3.exoplayer.MediaPeriodHolder.prepare(MediaPeriodHolder.java:523)
+      at androidx.media3.exoplayer.ExoPlayerImplInternal.maybeUpdateLoadingPeriod(ExoPlayerImplInternal.java:2220)
+      at androidx.media3.exoplayer.ExoPlayerImplInternal.updatePeriods(ExoPlayerImplInternal.java:2204)
+      at androidx.media3.exoplayer.ExoPlayerImplInternal.doSomeWork(ExoPlayerImplInternal.java:1104)
+      at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:562)
+      ... 14 more
+
+W/Vigil/Live: stream failed (ERROR_CODE_IO_UNSPECIFIED): ExoPlaybackException (Source error), caused by ConnectException (Connection refused)
+I/Vigil/Live: restarting the stream, try 2
+I/Vigil/Live: live
+I/Vigil/Live: service stopped
+I/ExoPlayerImpl: Release 4160a748 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaSessionImpl: Release 15610a95 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaController: Release 50bf9ff0 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+W/OverlayConfig: partition_order.xml does not exist.
+I/Vigil/App: started, version 0.1.8
+I/ExoPlayerImpl: Init 5936190d [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/MediaSessionImpl: Init 7073c242 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+W/MediaSessionCompat: Couldn't find a unique registered media button receiver in the given context.
+I/MediaController: Init 144dcf96 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35]
+I/Vigil/Live: play
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: live
+W/Vigil/Live: stream lost (it just stopped)
+I/Vigil/Live: reconnecting
+I/Vigil/Live: restarting the stream, try 1
+I/Vigil/Live: live
+I/Vigil/Live: connecting
+I/Vigil/Live: service stopped
+I/ExoPlayerImpl: Release 5936190d [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaSessionImpl: Release 7073c242 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+I/MediaController: Release 144dcf96 [AndroidXMedia3/1.5.1] [robolectric, robolectric, robolectric, 35] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.exoplayer.rtsp, media3.datasource, media3.extractor]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
