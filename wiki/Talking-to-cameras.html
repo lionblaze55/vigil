@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking to cameras · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Talking to cameras · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html" aria-current="page">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="talking-to-cameras">Talking to cameras<a class="headerlink" href="#talking-to-cameras" title="Permanent link">#</a></h1>
+<p>What goes over the network between Vigil and a camera, and how to try it yourself. Words you don't
+know are in the <a href="Glossary.html">Glossary</a>.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>How</th>
+<th>In the code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Picture and sound</td>
+<td>RTSP</td>
+<td>ExoPlayer for watching, <code>record/RtspClient.kt</code> for recording</td>
+</tr>
+<tr>
+<td>Talk</td>
+<td>RTSP, or HTTP on older cameras</td>
+<td><code>camera/TalkSinks.kt</code></td>
+</tr>
+<tr>
+<td>Controls of Amcrest and Dahua cameras</td>
+<td>HTTP, their own API</td>
+<td><code>camera/AmcrestDriver.kt</code></td>
+</tr>
+<tr>
+<td>Controls of other cameras</td>
+<td>ONVIF, which is XML over HTTP</td>
+<td><code>camera/OnvifDriver.kt</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="trying-commands">Trying commands<a class="headerlink" href="#trying-commands" title="Permanent link">#</a></h2>
+<p>You can do almost everything Vigil does from a computer on the same network. If something doesn't work
+in the app, this tells you whether it's the app or the camera.</p>
+<p><strong>Look at the stream</strong> in <a href="https://www.videolan.org">VLC</a> (Media › Open Network Stream), or ask what's in
+it with <code>ffprobe</code>, which comes with <a href="https://ffmpeg.org">ffmpeg</a>:</p>
+<pre><code>ffprobe -rtsp_transport tcp &quot;rtsp://admin:PASSWORD@192.168.1.50:554/cam/realmonitor?channel=1&amp;subtype=0&quot;
+</code></pre>
+<p>If the password has characters like <code>@</code>, <code>:</code> or <code>/</code>, they need to be written as <code>%40</code>, <code>%3A</code> and <code>%2F</code> in an
+address. <code>CameraConfig.rtspUrl</code> does that for you in the app.</p>
+<p><strong>Send a command</strong> with <code>curl</code>. Cameras want Digest login, and <code>-g</code> stops curl from trying to understand
+square brackets:</p>
+<pre><code>curl -g --digest -u admin:PASSWORD &quot;http://192.168.1.50/cgi-bin/magicBox.cgi?action=getDeviceType&quot;
+</code></pre>
+<p>A wrong password a few times in a row locks many cameras for half an hour.</p>
+<h2 id="rtsp-step-by-step">RTSP, step by step<a class="headerlink" href="#rtsp-step-by-step" title="Permanent link">#</a></h2>
+<p>RTSP looks like HTTP: a request with some headers, and an answer with a number. This is what
+<code>RtspClient</code> sends:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DESCRIBE</code></td>
+<td>"What do you have?" The answer is a list of tracks, in a format called SDP</td>
+</tr>
+<tr>
+<td><code>SETUP</code>, once per track</td>
+<td>"I want this one, over this same connection"</td>
+</tr>
+<tr>
+<td><code>PLAY</code></td>
+<td>The packets start coming</td>
+</tr>
+<tr>
+<td><code>GET_PARAMETER</code>, every 30 seconds</td>
+<td>"I'm still here." Without it, cameras hang up after a minute</td>
+</tr>
+<tr>
+<td><code>TEARDOWN</code></td>
+<td>Goodbye</td>
+</tr>
+</tbody>
+</table>
+<p>The first request gets a <code>401</code> with a puzzle in it. The answer to the puzzle proves you know the password
+without sending it. That's Digest login, in <code>net/DigestAuth.kt</code>.</p>
+<p>An SDP looks like this, shortened:</p>
+<pre><code>m=video 0 RTP/AVP 96
+a=rtpmap:96 H264/90000
+a=control:trackID=0
+m=audio 0 RTP/AVP 97
+a=rtpmap:97 MPEG4-GENERIC/16000/1
+a=control:trackID=1
+</code></pre>
+<p>Two tracks: H.264 video, and AAC sound at 16,000 samples a second. The numbers after the slash are the
+track's clock, which the time stamps in its packets count in.</p>
+<p>After <code>PLAY</code>, everything comes over the same connection, mixed together. Each packet has a <code>$</code> in front, a
+channel number that says which track it belongs to, and its length. A whole picture doesn't fit in one
+packet, so <code>record/Depacketizers.kt</code> puts them back together. The comments there name the exact standard for
+each format.</p>
+<h2 id="talk">Talk<a class="headerlink" href="#talk" title="Permanent link">#</a></h2>
+<p>Normal RTSP only goes from the camera to you. Cameras with a speaker have an extra audio track in the
+other direction, called a <strong>backchannel</strong>. It's only listed if you ask for it, with this header in every
+request:</p>
+<pre><code>Require: www.onvif.org/ver20/backchannel
+</code></pre>
+<p>The track is marked <code>a=sendonly</code>, and lists the sound formats the speaker takes. Vigil picks one, sets up
+only that track, and sends packets instead of receiving them.</p>
+<p>On Amcrest and Dahua cameras, <code>CameraConfig.talkUrl</code> adds <code>&amp;unicast=true&amp;proto=Onvif</code> to the stream address,
+because they list more formats that way.</p>
+<p>The HTTP way is one long upload to <code>audio.cgi</code>. Some cameras accept it, say everything is fine, and stay
+silent. That's why it's only tried last, and why there's a speaker test.</p>
+<h2 id="amcrest-and-dahua-commands">Amcrest and Dahua commands<a class="headerlink" href="#amcrest-and-dahua-commands" title="Permanent link">#</a></h2>
+<p>Every address starts with <code>http://CAMERA/cgi-bin/</code>. These are all the ones Vigil uses:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>magicBox.cgi?action=getDeviceType</code></td>
+<td>The model</td>
+</tr>
+<tr>
+<td><code>magicBox.cgi?action=getSoftwareVersion</code></td>
+<td>The firmware version</td>
+</tr>
+<tr>
+<td><code>ptz.cgi?action=start&amp;channel=0&amp;code=Up&amp;arg1=0&amp;arg2=4&amp;arg3=0</code></td>
+<td>Turns up at speed 4, until the same with <code>action=stop</code></td>
+</tr>
+<tr>
+<td><code>ptz.cgi?action=start&amp;channel=0&amp;code=GotoPreset&amp;arg1=0&amp;arg2=1&amp;arg3=0</code></td>
+<td>Goes to position 1. <code>SetPreset</code> saves it</td>
+</tr>
+<tr>
+<td><code>ptz.cgi?action=getCurrentProtocolCaps&amp;channel=0</code></td>
+<td>What the motor can do</td>
+</tr>
+<tr>
+<td><code>snapshot.cgi?channel=1</code></td>
+<td>A picture</td>
+</tr>
+<tr>
+<td><code>eventManager.cgi?action=attach&amp;codes=[VideoMotion]&amp;heartbeat=5</code></td>
+<td>Stays open, and sends a line when motion starts or stops</td>
+</tr>
+<tr>
+<td><code>audio.cgi?action=postAudio&amp;httptype=singlepart&amp;channel=1</code></td>
+<td>Talk, the older way</td>
+</tr>
+<tr>
+<td><code>configManager.cgi?action=getConfig&amp;name=Encode</code></td>
+<td>Reads a group of settings</td>
+</tr>
+<tr>
+<td><code>configManager.cgi?action=setConfig&amp;Encode[0].MainFormat[0].AudioEnable=true</code></td>
+<td>Changes one</td>
+</tr>
+</tbody>
+</table>
+<p>The directions are <code>Up</code>, <code>Down</code>, <code>Left</code>, <code>Right</code>, <code>LeftUp</code>, <code>RightUp</code>, <code>LeftDown</code> and <code>RightDown</code>. A camera with a
+zoom lens also takes <code>ZoomTele</code> and <code>ZoomWide</code>.</p>
+<p>The groups of settings Vigil touches:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VideoInOptions[0].DayNightColor</code></td>
+<td>Night vision: 0 off, 1 automatic, 2 always on</td>
+</tr>
+<tr>
+<td><code>LeLensMask[0].Enable</code></td>
+<td>Privacy mode</td>
+</tr>
+<tr>
+<td><code>Encode[0].MainFormat[0].AudioEnable</code></td>
+<td>The camera's microphone, for the main stream. <code>ExtraFormat</code> is the light one</td>
+</tr>
+</tbody>
+</table>
+<p>Channels count from 0 in <code>ptz.cgi</code> and in settings, and from 1 everywhere else. Yes, really.</p>
+<p>To find the name of another setting, read a group before and after changing it on the camera's own web
+page, and compare. Useful groups are <code>Lighting</code>, <code>MotionDetect</code>, <code>VideoColor</code> and <code>AudioOutputVolume</code>.</p>
+<h2 id="onvif">ONVIF<a class="headerlink" href="#onvif" title="Permanent link">#</a></h2>
+<p>ONVIF is a standard most brands follow. Commands are XML, sent to addresses the camera tells you. Vigil
+asks <code>GetCapabilities</code> for the addresses and <code>GetProfiles</code> for a profile, and then uses <code>ContinuousMove</code>, <code>Stop</code>
+and <code>GetSnapshotUri</code>.</p>
+<p>Each request carries a login that includes the time, so a camera with a wrong clock says no.</p>
+<p><a href="https://sourceforge.net/projects/onvifdm/">ONVIF Device Manager</a> (Windows, free) shows what a camera
+supports. If it can turn the camera and Vigil can't, the problem is in <code>camera/OnvifDriver.kt</code>.</p>
+<p>This part of Vigil was written from the standard and hasn't been tried on a real camera yet.</p>
+    <nav class="pager" aria-label="Previous and next page"><a href="Making-changes.html">← Making changes</a><a class="next" href="Finding-problems.html">Finding problems →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Talking-to-cameras.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

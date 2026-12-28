@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Glossary · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html" aria-current="page">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="glossary">Glossary<a class="headerlink" href="#glossary" title="Permanent link">#</a></h1>
+<p>The words you'll meet in Vigil's code and in camera manuals.</p>
+<h2 id="cameras-and-streams">Cameras and streams<a class="headerlink" href="#cameras-and-streams" title="Permanent link">#</a></h2>
+<p><strong>RTSP</strong>: the way cameras offer a live stream. You ask what they have, choose, and press play. Port 554.</p>
+<p><strong>RTP</strong>: the small packets the picture and sound travel in, once RTSP has started them. Each has a number
+and a time.</p>
+<p><strong>RTCP</strong>: reports about the RTP packets. Vigil skips them.</p>
+<p><strong>SDP</strong>: the text a camera sends to describe its tracks: which formats, at which address.</p>
+<p><strong>Interleaved</strong>: RTP packets sent over the same connection as the RTSP requests, instead of separately. It's
+what "RTSP over TCP" means.</p>
+<p><strong>TCP and UDP</strong>: two ways to send packets. TCP makes sure everything arrives, in order. UDP is a little
+quicker, and loses some.</p>
+<p><strong>Main stream, sub stream</strong>: most cameras offer the same picture twice, full size and small. Vigil calls
+them High and Light.</p>
+<p><strong>Channel</strong>: which camera, on a box that several cameras are connected to. 1 on a single camera. It's also the
+number in front of each interleaved packet, which is something else.</p>
+<p><strong>NVR</strong>: a box that records several cameras.</p>
+<p><strong>ONVIF</strong>: a standard for controlling cameras of any brand.</p>
+<p><strong>CGI</strong>: the web addresses Amcrest and Dahua cameras take commands on, like <code>ptz.cgi</code>.</p>
+<p><strong>PTZ</strong>: pan, tilt, zoom. Turning left and right, up and down, and moving the lens.</p>
+<p><strong>Preset</strong>: a saved position to turn back to.</p>
+<p><strong>Backchannel</strong>: the audio track that goes to the camera instead of from it. It's how you talk through the
+speaker.</p>
+<p><strong>Digest login</strong>: proving you know the password without sending it. The camera sends a random number (a
+<em>nonce</em>), and you send back a calculation made from both.</p>
+<h2 id="video-and-sound">Video and sound<a class="headerlink" href="#video-and-sound" title="Permanent link">#</a></h2>
+<p><strong>Codec</strong>: a way to compress video or sound. Both sides need to know it.</p>
+<p><strong>H.264 and H.265</strong>: the two video codecs cameras use. H.265 (also HEVC) makes smaller files, and older
+phones struggle with it.</p>
+<p><strong>AAC</strong>: a good codec for sound. MP4 files hold it.</p>
+<p><strong>G.711</strong>: the old telephone codec, simple and a bit tinny. It comes as <strong>A-law</strong> (PCMA) and <strong>u-law</strong> (PCMU).</p>
+<p><strong>PCM, L16</strong>: sound that isn't compressed: just the samples, 16 bits each.</p>
+<p><strong>Sample rate</strong>: how many times a second the sound is measured. 8,000 for telephone quality, 16,000 and up
+for better.</p>
+<p><strong>Frame</strong>: one picture of the video.</p>
+<p><strong>Key frame</strong>: a frame that's a complete picture. Also called an I-frame or IDR. Playing can only start
+at one.</p>
+<p><strong>P-frame</strong>: a frame that only says what changed since the last one. Useless without its key frame.</p>
+<p><strong>B-frame</strong>: a frame that also looks at the one after it. Cameras rarely use them.</p>
+<p><strong>GOP</strong>: a key frame and everything that depends on it.</p>
+<p><strong>NAL unit</strong>: a piece of an H.264 or H.265 stream. A frame is one or more of them.</p>
+<p><strong>SPS, PPS, VPS</strong>: small NAL units that describe the video, such as its size. A decoder needs them before the
+first frame.</p>
+<p><strong>Depacketizer</strong>: the code that turns RTP packets back into NAL units and frames.</p>
+<p><strong>Timestamp wrap</strong>: RTP time stamps count up to about four billion and then start again at 0. At 90,000 a
+second that's every 13 hours.</p>
+<p><strong>Muxer</strong>: what puts video and sound together in one file.</p>
+<h2 id="in-vigil">In Vigil<a class="headerlink" href="#in-vigil" title="Permanent link">#</a></h2>
+<p><strong>Driver</strong>: the code that controls one brand of camera (<code>CameraDriver</code>).</p>
+<p><strong>Caps</strong>: what a camera can do, short for capabilities. A button only shows if its cap is true.</p>
+<p><strong>Probe</strong>: asking a camera for its model and what it can do.</p>
+<p><strong>Pre-roll, post-roll</strong>: the seconds before and after the motion that a clip includes.</p>
+<p><strong>The gate</strong>: <code>MotionGate</code>, which decides what gets recorded.</p>
+<p><strong>The loop</strong>: the clips Vigil keeps. When it's full, the oldest go.</p>
+<p><strong>Session</strong>: one connection from start to end. There are recording sessions and talk sessions. Media3 also has a
+<strong>media session</strong>, which is how Android knows Vigil is playing something.</p>
+<p><strong>Sink</strong>: something you pour data into. A <code>TalkSink</code> takes your voice, a <code>ClipSink</code> takes frames.</p>
+<p><strong>Safety net</strong>: code that notices something is stuck and starts it over.</p>
+<h2 id="android">Android<a class="headerlink" href="#android" title="Permanent link">#</a></h2>
+<p><strong>Activity</strong>: what's on the screen. Vigil has one.</p>
+<p><strong>Compose</strong>: the way Vigil draws its screens. Functions marked <code>@Composable</code> describe what to show, and run
+again when something changes.</p>
+<p><strong>State, StateFlow</strong>: a value that can be watched. Screens redraw when it changes.</p>
+<p><strong>Coroutine</strong>: work that can wait without blocking anything. <code>launch</code> starts one.</p>
+<p><strong>Foreground service</strong>: work that goes on without a screen. Android demands a notification in return.</p>
+<p><strong>Wake lock, Wi-Fi lock</strong>: a request to keep the processor or Wi-Fi awake.</p>
+<p><strong>Doze</strong>: the deep sleep Android puts a phone in when it's lying still.</p>
+<p><strong>ExoPlayer, Media3</strong>: Google's video player, and the library it's part of.</p>
+<p><strong>Surface, TextureView</strong>: the place on the screen a video is drawn into.</p>
+<p><strong>Picture-in-picture (PiP)</strong>: the small window that stays when you leave the app.</p>
+<p><strong>APK</strong>: the file an Android app is installed from.</p>
+<p><strong>Gradle</strong>: the tool that builds the app.</p>
+<p><strong>R8, ProGuard</strong>: the step that makes the release build smaller by leaving out unused code.</p>
+<p><strong>Keystore</strong>: two things. The file with the key that signs releases, and Android's safe for secret keys,
+where Vigil keeps the one for passwords.</p>
+    <nav class="pager" aria-label="Previous and next page"><a href="Your-own-version.html">← Your own version</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Glossary.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding problems · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Finding problems · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html" aria-current="page">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="finding-problems">Finding problems<a class="headerlink" href="#finding-problems" title="Permanent link">#</a></h1>
+<p>Start with the log. It says what Vigil did, what it decided, and what went wrong.</p>
+<h2 id="reading-the-log">Reading the log<a class="headerlink" href="#reading-the-log" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>From someone else's phone:</strong> ask them to open Vigil right after it happens and tap
+  <strong>Settings › Share log</strong>.</li>
+<li><strong>From your own phone, live:</strong> in Android Studio, open Logcat and type <code>tag:Vigil</code>. Or in a terminal:
+  <code>adb logcat | grep Vigil/</code>.</li>
+</ul>
+<p>A shared log starts with the version, the phone, the cameras, and every setting that isn't on its default.
+Read those first. Then look for lines with <code>W</code>, which are the ones where something went wrong.</p>
+<p>Each line has a tag that tells you which part it's from:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>App</code></td>
+<td>Starting up, picture-in-picture, why Android closed Vigil last time</td>
+</tr>
+<tr>
+<td><code>Live</code></td>
+<td>Watching and listening</td>
+</tr>
+<tr>
+<td><code>Talk</code></td>
+<td>Talk and the speaker test</td>
+</tr>
+<tr>
+<td><code>Camera</code></td>
+<td>Commands to the camera, and what it says it can do</td>
+</tr>
+<tr>
+<td><code>Recorder</code></td>
+<td>Motion recording</td>
+</tr>
+<tr>
+<td><code>Settings</code></td>
+<td>Settings that were changed</td>
+</tr>
+<tr>
+<td><code>Cameras</code>, <code>Secrets</code></td>
+<td>Loading the camera list and passwords</td>
+</tr>
+<tr>
+<td><code>Updater</code></td>
+<td>Update checks and downloads</td>
+</tr>
+<tr>
+<td><code>Crash</code></td>
+<td>The app crashed; the lines below say where</td>
+</tr>
+</tbody>
+</table>
+<p>Names in a crash are the real names from the code, so you can go straight to the file and line.</p>
+<h2 id="black-picture">Black picture<a class="headerlink" href="#black-picture" title="Permanent link">#</a></h2>
+<p>A healthy start looks like this:</p>
+<pre><code>I Live: play Nursery (MAIN, picture, new stream)
+I Live: picture attached (1080x2400, player ready)
+I Live: connecting
+I Live: live
+I Live: first video frame drawn
+</code></pre>
+<p>Find the first line that's missing or different:</p>
+<table>
+<thead>
+<tr>
+<th>In the log</th>
+<th>What it means</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>play</code></td>
+<td>The screen never asked for the stream</td>
+<td><code>PlayWhileOpen</code> in <code>ui/LivePlayback.kt</code></td>
+</tr>
+<tr>
+<td><code>left the app</code> or <code>app in front</code> with the wrong action</td>
+<td>A wrong decision on leaving or coming back</td>
+<td><code>live/PlaybackRules.kt</code> and its test</td>
+</tr>
+<tr>
+<td><code>stream failed (ERROR_CODE_...)</code></td>
+<td>The camera or network, not the picture</td>
+<td>The error code; try the address in VLC</td>
+</tr>
+<tr>
+<td><code>live</code>, but no <code>picture attached</code></td>
+<td>The player has nowhere to draw</td>
+<td><code>KeepPictureShowing</code> in <code>ui/LivePlayback.kt</code>, <code>attach</code> in <code>ui/LivePlayer.kt</code></td>
+</tr>
+<tr>
+<td><code>live</code> and <code>picture attached</code>, but no <code>first video frame drawn</code></td>
+<td>The phone gets video and can't show it</td>
+<td>Ask them to try the light stream; often it's 4MP H.265 on an older phone</td>
+</tr>
+<tr>
+<td><code>no picture after 5 s</code> over and over</td>
+<td>Starting over doesn't help either</td>
+<td>Same as the line above</td>
+</tr>
+</tbody>
+</table>
+<p>If it was a wrong decision, add the case to <code>PlaybackRulesTest</code>, so it can't come back.</p>
+<h2 id="listening-stops-overnight">Listening stops overnight<a class="headerlink" href="#listening-stops-overnight" title="Permanent link">#</a></h2>
+<p>Look at the last lines before it went quiet:</p>
+<table>
+<thead>
+<tr>
+<th>In the log</th>
+<th>What it means</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stream lost</code>, then <code>restarting the stream</code> over and over</td>
+<td>The camera or Wi-Fi was away, and Vigil was trying</td>
+<td>The error next to it</td>
+</tr>
+<tr>
+<td><code>still playing</code> every hour, then nothing, and <code>last closed</code> at the next start</td>
+<td>The phone closed the whole app</td>
+<td>The reason in that line; usually battery settings</td>
+</tr>
+<tr>
+<td><code>playing, but no sound for</code></td>
+<td>The stream stalled without an error, and was restarted</td>
+<td><code>live/StreamKeeper.kt</code> if it repeats</td>
+</tr>
+<tr>
+<td><code>pause (another app took over the sound)</code></td>
+<td>Android gave the speaker to another app</td>
+<td>Nothing is broken; pressing play resumes</td>
+</tr>
+</tbody>
+</table>
+<p><code>LiveServiceTest</code> runs the real player against a fake camera that fails in these ways. If you find a
+new one, teach the fake camera to do it first, watch the test fail, then fix it.</p>
+<h2 id="talk-is-silent">Talk is silent<a class="headerlink" href="#talk-is-silent" title="Permanent link">#</a></h2>
+<ol>
+<li>Run <strong>Test the camera's speaker</strong> (sliders button on the live screen). It leaves the phone's microphone
+   out of it.</li>
+<li>If you hear beeps, the camera side works. Look at the microphone: <code>TalkSession</code> in <code>live/Talk.kt</code>.</li>
+<li>If you don't, look at the <code>Talk</code> lines. <code>connected (RTSP, PCMA 8000 Hz)</code> means the camera took the
+   connection. No error and no sound usually means it wants another format or the other way in:
+   change <strong>Talk through</strong> and try again.</li>
+</ol>
+<h2 id="no-clips">No clips<a class="headerlink" href="#no-clips" title="Permanent link">#</a></h2>
+<p>Look at the <code>Recorder</code> lines. A healthy session says <code>connected, H264 + PCMA</code>, then <code>recording, motion from
+CAMERA</code>, then <code>saved ...</code> after each clip.</p>
+<ul>
+<li><strong><code>session failed</code> over and over:</strong> it can't connect. The reason is on the same line.</li>
+<li><strong><code>recording</code>, but nothing is ever saved:</strong> no motion arrives. If it says <code>motion from CAMERA</code>, motion
+  detection may be off on the camera itself. Set <strong>Motion from</strong> to <strong>Detect on this phone</strong> to check.</li>
+<li><strong><code>can't open a clip</code>:</strong> the phone couldn't create the file. Usually it's full.</li>
+</ul>
+<h2 id="a-camera-command-does-nothing">A camera command does nothing<a class="headerlink" href="#a-camera-command-does-nothing" title="Permanent link">#</a></h2>
+<p>Try the same command with <code>curl</code> (<a href="Talking-to-cameras.html#trying-commands">Trying commands</a>). If the camera
+ignores it there too, the command is wrong for that model. If it works there, look for <code>command failed</code> in the
+log.</p>
+<h2 id="testing-without-a-camera">Testing without a camera<a class="headerlink" href="#testing-without-a-camera" title="Permanent link">#</a></h2>
+<p><a href="https://github.com/bluenviron/mediamtx">MediaMTX</a> and <a href="https://ffmpeg.org">ffmpeg</a> turn any video file into
+a camera. Start MediaMTX on your computer, then:</p>
+<pre><code>ffmpeg -re -stream_loop -1 -i some-video.mp4 -c copy -f rtsp rtsp://localhost:8554/test
+</code></pre>
+<p>In Vigil, add an <strong>RTSP camera</strong> with the address <code>rtsp://YOUR-COMPUTER:8554/test</code> (your computer's address on
+the network) and an empty username. Stop ffmpeg to see what happens when a camera disappears.</p>
+<p>Everything works except the controls and talk. For those there are fake cameras in the tests: <code>TalkTest</code>,
+<code>ReplayCamera.kt</code> and <code>LiveServiceTest</code>.</p>
+<h2 id="looking-at-saved-data">Looking at saved data<a class="headerlink" href="#looking-at-saved-data" title="Permanent link">#</a></h2>
+<p>On a debug build:</p>
+<pre><code>adb shell run-as io.github.lionblaze55.vigil.debug ls shared_prefs files/log
+adb shell run-as io.github.lionblaze55.vigil.debug cat shared_prefs/settings.xml
+</code></pre>
+<p>To start fresh, clear the app's storage in Android's settings.</p>
+<h2 id="the-build-is-red">The build is red<a class="headerlink" href="#the-build-is-red" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>What it says</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lines ending in <code>(standard:...)</code></td>
+<td>Code style. Run <code>./gradlew styleFix</code>. What it can't fix, it lists</td>
+</tr>
+<tr>
+<td><code>site/check_docs.py</code> lists something</td>
+<td>The wiki no longer matches the code. It says which page and what's wrong</td>
+</tr>
+<tr>
+<td><code>SettingsTest</code> fails</td>
+<td>Your change would lose people's settings. Fix the code, not the test</td>
+</tr>
+<tr>
+<td><code>429</code> or <code>Too Many Requests</code></td>
+<td>The download server is busy. Run the job again later</td>
+</tr>
+<tr>
+<td>Something about <code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code></td>
+<td>You're installing a build signed with another key over the real app. Use the debug build, which sits next to it</td>
+</tr>
+<tr>
+<td>It worked yesterday and you changed nothing</td>
+<td>Try <code>./gradlew clean</code>, then File › Invalidate Caches in Android Studio</td>
+</tr>
+</tbody>
+</table>
+<p>To read a failed job on GitHub, open the <strong>Actions</strong> tab, click the run, then the step with the red cross.</p>
+<h2 id="finding-which-change-broke-it">Finding which change broke it<a class="headerlink" href="#finding-which-change-broke-it" title="Permanent link">#</a></h2>
+<p>Every change is its own commit, so git can find the one that did it:</p>
+<pre><code>git bisect start
+git bisect bad                 # what you have now is broken
+git bisect good v0.1.7         # the last version that worked
+</code></pre>
+<p>Git picks a commit halfway. Try it, say <code>git bisect good</code> or <code>git bisect bad</code>, and repeat. After a few
+rounds it names the commit. <code>git bisect reset</code> brings you back.</p>
+<h2 id="code-that-looks-odd-but-is-right">Code that looks odd but is right<a class="headerlink" href="#code-that-looks-odd-but-is-right" title="Permanent link">#</a></h2>
+<p>Please read the reason before tidying these up. Each one fixed a real problem.</p>
+<ul>
+<li><strong>The video surface skips the MediaController</strong> (<code>LivePlayer.attach</code>). The normal way could lose
+  it while the app was starting, which left a black picture (fixed in 0.1.2).</li>
+<li><strong>Coming back from sound only restarts the stream</strong> (<code>LivePlayer.listen</code>). ExoPlayer's RTSP code
+  doesn't reliably resume video that was switched off mid-stream (fixed in 0.1.3).</li>
+<li><strong>The stream restarts by itself after 5 seconds without a picture</strong> (<code>KeepPictureShowing</code>). It's a
+  safety net for causes nobody has found yet.</li>
+<li><strong>A finished stream counts as lost</strong> (<code>StreamKeeper</code>). ExoPlayer says "ended", without an error, when
+  a camera sends nothing for 8 seconds. Vigil used to leave it at that (fixed in 0.1.7).</li>
+<li><strong>Vigil holds its own wake and Wi-Fi locks</strong> (<code>StreamKeeper</code>) and <strong>shows its own notification while
+  reconnecting</strong> (<code>LiveService.onUpdateNotification</code>). ExoPlayer and Media3 let go of theirs as soon
+  as a stream fails, and then the phone falls asleep before the next try.</li>
+<li><strong>Talk tries RTSP before HTTP</strong> (<code>AmcrestDriver.openTalk</code>). Some cameras accept audio over HTTP
+  without an error and never play it (fixed in 0.1.5).</li>
+<li><strong>Camera commands run one at a time</strong> (<code>CameraControls</code>). If "stop" overtook "start", the camera
+  would keep turning.</li>
+<li><strong>The recorder has its own RTSP client</strong> (<code>record/RtspClient.kt</code>). ExoPlayer can play a stream but
+  can't save it.</li>
+<li><strong>A password is only saved when it changed</strong> (<code>CameraStore.write</code>). If Android can't decrypt one
+  for a moment it loads as empty, and saving that would erase it.</li>
+<li><strong>The Move panel and the microphone question are kept in <code>LiveScreen</code></strong>, not in the overlay that
+  shows them. The overlay forgets everything each time it fades away.</li>
+</ul>
+    <nav class="pager" aria-label="Previous and next page"><a href="Talking-to-cameras.html">← Talking to cameras</a><a class="next" href="Building-and-testing.html">Building and testing →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Finding-problems.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

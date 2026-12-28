@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making changes · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Making changes · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html" aria-current="page">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="making-changes">Making changes<a class="headerlink" href="#making-changes" title="Permanent link">#</a></h1>
+<p>Step by step, for the changes people make most. The code on this page is complete: you can paste it
+in and it works. Icons and other names that show up red need an import; press Alt+Enter on them in
+Android Studio (Option+Enter on a Mac).</p>
+<p>After any change:</p>
+<pre><code>./gradlew styleFix testDebugUnitTest
+python3 site/check_docs.py
+</code></pre>
+<h2 id="add-a-setting">Add a setting<a class="headerlink" href="#add-a-setting" title="Permanent link">#</a></h2>
+<p>As an example, a setting for how long the buttons stay visible in landscape.</p>
+<p><strong>1. Declare it</strong> in <code>data/Settings.kt</code>, in <code>AppSettings</code> (or in <code>RecordSettings</code> if it's about recording):</p>
+<pre><code class="language-kotlin">/** Seconds before the controls on the live screen fade away in landscape. */
+val fadeAfterSec = int(&quot;fadeAfterSec&quot;, 4)
+</code></pre>
+<p>There's <code>boolean</code>, <code>int</code>, <code>float</code>, <code>text</code>, and <code>choice</code> for a list of options. Loading and saving happen
+by themselves.</p>
+<p><strong>2. Show it</strong> in <code>ui/SettingsScreen.kt</code>, in the card it belongs in. Here, <code>LiveViewCard</code>:</p>
+<pre><code class="language-kotlin">Divider()
+SliderRow(&quot;Hide the buttons after&quot;, &quot;In landscape&quot;, settings.fadeAfterSec, 2..15) { &quot;$it s&quot; }
+</code></pre>
+<p><code>SwitchRow</code> is for on/off and <code>ChoiceRow</code> for a list of options.</p>
+<p><strong>3. Use it.</strong> Read it once with <code>.value</code>, or in a screen with <code>asState()</code>, which redraws when it
+changes. In <code>ui/LiveScreen.kt</code>, in <code>rememberOverlay</code>, replace <code>delay(4_000)</code>:</p>
+<pre><code class="language-kotlin">val settings = (LocalContext.current.applicationContext as VigilApp).settings.app
+val seconds by settings.fadeAfterSec.asState()
+LaunchedEffect(fades, overlay.shown, overlay.touches) {
+    if (fades &amp;&amp; overlay.shown) {
+        delay(seconds * 1_000L)
+        overlay.shown = false
+    }
+}
+</code></pre>
+<p><strong>4. Describe it</strong> in <code>docs/Settings.md</code>. The docs check fails until you do.</p>
+<p>The text in quotes (<code>"fadeAfterSec"</code>) is what's saved on people's phones. Choose it once and never
+change it.</p>
+<h2 id="add-a-button-to-the-live-screen">Add a button to the live screen<a class="headerlink" href="#add-a-button-to-the-live-screen" title="Permanent link">#</a></h2>
+<p>The round buttons along the top are in <code>LiveOverlay</code>, in <code>ui/LiveScreen.kt</code>. This one starts the
+stream over:</p>
+<pre><code class="language-kotlin">GlassButton(Icons.Default.Refresh, &quot;Start over&quot;) {
+    player.reload()
+    touched()
+}
+</code></pre>
+<p><code>touched()</code> keeps the controls from fading away while you're using them. The bar along the bottom is
+right below it, and uses <code>StripButton</code>. It's full with five buttons, so something would have to go.</p>
+<p>If the button does more than one line of work, put that in its own small function or file, the way
+<code>RecordButton</code> and <code>ui/Snapshot.kt</code> do. <code>LiveScreen.kt</code> should only say what goes where.</p>
+<h2 id="add-a-camera-command">Add a camera command<a class="headerlink" href="#add-a-camera-command" title="Permanent link">#</a></h2>
+<p>Something new the camera can do goes through five small steps. The example is restarting an
+Amcrest camera.</p>
+<p><strong>1. Find the command and try it</strong> from your computer first. For Amcrest and Dahua cameras, search for
+"Dahua HTTP API" (a PDF), and see <a href="Talking-to-cameras.html#trying-commands">Trying commands</a>.</p>
+<pre><code>curl --digest -u admin:PASSWORD &quot;http://192.168.1.50/cgi-bin/magicBox.cgi?action=reboot&quot;
+</code></pre>
+<p><strong>2. Add it to the interface</strong> in <code>camera/CameraDriver.kt</code>: one line in <code>Caps</code>, so the button only shows on
+cameras that can do it, and a function that does nothing by default:</p>
+<pre><code class="language-kotlin">val restart: Boolean = false,
+</code></pre>
+<pre><code class="language-kotlin">/** Restarts the camera. It's gone for about a minute. */
+fun restart() {}
+</code></pre>
+<p><strong>3. Implement it</strong> in <code>camera/AmcrestDriver.kt</code>. Add <code>restart = true</code> to its <code>Caps</code>, and:</p>
+<pre><code class="language-kotlin">override fun restart() {
+    http.get(&quot;/cgi-bin/magicBox.cgi?action=reboot&quot;)
+}
+</code></pre>
+<p>Also add the address to the list at the top of that file.</p>
+<p><strong>4. Make it available to the screens</strong> in <code>ui/CameraControls.kt</code>. This runs it in the background and shows
+an error if it fails:</p>
+<pre><code class="language-kotlin">/** Restarts the camera, then runs [done]. */
+fun restart(done: () -&gt; Unit) = run {
+    driver.restart()
+    withMain(done)
+}
+</code></pre>
+<p><strong>5. Add the button.</strong> In <code>ui/CameraSheet.kt</code>, before the "Edit camera" row:</p>
+<pre><code class="language-kotlin">if (caps.restart) Row2(&quot;Restart the camera&quot;, &quot;Takes about a minute&quot;, onClick = { controls.restart(onDismiss) })
+</code></pre>
+<h2 id="add-a-camera-brand">Add a camera brand<a class="headerlink" href="#add-a-camera-brand" title="Permanent link">#</a></h2>
+<p>Any camera with an RTSP stream already works for watching, listening and recording. A driver adds its
+controls.</p>
+<p><strong>1. Write the driver</strong>, a new file in <code>camera/</code>. Only <code>caps</code> and <code>probe</code> are required. Override the others
+your camera can do, and set the matching <code>Caps</code> to true:</p>
+<pre><code class="language-kotlin">/** Controls for Acme cameras, over their HTTP API. */
+class AcmeDriver(cam: CameraConfig) : CameraDriver {
+    private val http = CameraHttp(cam.controlHost, cam.httpPort, cam.user, cam.password)
+
+    override val caps = Caps(panTilt = true, snapshot = true)
+
+    override fun probe() = ProbeResult(model = http.get(&quot;/api/model&quot;).trim(), caps = caps)
+
+    override fun move(dir: PtzDir, speed: Int) {
+        http.get(&quot;/api/move?x=${dir.x}&amp;y=${dir.y}&amp;speed=$speed&quot;)
+    }
+
+    override fun stop(dir: PtzDir) {
+        http.get(&quot;/api/stop&quot;)
+    }
+
+    override fun snapshot(): ByteArray? = http.getBytes(&quot;/api/snapshot.jpg&quot;)
+}
+</code></pre>
+<p><code>CameraHttp</code> does the login. <code>camera/OnvifDriver.kt</code> is an example that doesn't use plain web addresses.</p>
+<p><strong>2. Add the kind</strong> to <code>CameraKind</code> in <code>data/Camera.kt</code>. The text shows on the Add camera screen:</p>
+<pre><code class="language-kotlin">ACME(&quot;Acme (experimental)&quot;, &quot;Pan, tilt and snapshots&quot;),
+</code></pre>
+<p><strong>3. Connect them</strong> in <code>driverFor</code>, at the bottom of <code>camera/CameraDriver.kt</code>. It won't build until you do:</p>
+<pre><code class="language-kotlin">CameraKind.ACME -&gt; AcmeDriver(cam)
+</code></pre>
+<p><strong>4. Work out the stream address</strong>, if it's always the same for this brand, so people only have to type
+the camera's IP address. That's <code>isComplete</code>, <code>rtspUrl</code>, <code>hasSubStream</code> and <code>controlHost</code> in <code>data/Camera.kt</code>,
+and <code>AddressFields</code> in <code>ui/CameraEditScreen.kt</code>. Look at what they do for <code>AMCREST</code>. If you skip this,
+people paste the address themselves, and everything works.</p>
+<p><strong>5. Test it.</strong> Save a few real replies from the camera and test that you read them correctly, the way
+<code>ProtocolTest</code> does. Then try it on the camera. Leave "(experimental)" in the label until someone has.</p>
+<p><strong>6. Describe it</strong> in <code>docs/Other-cameras.md</code> and the table in <code>docs/Home.md</code>.</p>
+<h2 id="add-something-to-each-camera">Add something to each camera<a class="headerlink" href="#add-something-to-each-camera" title="Permanent link">#</a></h2>
+<p>For example, a note that shows on the camera's card. In <code>data/Camera.kt</code>:</p>
+<ol>
+<li>Add the field to <code>CameraConfig</code>, with a default: <code>val note: String = "",</code></li>
+<li>Add <code>.put("note", note)</code> to <code>toJson</code>.</li>
+<li>Add <code>note = o.optString("note"),</code> to <code>fromJson</code>. Cameras saved by older versions don't have it, so it has
+   to work without.</li>
+<li>If it doesn't matter to recording, reset it in <code>recorderKey</code>, so changing it doesn't restart a
+   recording: <code>note = ""</code>.</li>
+</ol>
+<p>Then add a <code>Field</code> for it in <code>ui/CameraEditScreen.kt</code>, and show it where you want it, like in <code>CameraCard</code>
+in <code>ui/HomeScreen.kt</code>.</p>
+<h2 id="add-a-screen">Add a screen<a class="headerlink" href="#add-a-screen" title="Permanent link">#</a></h2>
+<ol>
+<li>In <code>MainActivity.kt</code>, add it to <code>Screen</code>: <code>data object Help : Screen</code>.</li>
+<li>The <code>when</code> below now has an error, because it must cover every screen. Add the line:
+   <code>Screen.Help -&gt; HelpScreen(onBack = ::back)</code>.</li>
+<li>Write <code>HelpScreen</code> in its own file in <code>ui/</code>. Copy the first few lines of <code>SettingsScreen</code> for the
+   background and the back button.</li>
+<li>Open it from somewhere with <code>go(Screen.Help)</code>. <code>HomeScreen</code> gets its buttons' actions from
+   <code>MainActivity</code>, so add one there.</li>
+</ol>
+<h2 id="change-how-it-looks">Change how it looks<a class="headerlink" href="#change-how-it-looks" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Colours and text sizes:</strong> <code>ui/Theme.kt</code>. Nothing else defines a colour.</li>
+<li><strong>Cards, rows, pills and round buttons:</strong> <code>ui/Components.kt</code>.</li>
+<li><strong>App icon:</strong> <code>app/src/main/res/drawable/ic_launcher_foreground.xml</code> and <code>ic_launcher_background.xml</code>.
+  In Android Studio, right-click <code>res</code>, then New › Image Asset. The small one in the status bar is
+  <code>ic_notification.xml</code> and has to be plain white.</li>
+<li><strong>See every screen at once:</strong> the <a href="Building-and-testing.html#screenshot-tests">screenshot tests</a> draw them all.</li>
+</ul>
+<h2 id="change-the-text-or-translate-it">Change the text, or translate it<a class="headerlink" href="#change-the-text-or-translate-it" title="Permanent link">#</a></h2>
+<p>Vigil's text is in the Kotlin files, next to what it belongs to, in English. That keeps the code easy to
+read as long as there's one language.</p>
+<p>To add a second one, move the text to <code>app/src/main/res/values/strings.xml</code> first. Android Studio does that
+one by one: Alt+Enter on a text, then "Extract string resource". Then add a <code>values-de</code> folder (or
+another language) with the translations. The labels in <code>data/Settings.kt</code> and <code>data/Camera.kt</code> are part of
+enums, so those need a <code>@StringRes</code> number instead of a <code>String</code>.</p>
+<h2 id="change-how-recording-works">Change how recording works<a class="headerlink" href="#change-how-recording-works" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>When a clip starts and stops:</strong> <code>record/MotionGate.kt</code>. It has no Android code, so you can try ideas
+  in <code>RecordingTest</code> in seconds.</li>
+<li><strong>What counts as motion on the phone:</strong> <code>MotionGrid</code> in <code>record/SoftMotion.kt</code>.</li>
+<li><strong>A new source of motion</strong>, like a sensor: add it to <code>MotionSource</code> in <code>data/Settings.kt</code>, decide in
+  <code>RecordingSession.motionSource</code> when it's used, and start it in <code>RecordingSession.run</code>, where the
+  camera's alerts are started. It only has to call <code>withGate { setMotion(true) }</code>.</li>
+<li><strong>Where clips go and what they're called:</strong> <code>record/ClipLibrary.kt</code>. The start time and length are read back
+  from the file name, so if you change the name, keep reading the old ones too, or everybody's clips
+  disappear from the list.</li>
+<li><strong>Another video format:</strong> <code>VideoDepacketizer</code> in <code>record/Depacketizers.kt</code> turns packets into frames. Add it
+  there, in <code>VideoParams</code>, and in <code>RecordingSession.connect</code>.</li>
+</ul>
+<h2 id="change-what-happens-when-the-stream-drops">Change what happens when the stream drops<a class="headerlink" href="#change-what-happens-when-the-stream-drops" title="Permanent link">#</a></h2>
+<p>The waiting times and decisions are in <code>live/PlaybackRules.kt</code>, one small function each, with a test for
+each in <code>PlaybackRulesTest</code>. <code>live/StreamKeeper.kt</code> carries them out. Run <code>LiveServiceTest</code> after touching
+either; it lets a fake camera fail in the ways real ones do.</p>
+<h2 id="send-talk-in-another-format">Send talk in another format<a class="headerlink" href="#send-talk-in-another-format" title="Permanent link">#</a></h2>
+<p>Speakers that take G.711 or uncompressed sound work already. For another one, add its name to <code>CODECS</code>
+in <code>camera/TalkSinks.kt</code> and encode it in <code>RtspTalkSink.encode</code>. The name is what the camera calls it; the log
+says which ones it offers when none fits.</p>
+<h2 id="add-a-library">Add a library<a class="headerlink" href="#add-a-library" title="Permanent link">#</a></h2>
+<p>First check whether it saves more than it costs: each one has to be updated for years. Then:</p>
+<ol>
+<li>Add it to <code>dependencies</code> in <code>app/build.gradle.kts</code>.</li>
+<li>Add it to the list in <code>ui/Licenses.kt</code>. Most licences require that.</li>
+<li>Build a release (<code>./gradlew assembleRelease</code>) and try it on a phone. The release build strips out code
+   that looks unused, and libraries that look things up by name can break. Exceptions go in
+   <code>app/proguard-rules.pro</code>.</li>
+<li>Say what it's for in <a href="Upkeep.html#the-libraries">Upkeep</a>.</li>
+</ol>
+<h2 id="take-something-out">Take something out<a class="headerlink" href="#take-something-out" title="Permanent link">#</a></h2>
+<p>Delete its button first, build, then follow the "unused" warnings in Android Studio until none are left.
+Leave its saved key alone; an unknown key on someone's phone does no harm.</p>
+<p>As an example, app stores usually don't want an app to update itself. To take the updater out:</p>
+<ol>
+<li>Delete <code>ui/UpdateDialog.kt</code>, and the <code>UpdatePrompt</code> line in <code>MainActivity.kt</code>.</li>
+<li>In <code>ui/SettingsScreen.kt</code>, delete <code>UpdatesCard</code> and the two lines that show it.</li>
+<li>In <code>update/AppUpdater.kt</code>, keep only <code>REPO</code> and <code>installedVersion</code>. The Settings screen and the log use
+   them.</li>
+<li>Delete <code>checkUpdates</code> from <code>data/Settings.kt</code> and from the list in <code>SettingsTest</code>, and the updater's tests
+   from <code>UiLogicTest</code>.</li>
+<li>Delete the <code>REQUEST_INSTALL_PACKAGES</code> permission from <code>app/src/main/AndroidManifest.xml</code>.</li>
+</ol>
+    <nav class="pager" aria-label="Previous and next page"><a href="How-it-works.html">← How it works</a><a class="next" href="Talking-to-cameras.html">Talking to cameras →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Making-changes.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

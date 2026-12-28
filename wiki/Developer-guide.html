@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Start here · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html" aria-current="page">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">#</a></h1>
+<p>For whoever changes Vigil next. You need to know some Kotlin and to have used Android Studio once.
+You don't need to know anything about cameras: the <a href="Glossary.html">Glossary</a> explains the words, and
+<a href="How-it-works.html">How it works</a> explains the rest.</p>
+<h2 id="set-up">Set up<a class="headerlink" href="#set-up" title="Permanent link">#</a></h2>
+<ol>
+<li>Install <a href="https://developer.android.com/studio">Android Studio</a>. It brings the Android SDK and Java.</li>
+<li>Clone the repo and open its folder in Android Studio. The first sync downloads the libraries, which
+   takes a few minutes.</li>
+<li>In the terminal at the bottom, run the build and the tests. Both should pass before you change
+   anything:</li>
+</ol>
+<p><code>./gradlew assembleDebug testDebugUnitTest</code></p>
+<p>(On Windows, type <code>gradlew</code> instead of <code>./gradlew</code>.)
+4. Plug in a phone with USB debugging on, and press Run. You get an app called <strong>Vigil (debug)</strong>. It has
+   its own id, so it sits next to the real Vigil and can't touch its cameras or clips.</p>
+<p>No camera at hand? <a href="Finding-problems.html#testing-without-a-camera">Testing without a camera</a> shows how
+to make one out of a video file.</p>
+<h2 id="read-the-code">Read the code<a class="headerlink" href="#read-the-code" title="Permanent link">#</a></h2>
+<p>About an hour gets you through the parts that matter:</p>
+<ol>
+<li><code>MainActivity.kt</code>: the screens, and how you get from one to the other.</li>
+<li><code>ui/LiveScreen.kt</code>: the comment at the top draws the screen, and the first function lists its parts.</li>
+<li><code>live/LiveService.kt</code>: the player behind it.</li>
+<li><code>record/RecordingSession.kt</code>: motion recording, from the camera to a file.</li>
+</ol>
+<p>Every file starts with a comment saying what it's for and why it works the way it does. The
+<a href="Architecture.html">code map</a> lists them all.</p>
+<h2 id="make-a-first-change">Make a first change<a class="headerlink" href="#make-a-first-change" title="Permanent link">#</a></h2>
+<p>Try this one, to see the whole round trip:</p>
+<ol>
+<li>In <code>ui/Theme.kt</code>, change <code>Accent</code> to another colour.</li>
+<li>Press Run. The buttons change colour.</li>
+<li>Run <code>./gradlew styleFix testDebugUnitTest</code>.</li>
+<li>Undo it with <code>git checkout app/src/main/java/io/github/lionblaze55/vigil/ui/Theme.kt</code>.</li>
+</ol>
+<p><a href="Making-changes.html">Making changes</a> has the real ones, step by step.</p>
+<h2 id="everyday-routine">Everyday routine<a class="headerlink" href="#everyday-routine" title="Permanent link">#</a></h2>
+<ol>
+<li>Make a branch: <code>git switch -c my-change</code>.</li>
+<li>Change the code. If behaviour changes, change its page in <code>docs/</code> too.</li>
+<li>Run <code>./gradlew styleFix testDebugUnitTest</code>, then <code>python3 site/check_docs.py</code>.</li>
+<li>Try it on a phone. The <a href="Building-and-testing.html#testing-with-a-real-camera">phone check</a> takes five
+   minutes and catches what tests can't.</li>
+<li>Add a line for users under <code>## Unreleased</code> at the top of <code>CHANGELOG.md</code>, commit, and push. Merge once the <strong>Build</strong> job is green.</li>
+<li>When there's enough to ship, <a href="Releasing.html">make a release</a>.</li>
+</ol>
+<h2 id="rules-worth-knowing">Rules worth knowing<a class="headerlink" href="#rules-worth-knowing" title="Permanent link">#</a></h2>
+<p>There aren't many, but each one is there because breaking it hurt.</p>
+<ul>
+<li><strong>Never rename a saved key.</strong> The text in quotes in <code>data/Settings.kt</code>, and the names in
+  <code>CameraConfig.toJson</code>, are what's written on people's phones. Rename one and they lose that setting.</li>
+<li><strong>Never lose the signing key.</strong> Without it, nobody can update their app again
+  (<a href="Releasing.html#signing">Signing</a>).</li>
+<li><strong>Don't call the camera on the main thread.</strong> Drivers block until the camera answers. Go through
+  <code>ui/CameraControls.kt</code>, or use <code>Dispatchers.IO</code>.</li>
+<li><strong>If you catch an error and carry on, log it</strong> with <code>AppLog.w</code>. Otherwise nobody will ever know. Don't
+  log passwords. Logins inside addresses are taken out for you.</li>
+<li><strong>Put decisions in plain functions</strong>, away from Android, so they can be tested. <code>live/PlaybackRules.kt</code>
+  and <code>record/MotionGate.kt</code> are examples.</li>
+<li><strong>Read <a href="Finding-problems.html#code-that-looks-odd-but-is-right">Code that looks odd but is right</a></strong> before
+  tidying up something strange.</li>
+</ul>
+<h2 id="what-vigil-does-without">What Vigil does without<a class="headerlink" href="#what-vigil-does-without" title="Permanent link">#</a></h2>
+<p>No dependency injection library, no navigation library, no separate modules, no "clean architecture"
+layers. The app is small enough to follow from <code>MainActivity</code> down, and each of those is one more
+thing to learn first and keep up to date. Please think twice before adding one.</p>
+<h2 id="learning-more">Learning more<a class="headerlink" href="#learning-more" title="Permanent link">#</a></h2>
+<ul>
+<li><a href="https://kotlinlang.org/docs/kotlin-tour-welcome.html">Kotlin tour</a> and
+  <a href="https://developer.android.com/develop/ui/compose/tutorial">Compose tutorial</a>, if either is new to you.</li>
+<li><a href="https://kotlinlang.org/docs/coroutines-guide.html">Coroutines guide</a>, for <code>launch</code>, <code>Flow</code> and
+  <code>Dispatchers</code>.</li>
+<li><a href="https://developer.android.com/media/media3">Media3</a>, the library that plays the live stream.</li>
+</ul>
+    <nav class="pager" aria-label="Previous and next page"><a class="next" href="Architecture.html">Code map →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Developer-guide.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

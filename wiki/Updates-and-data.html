@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates and your data · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Updates and your data · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html" aria-current="page">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="updates-and-your-data">Updates and your data<a class="headerlink" href="#updates-and-your-data" title="Permanent link">#</a></h1>
+<h2 id="updating">Updating<a class="headerlink" href="#updating" title="Permanent link">#</a></h2>
+<p>When a new version is out, Vigil shows what changed and offers to install it. The first time,
+Android asks whether Vigil may install apps. Your cameras, settings and clips stay.</p>
+<p>You can also download the APK from the
+<a href="https://lionblaze55.github.io/vigil/download.html">download page</a> and open it. It installs over the
+version you have.</p>
+<p>To stop the popups, turn off Settings › App updates › Check when the app opens, or tap <strong>Don't show
+again</strong> on one of them.</p>
+<p>If Android says <strong>App not installed</strong>, the APK is signed with a different key than the one on your
+phone. That happens with a build someone else made. Use the one from the download page.</p>
+<h2 id="whats-stored-where">What's stored where<a class="headerlink" href="#whats-stored-where" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cameras and settings</td>
+<td>On your phone, in Vigil's private storage</td>
+</tr>
+<tr>
+<td>Camera passwords</td>
+<td>The same place, encrypted with a key that can't leave the phone</td>
+</tr>
+<tr>
+<td>Clips</td>
+<td><code>Android/data/io.github.lionblaze55.vigil/files/Movies/Vigil/</code> on the phone</td>
+</tr>
+<tr>
+<td>Snapshots</td>
+<td>Pictures/Vigil, where your gallery finds them</td>
+</tr>
+<tr>
+<td>Clips saved with <strong>To gallery</strong></td>
+<td>Movies/Vigil, also in your gallery</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing is uploaded, and Vigil isn't part of Google's phone backup.</p>
+<h2 id="moving-to-a-new-phone">Moving to a new phone<a class="headerlink" href="#moving-to-a-new-phone" title="Permanent link">#</a></h2>
+<p>There's no export yet, so add your cameras again on the new phone. To take clips along, use <strong>To
+gallery</strong> or <strong>Share</strong> on the ones you want, or copy the folder above with a USB cable.</p>
+<h2 id="uninstalling">Uninstalling<a class="headerlink" href="#uninstalling" title="Permanent link">#</a></h2>
+<p>Uninstalling deletes the cameras, settings and all clips in the loop, kept ones included. Snapshots
+and clips you saved to the gallery stay.</p>
+    <nav class="pager" aria-label="Previous and next page"><a href="Other-cameras.html">← Other cameras</a><a class="next" href="Troubleshooting.html">Troubleshooting →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Updates-and-data.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

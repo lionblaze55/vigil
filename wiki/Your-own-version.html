@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your own version · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Your own version · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html" aria-current="page">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="your-own-version">Your own version<a class="headerlink" href="#your-own-version" title="Permanent link">#</a></h1>
+<p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/tree/main/LICENSE">GPL-3.0</a>. You may change it and share your version. In
+return, you share its source code under the same licence, and keep the copyright notices.</p>
+<p>This page turns a copy into an app of its own, that can sit next to the original on a phone and gets its
+updates from you.</p>
+<ol>
+<li>
+<p><strong>Copy the repository.</strong> On GitHub, press Fork, then clone your copy.</p>
+</li>
+<li>
+<p><strong>Choose an id.</strong> In <code>app/build.gradle.kts</code>, change <code>applicationId</code> to something of yours, like
+   <code>org.example.mycam</code>. Android tells apps apart by this, and it can never change once people have your
+   app. Leave <code>namespace</code> and the Kotlin packages as they are; nobody sees those.</p>
+</li>
+<li>
+<p><strong>Choose a name.</strong> In <code>app/src/main/res/values/strings.xml</code> and <code>app/src/debug/res/values/strings.xml</code>. The
+   camera list and the Settings screen also say "Vigil" in a few places; search for it. Please don't call it Vigil,
+   so people know which one they have.</p>
+</li>
+<li>
+<p><strong>Change the icon.</strong> See <a href="Making-changes.html#change-how-it-looks">Change how it looks</a>.</p>
+</li>
+<li>
+<p><strong>Point the updater at your repository.</strong> That's <code>REPO</code> in <code>update/AppUpdater.kt</code>. If you forget this, your
+   users are offered the original's updates, which won't install.</p>
+</li>
+<li>
+<p><strong>Make your own signing key.</strong> Do this once, and keep it forever:</p>
+</li>
+</ol>
+<p><code>keytool -genkeypair -v -keystore my-release.keystore -alias my-key -keyalg RSA -keysize 4096 -validity 10000</code></p>
+<p>Store the file and its passwords in two safe places that aren't the repository.
+   <a href="Releasing.html#signing">Signing</a> says how the build finds them.</p>
+<ol start="7">
+<li>
+<p><strong>Change the links.</strong> The website and Ko-fi addresses are in <code>ui/SettingsScreen.kt</code>, <code>ui/Licenses.kt</code>,
+   <code>site/template.html</code>, <code>site/pages/index.html</code> and <code>README.md</code>. <code>site/build.py</code> and <code>site/assets/site.js</code> have the
+   repository's name.</p>
+</li>
+<li>
+<p><strong>Switch on the website.</strong> In your repository's settings on GitHub, under Pages, choose the <code>gh-pages</code>
+   branch. It appears after the <strong>Website</strong> workflow has run once.</p>
+</li>
+<li>
+<p><strong>Release it.</strong> Set <code>versionCode</code> to 1 and <code>versionName</code> to what you like, start a fresh <code>CHANGELOG.md</code>, and
+   follow <a href="Releasing.html">Releasing</a>.</p>
+</li>
+</ol>
+<p>To bring in later changes from the original, add it as a second remote:</p>
+<pre><code>git remote add upstream https://github.com/lionblaze55/vigil.git
+git fetch upstream
+git merge upstream/main
+</code></pre>
+    <nav class="pager" aria-label="Previous and next page"><a href="Upkeep.html">← Upkeep</a><a class="next" href="Glossary.html">Glossary →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Your-own-version.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

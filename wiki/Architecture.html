@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code map · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Code map · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html" aria-current="page">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="code-map">Code map<a class="headerlink" href="#code-map" title="Permanent link">#</a></h1>
+<p>Vigil is one Android app module, written in Kotlin with Jetpack Compose. The only big library is Media3
+(ExoPlayer), which plays the live stream.</p>
+<p>This page says where things are. <a href="How-it-works.html">How it works</a> follows what happens when you use the
+app, and <a href="Making-changes.html">Making changes</a> has the steps for common changes.</p>
+<h2 id="where-to-look">Where to look<a class="headerlink" href="#where-to-look" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to change...</th>
+<th>Look in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A colour or text size</td>
+<td><code>ui/Theme.kt</code></td>
+</tr>
+<tr>
+<td>Something on the live screen</td>
+<td><code>ui/LiveScreen.kt</code>, then the file for that part</td>
+</tr>
+<tr>
+<td>A setting</td>
+<td><code>data/Settings.kt</code> and <code>ui/SettingsScreen.kt</code></td>
+</tr>
+<tr>
+<td>What happens when you leave the app, or the stream drops</td>
+<td><code>live/PlaybackRules.kt</code></td>
+</tr>
+<tr>
+<td>What a camera can do, or a new brand</td>
+<td><code>camera/</code></td>
+</tr>
+<tr>
+<td>When a clip starts and stops</td>
+<td><code>record/MotionGate.kt</code></td>
+</tr>
+<tr>
+<td>How many clips are kept, and where</td>
+<td><code>record/ClipLibrary.kt</code></td>
+</tr>
+<tr>
+<td>The app's name, icon and permissions</td>
+<td><code>app/src/main/res/</code>, <code>app/src/main/AndroidManifest.xml</code></td>
+</tr>
+<tr>
+<td>Library versions, and Vigil's own version number</td>
+<td><code>app/build.gradle.kts</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-app">The app<a class="headerlink" href="#the-app" title="Permanent link">#</a></h2>
+<p>Indented files belong to the one above them.</p>
+<pre><code>app/src/main/java/io/github/lionblaze55/vigil/
+├── VigilApp.kt             the app itself: owns the stores, makes the notification channels
+├── MainActivity.kt         the only activity: the list of screens, start-up, picture-in-picture
+├── data/                   what's saved on the phone
+│   ├── Camera.kt             one camera: its address, login, stream addresses, fit and shape
+│   ├── CameraStore.kt        the list of cameras
+│   ├── Settings.kt           every setting, each declared once
+│   ├── Setting.kt            how a setting loads, saves and tells the screens
+│   ├── Secrets.kt            passwords, encrypted with the Android Keystore
+│   └── ViewStore.kt          each camera's zoom and position
+├── camera/                 controlling cameras, all behind one interface
+│   ├── CameraDriver.kt       the interface, and Caps: what a camera can do
+│   ├── AmcrestDriver.kt      Amcrest and Dahua: every control
+│   ├── OnvifDriver.kt        ONVIF: pan, tilt, zoom, snapshots (experimental)
+│   └── TalkSinks.kt          the two ways to an Amcrest camera's speaker
+├── net/                    web requests to cameras
+│   ├── CameraHttp.kt         requests, long-lived streams, and the talk upload
+│   └── DigestAuth.kt         the login cameras use, for HTTP and RTSP
+├── live/                   watching, listening and talking
+│   ├── LiveService.kt        the player, in a background service; also LiveState
+│   ├── StreamKeeper.kt       restarts a lost stream, and keeps the phone awake meanwhile
+│   ├── PlaybackRules.kt      what to do on leaving, returning and reconnecting
+│   ├── Talk.kt               microphone to camera speaker, and the speaker test
+│   └── G711.kt               the sound format cameras' speakers take
+├── record/                 motion recording
+│   ├── RecorderService.kt    the background service: one recorder per camera
+│   ├── CameraRecorder.kt     keeps one camera recording, session after session
+│   ├── RecordingSession.kt   one connection, from login until it breaks
+│   ├── RecStatus.kt          what each recorder is doing, for the screens
+│   ├── RtspClient.kt         the conversation with the camera
+│   ├── Depacketizers.kt      network packets back into whole frames
+│   ├── SoundTrack.kt         the camera's sound, as AAC whatever it was
+│   ├── SpsParser.kt          finds the picture size in the video
+│   ├── MotionGate.kt         decides which frames go in a clip
+│   ├── SoftMotion.kt         motion detection on the phone
+│   ├── ClipWriter.kt         writes one MP4 file
+│   └── ClipLibrary.kt        clip files: names, folders, and the loop
+├── log/                    the log behind Settings › Share log
+│   ├── AppLog.kt             what the rest of the app calls
+│   ├── LogFile.kt            two files that replace each other when full
+│   ├── Redact.kt             takes logins out
+│   ├── LastExit.kt           why Android closed Vigil last time
+│   └── ShareLog.kt           the report's first lines, and the share sheet
+├── update/                 the built-in updater
+│   └── AppUpdater.kt         asks GitHub, downloads, opens the installer
+└── ui/                     the screens
+    ├── HomeScreen.kt         the camera list
+    ├── LiveScreen.kt         the live screen: puts the parts below together
+    ├── LivePlayback.kt         starts the stream, keeps the picture showing
+    ├── LivePlayer.kt           the screens' handle on LiveService
+    ├── VideoStage.kt           the picture and its gestures
+    ├── PictureZoom.kt          digital zoom and its limits
+    ├── LiveControls.kt         the buttons on top of the picture
+    ├── PtzPad.kt               the pan/tilt pad
+    ├── ListeningView.kt        what you see in Listen mode
+    ├── CameraSheet.kt          the camera's settings, from the sliders button
+    ├── CameraControls.kt       sends commands to the camera, one at a time
+    ├── TalkControl.kt          starting and stopping talk
+    ├── FullScreen.kt           landscape and the system bars
+    ├── Snapshot.kt             the Snapshot button
+    ├── CameraEditScreen.kt   adding and editing a camera
+    ├── ConnectionTest.kt       its Test connection button
+    ├── ClipsScreen.kt        the list of clips
+    ├── ClipPlayer.kt           plays one, with share, keep and delete
+    ├── SettingsScreen.kt     the settings
+    ├── SettingRows.kt          rows that read and save a setting by themselves
+    ├── Licenses.kt             the open-source licences
+    ├── UpdateDialog.kt       the update popup
+    ├── Components.kt         cards, buttons, rows and pills every screen uses
+    ├── Permissions.kt        asking for the microphone and notifications
+    ├── Theme.kt              every colour and text size
+    └── Preview.kt            still pictures instead of video, for the screenshot tests
+</code></pre>
+<h2 id="around-it">Around it<a class="headerlink" href="#around-it" title="Permanent link">#</a></h2>
+<pre><code>app/build.gradle.kts         libraries, version number, signing, the style check
+app/proguard-rules.pro       what the release build may not strip out
+app/src/main/AndroidManifest.xml   permissions (each with its reason) and services
+app/src/main/res/            icons, the app's name, the licence text
+app/src/debug/               the name of test builds
+app/src/test/                tests that run on your computer in seconds
+app/src/screens/             tests that need a simulated phone: screenshots, playback, recording
+docs/                        this wiki
+site/                        the website, and the script that builds it from docs/
+tools/                       publishing a release
+.github/workflows/           what GitHub does on each push
+</code></pre>
+<h2 id="how-the-parts-talk-to-each-other">How the parts talk to each other<a class="headerlink" href="#how-the-parts-talk-to-each-other" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>Screens never talk to a camera directly.</strong> They use <code>LivePlayer</code> for the stream, <code>CameraControls</code> for
+  commands, and <code>RecorderService.sync</code> after switching recording on or off.</li>
+<li><strong>Services never call the screens.</strong> They put what they're doing in <code>LiveState</code> and <code>RecorderState</code>, and
+  the screens watch those.</li>
+<li><strong>Drivers don't know about screens or services.</strong> They take a <code>CameraConfig</code> and talk to that camera.</li>
+<li><strong>The stores belong to <code>VigilApp</code></strong>, so there's exactly one of each.</li>
+</ul>
+<h2 id="whats-on-the-phone">What's on the phone<a class="headerlink" href="#whats-on-the-phone" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_prefs/settings.xml</code></td>
+<td>Settings, one line each</td>
+</tr>
+<tr>
+<td><code>shared_prefs/cameras.xml</code></td>
+<td>The cameras as JSON, without passwords</td>
+</tr>
+<tr>
+<td><code>shared_prefs/secrets.xml</code></td>
+<td>Passwords, encrypted</td>
+</tr>
+<tr>
+<td><code>shared_prefs/view.xml</code></td>
+<td>Each camera's zoom and position</td>
+</tr>
+<tr>
+<td><code>files/log/</code></td>
+<td>The log, two files of at most about 256 KB</td>
+</tr>
+<tr>
+<td><code>cache/updates/</code>, <code>cache/logs/</code></td>
+<td>Downloaded updates, and the log you shared last</td>
+</tr>
+<tr>
+<td><code>Android/data/.../files/Movies/Vigil/</code></td>
+<td>Clips, a folder per camera</td>
+</tr>
+</tbody>
+</table>
+<p>All but the last are in the app's private folder. On a debug build you can look inside; see
+<a href="Finding-problems.html#looking-at-saved-data">Looking at saved data</a>.</p>
+    <nav class="pager" aria-label="Previous and next page"><a href="Developer-guide.html">← Start here</a><a class="next" href="How-it-works.html">How it works →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Architecture.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upkeep · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="Upkeep · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html" aria-current="page">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="upkeep">Upkeep<a class="headerlink" href="#upkeep" title="Permanent link">#</a></h1>
+<p>Vigil keeps working if you leave it alone for a while. Phones and cameras change slowly, and there's no
+server to look after. Once a year, though, take an afternoon for this page. Small steps are easier than
+one big one.</p>
+<h2 id="once-a-year">Once a year<a class="headerlink" href="#once-a-year" title="Permanent link">#</a></h2>
+<p>Update one group at a time. After each, run the tests and the
+<a href="Building-and-testing.html#testing-with-a-real-camera">phone check</a>, and commit. If something breaks, you
+know which group did it.</p>
+<ol>
+<li><strong>Android Studio, the Android Gradle plugin, Gradle and Kotlin.</strong> Android Studio's upgrade
+   assistant does most of it. The versions are in <code>build.gradle.kts</code> and
+   <code>gradle/wrapper/gradle-wrapper.properties</code>. The Kotlin and Compose plugin versions must be the same.</li>
+<li><strong><code>compileSdk</code> and <code>targetSdk</code></strong> in <code>app/build.gradle.kts</code>. Read the "behavior changes" page for the new
+   Android version first. What usually changes is background services and notifications, and both
+   listening and recording depend on them.</li>
+<li><strong>Compose</strong> (one version, the BOM) and the other <code>androidx</code> libraries.</li>
+<li><strong>Media3.</strong> Test this one hardest: live view, screen off for ten minutes, coming back, listening
+   overnight. <code>LiveService</code> and <code>StreamKeeper</code> work around things in Media3 1.5.1, so read
+   <a href="Finding-problems.html#code-that-looks-odd-but-is-right">Code that looks odd but is right</a> and run
+   <code>LiveServiceTest</code>.</li>
+<li><strong>Robolectric</strong>, for the tests that need a simulated phone. Its Android image has its own version in
+   <code>app/build.gradle.kts</code>, with a comment on how to find the right one. The two files in
+   <code>app/src/screens/java/android/</code> can go once the tests use Android 16 or newer.</li>
+<li><strong>ktlint</strong>, the style check. A new version can bring new rules; <code>styleFix</code> applies most of them. Do it
+   in its own commit.</li>
+<li><strong>The GitHub Actions versions</strong> in <code>.github/workflows/</code>.</li>
+</ol>
+<p>Android Studio highlights outdated versions in the Gradle files. Skip alphas and betas.</p>
+<p>Also once a year:</p>
+<ul>
+<li>Check that the backup of the signing key still opens (<a href="Releasing.html#signing">Signing</a>).</li>
+<li>Read this wiki as if you were new. Fix what's no longer true.</li>
+</ul>
+<h2 id="the-libraries">The libraries<a class="headerlink" href="#the-libraries" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>What it's for</th>
+<th>If it had to go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Media3 (ExoPlayer, RTSP, Session, UI)</td>
+<td>Playing the live stream and clips, and staying alive in the background</td>
+<td>The hardest to replace. Everything around it is in <code>live/LiveService.kt</code>, <code>live/StreamKeeper.kt</code>, <code>ui/LivePlayer.kt</code> and <code>ui/ClipPlayer.kt</code></td>
+</tr>
+<tr>
+<td>Jetpack Compose, Material 3 and its icons</td>
+<td>All the screens</td>
+<td>Part of Android, and not going anywhere</td>
+</tr>
+<tr>
+<td>AndroidX Core, Activity and Lifecycle</td>
+<td>Talking to Android the same way on every version</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Kotlin Coroutines</td>
+<td>Work in the background</td>
+<td>The same</td>
+</tr>
+</tbody>
+</table>
+<p>For tests only: JUnit, Robolectric (a simulated phone), and org.json (Android's own is empty in tests).</p>
+<p>Recording, talk and the camera controls use no library at all.</p>
+<h2 id="what-vigil-depends-on-outside-the-code">What Vigil depends on outside the code<a class="headerlink" href="#what-vigil-depends-on-outside-the-code" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>What happens if it's gone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The signing key</td>
+<td>No update can be installed over existing copies. Everyone has to uninstall and start over</td>
+</tr>
+<tr>
+<td>The GitHub repository</td>
+<td>The updater asks it for new versions, and it hosts the website. If it moves, change <code>REPO</code> in <code>update/AppUpdater.kt</code> and release that version <strong>before</strong> closing the old one</td>
+</tr>
+<tr>
+<td>Google's and Maven Central's servers</td>
+<td>Needed to build, not to run</td>
+</tr>
+<tr>
+<td>The Ko-fi page</td>
+<td>A link in Settings and on the website</td>
+</tr>
+</tbody>
+</table>
+<p>There's no account, server, API key or subscription.</p>
+<h2 id="answering-bug-reports">Answering bug reports<a class="headerlink" href="#answering-bug-reports" title="Permanent link">#</a></h2>
+<ol>
+<li>Ask for the camera's model, the phone, and the log, if they aren't there.</li>
+<li>Find the matching section in <a href="Finding-problems.html">Finding problems</a>.</li>
+<li>If you can, write a test that fails because of the bug. Then fix it.</li>
+<li>If it can bite others too, add a line to <a href="Troubleshooting.html">Troubleshooting</a> for users, or to
+   Finding problems for the next developer.</li>
+</ol>
+    <nav class="pager" aria-label="Previous and next page"><a href="Releasing.html">← Releasing</a><a class="next" href="Your-own-version.html">Your own version →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/Upkeep.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

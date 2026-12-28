@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Vigil wiki</title>
+<meta name="description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:title" content="How it works · Vigil wiki">
+<meta property="og:description" content="A free, open-source camera app for Android: watch, listen, talk, pan and record your own IP cameras.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span>Vigil</span></a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../index.html#features">Features</a>
+      <a href="../wiki/index.html" aria-current="page">Wiki</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../download.html">Download</a>
+      <a class="gh" href="https://github.com/lionblaze55/vigil" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<div class="wrap wiki">
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    <p class="eyebrow">User guide</p>
+    <a href="index.html">Overview</a>
+    <a href="Getting-started.html">Getting started</a>
+    <a href="Live-view.html">Live view</a>
+    <a href="Listening-and-talk.html">Listening and talk</a>
+    <a href="Motion-recording.html">Motion recording</a>
+    <a href="Settings.html">Settings</a>
+    <a href="Amcrest-IP4M-1041B.html">Amcrest IP4M-1041B</a>
+    <a href="Other-cameras.html">Other cameras</a>
+    <a href="Updates-and-data.html">Updates and your data</a>
+    <a href="Troubleshooting.html">Troubleshooting</a>
+    <p class="eyebrow">Developer guide</p>
+    <a href="Developer-guide.html">Start here</a>
+    <a href="Architecture.html">Code map</a>
+    <a href="How-it-works.html" aria-current="page">How it works</a>
+    <a href="Making-changes.html">Making changes</a>
+    <a href="Talking-to-cameras.html">Talking to cameras</a>
+    <a href="Finding-problems.html">Finding problems</a>
+    <a href="Building-and-testing.html">Building and testing</a>
+    <a href="Releasing.html">Releasing</a>
+    <a href="Upkeep.html">Upkeep</a>
+    <a href="Your-own-version.html">Your own version</a>
+    <a href="Glossary.html">Glossary</a>
+  </nav>
+  <article class="prose">
+    <h1 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">#</a></h1>
+<p>What happens inside Vigil when you do something. Each story names the files in the order they come
+into play, so you can follow along in the code.</p>
+<h2 id="two-separate-paths">Two separate paths<a class="headerlink" href="#two-separate-paths" title="Permanent link">#</a></h2>
+<p>A camera sends its picture and sound as a stream. Vigil can open that stream twice, for two
+different jobs:</p>
+<pre><code>          ┌── watching and listening ──▶ LiveService (ExoPlayer) ──▶ screen and speaker
+camera ───┤
+          └── recording ──▶ RecorderService ──▶ .mp4 files
+</code></pre>
+<p>They don't know about each other, so recording carries on when you close the live view, and a
+problem in one doesn't stop the other. Cameras are happy to serve several viewers at once.</p>
+<p>Everything else (turning the camera, talking, night vision) goes to the camera as separate commands,
+through its <strong>driver</strong>.</p>
+<h2 id="opening-a-camera">Opening a camera<a class="headerlink" href="#opening-a-camera" title="Permanent link">#</a></h2>
+<ol>
+<li>You tap a camera in <code>ui/HomeScreen.kt</code>. <code>MainActivity.kt</code> puts <code>Screen.Live</code> on its list of screens,
+   which shows <code>ui/LiveScreen.kt</code>.</li>
+<li><code>PlayWhileOpen</code> in <code>ui/LivePlayback.kt</code> asks <code>ui/LivePlayer.kt</code> to play the camera.</li>
+<li><code>LivePlayer</code> gets the stream address from <code>CameraConfig.rtspUrl</code> in <code>data/Camera.kt</code> and passes it to
+   <code>live/LiveService.kt</code>. That's a background service, so playing can go on without the screen.</li>
+<li>ExoPlayer, the player inside the service, connects and decodes the stream.</li>
+<li>The live screen has a <code>TextureView</code> for the picture. <code>LivePlayer.attach</code> hands it straight to ExoPlayer.</li>
+<li><code>LiveState</code> (in <code>live/LiveService.kt</code>) says how it's going: connecting, live, reconnecting. The
+   screens watch it to show the right status.</li>
+<li><code>KeepPictureShowing</code> waits for the first frame. If the stream is live but nothing has been drawn for
+   five seconds, it starts the stream over.</li>
+</ol>
+<h2 id="leaving-the-app">Leaving the app<a class="headerlink" href="#leaving-the-app" title="Permanent link">#</a></h2>
+<p>When you press Home or the screen goes off, <code>PlayWhileOpen</code> asks <code>PlaybackRules.onLeave</code> what to do.
+The answer depends on the <strong>When you leave the app</strong> setting: stop, or switch the picture off and keep
+the sound. Coming back asks <code>PlaybackRules.onReturn</code>.</p>
+<p>Picture-in-picture is decided a moment earlier, in <code>MainActivity.onUserLeaveHint</code>.</p>
+<h2 id="listening-all-night">Listening all night<a class="headerlink" href="#listening-all-night" title="Permanent link">#</a></h2>
+<p>Android likes to put phones to sleep, and a sleeping phone hears nothing. Three things keep Vigil
+going:</p>
+<ul>
+<li><strong>A foreground service.</strong> <code>LiveService</code> shows a notification, and in return Android leaves it running
+  and lets it use the network.</li>
+<li><strong>Two locks</strong>, held by <code>live/StreamKeeper.kt</code>: one keeps the processor awake, one keeps Wi-Fi awake.</li>
+<li><strong>Starting over when the stream is lost.</strong> <code>StreamKeeper</code> watches the player and restarts it after a
+  failure, when the stream just ends, when connecting takes too long, and when no sound has come out
+  for a while.</li>
+</ul>
+<p>The delicate moment is right after losing the camera. Android and the player library both see "nothing
+is playing" and want to take the service, the notification and the locks away, and then nothing is left
+to reconnect. So <code>StreamKeeper</code> keeps the locks, and <code>LiveService.onUpdateNotification</code> puts up a
+"Reconnecting" notification instead of letting it go.</p>
+<h2 id="pressing-talk">Pressing Talk<a class="headerlink" href="#pressing-talk" title="Permanent link">#</a></h2>
+<ol>
+<li>The button in <code>ui/LiveControls.kt</code> reports the press. The live screen asks for the microphone
+   permission if needed (<code>ui/Permissions.kt</code>).</li>
+<li><code>ui/TalkControl.kt</code> mutes the camera's sound and starts a <code>TalkSession</code> (<code>live/Talk.kt</code>).</li>
+<li>The session asks the driver for a <strong>sink</strong>: something that takes sound and gets it to the camera's
+   speaker. <code>AmcrestDriver.openTalk</code> tries the RTSP speaker track first and the older HTTP way second.
+   Both are in <code>camera/TalkSinks.kt</code>.</li>
+<li>The session reads the microphone in pieces of 40 ms, makes them louder, and gives them to the sink,
+   which encodes them and sends them.</li>
+<li>Letting go stops the session, and <code>TalkControl</code> gives the camera its sound back.</li>
+</ol>
+<h2 id="turning-the-camera">Turning the camera<a class="headerlink" href="#turning-the-camera" title="Permanent link">#</a></h2>
+<ol>
+<li>You drag on the pad in <code>ui/PtzPad.kt</code>. It works out one of eight directions.</li>
+<li><code>CameraControls.ptz</code> queues the command. Commands run one after the other, so "stop" can never
+   overtake "start", which would leave the camera turning.</li>
+<li>The driver (<code>camera/AmcrestDriver.kt</code> or <code>camera/OnvifDriver.kt</code>) sends it as a web request.</li>
+</ol>
+<h2 id="recording-motion">Recording motion<a class="headerlink" href="#recording-motion" title="Permanent link">#</a></h2>
+<p><code>record/RecorderService.kt</code> is a second foreground service. It runs one <code>CameraRecorder</code> for each camera
+that has Record switched on, and that one keeps starting a <code>RecordingSession</code>:</p>
+<pre><code>RtspClient ──packets──▶ VideoDepacketizer ──frames──▶ MotionGate ──▶ ClipWriter ──▶ .mp4
+                        SoundTrack                        ▲
+                                                          │ motion on / off
+                         the camera's alerts, or SoftMotion looking at the picture
+</code></pre>
+<ol>
+<li><strong><code>RtspClient</code></strong> logs in, asks which tracks the camera has, and starts the stream. It gets many
+   small packets.</li>
+<li><strong><code>VideoDepacketizer</code></strong> and <strong><code>SoundTrack</code></strong> glue the packets back into whole pictures and pieces
+   of sound. Nothing is decoded: they stay compressed, exactly as the camera made them.</li>
+<li><strong><code>MotionGate</code></strong> decides what gets recorded. It always remembers the last few seconds, so a clip can
+   start before the movement did.</li>
+<li><strong><code>ClipWriter</code></strong> puts the frames in an MP4 file.</li>
+<li><strong><code>ClipLibrary</code></strong> gives the file its name and deletes the oldest clips once the loop is full.</li>
+</ol>
+<p>Motion comes from the camera itself when it can tell us, or from <code>SoftMotion</code>, which compares key
+frames on the phone.</p>
+<p>A clip has to begin with a <strong>key frame</strong>, a complete picture. The frames after it only say what
+changed. Cameras send a key frame every second or two, which is why clips start and split at slightly
+uneven times.</p>
+<h2 id="saving-things">Saving things<a class="headerlink" href="#saving-things" title="Permanent link">#</a></h2>
+<ul>
+<li><code>data/Settings.kt</code> declares every setting once. <code>data/Setting.kt</code> does the loading and saving.</li>
+<li><code>data/CameraStore.kt</code> keeps the cameras as JSON, and <code>data/Secrets.kt</code> keeps their passwords, encrypted.</li>
+<li>Each store shows its contents as a <code>StateFlow</code>: a value you can watch. When a setting or a camera
+  changes, every screen and service watching it finds out by itself. That's how switching Record on in
+  the camera list starts the recorder.</li>
+</ul>
+<h2 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">#</a></h2>
+<ul>
+<li>Screens and the player live on the main thread. Nothing there may wait for the network.</li>
+<li>Camera commands run in the background, one at a time per camera (<code>ui/CameraControls.kt</code>).</li>
+<li>Each recording session reads from its camera on a background thread. The gate is used by several
+  threads, so only inside <code>withGate</code>.</li>
+<li>Talk has its own thread, because sound has to go out every 40 ms.</li>
+</ul>
+    <nav class="pager" aria-label="Previous and next page"><a href="Architecture.html">← Code map</a><a class="next" href="Making-changes.html">Making changes →</a></nav>
+    <p class="edit"><a href="https://github.com/lionblaze55/vigil/edit/main/docs/How-it-works.md">Edit this page on GitHub</a></p>
+  </article>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Vigil is free software under the <a href="https://github.com/lionblaze55/vigil/blob/main/LICENSE">GPL-3.0</a>. It isn't made by or affiliated with any camera maker; brand names are only used to say which cameras it works with.</p>
+    <p><a href="https://github.com/lionblaze55/vigil">Source</a> · <a href="https://github.com/lionblaze55/vigil/issues">Report a bug</a> · <a href="../privacy.html">Privacy</a> · <a href="https://ko-fi.com/lionblaze55">Support on Ko-fi</a></p>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
