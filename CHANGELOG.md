@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.8
 - Fixed: after a few dropouts, motion recording waited a full minute before every new try, even if it
   had worked fine in between.
 - Fixed: recording works with cameras that choose their own channel numbers.
