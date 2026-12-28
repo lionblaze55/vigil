@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name of test builds, so you can tell them from the real app. -->
+    <string name="app_name">Vigil (debug)</string>
+</resources>

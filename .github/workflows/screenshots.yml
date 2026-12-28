@@ -1,7 +1,7 @@
 # Renders every screen with Robolectric (src/screens/) and publishes the PNGs to the
 # "screenshots" branch, replacing what was there. The website and README use copies of them
 # from site/assets/shots/ (see docs/Releasing.md for refreshing those).
-# Also runs LiveServiceTest, which needs Robolectric too.
+# Also runs LiveServiceTest and CameraRecorderTest, which need Robolectric too.
 name: Screenshots
 
 on:
@@ -34,7 +34,7 @@ jobs:
           # The first run downloads large files. Maven Central sometimes answers "too many requests",
           # so wait and try again. After one good run they come from the Gradle cache.
           for attempt in 1 2 3 4; do
-            ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' --tests '*LiveServiceTest*' 2>&1 | tee /tmp/render.log && exit 0
+            ./gradlew --no-daemon testDebugUnitTest -Pscreens --tests '*ScreenshotTest*' --tests '*LiveServiceTest*' --tests '*CameraRecorderTest*' 2>&1 | tee /tmp/render.log && exit 0
             grep -qE "429|Could not (GET|download|find|resolve)" /tmp/render.log || exit 1
             sleep $((attempt * 60))
           done

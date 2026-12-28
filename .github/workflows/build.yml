@@ -1,5 +1,5 @@
-# Checks the code style, builds the app and runs the unit tests on every push and pull request, and keeps the debug APK
-# as a downloadable artifact.
+# Checks that the docs match the code, checks the code style, builds the app and runs the unit tests,
+# on every push and pull request. Keeps the debug APK as a downloadable artifact.
 name: Build
 
 on:
@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Check that the docs match the code
+        run: python3 site/check_docs.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

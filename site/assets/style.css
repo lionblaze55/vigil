@@ -88,10 +88,17 @@ section h2 { font-size: 30px; margin: 0 0 14px; letter-spacing: -.01em; }
 .release-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .release-head h2 { margin: 0; }
 .wiki { display: grid; grid-template-columns: 220px 1fr; gap: 40px; padding-top: 36px; }
-.wiki-nav { position: sticky; top: 84px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
-.wiki-nav a { color: var(--dim); padding: 6px 10px; border-radius: 8px; font-size: 15px; }
+.wiki-nav { position: sticky; top: 84px; align-self: start; display: flex; flex-direction: column; gap: 1px; max-height: calc(100vh - 104px); overflow-y: auto; }
+/* On a phone the page list comes after the text, with a link to it at the top. */
+.all-pages { display: none; }
+.wiki-nav a { color: var(--dim); padding: 4px 10px; border-radius: 8px; font-size: 15px; }
 .wiki-nav a[aria-current] { color: var(--text); background: var(--s1); }
 .wiki-nav a:hover { color: var(--text); text-decoration: none; }
-.wiki article { min-width: 0; }
+.wiki-nav .eyebrow { margin: 0 0 4px; padding: 0 10px; }
+.wiki-nav a + .eyebrow { margin-top: 22px; }
+.wiki article { min-width: 0; overflow-wrap: break-word; }
+.wiki article :not(pre) > code { overflow-wrap: anywhere; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pager .next { margin-left: auto; text-align: right; }
 .edit { margin-top: 40px; font-size: 14px; }
-@media (max-width: 760px) { .wiki { grid-template-columns: 1fr; } .wiki-nav { position: static; flex-direction: row; flex-wrap: wrap; } }
+@media (max-width: 760px) { .wiki table { display: block; overflow-x: auto; } .wiki td:first-child { min-width: 110px; } .wiki { grid-template-columns: 1fr; } .all-pages { display: block; font-size: 15px; } .wiki { gap: 18px; } .wiki-nav { position: static; order: 1; max-height: none; scroll-margin-top: 80px; padding-top: 20px; } .wiki-nav a { padding: 8px 10px; } .wiki-nav .eyebrow { width: 100%; } }

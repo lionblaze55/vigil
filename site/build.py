@@ -35,21 +35,36 @@ OUT = ROOT / "_site"
 REPO = os.environ.get("GITHUB_REPOSITORY", "lionblaze55/vigil")
 REPO_URL = f"https://github.com/{REPO}"
 
-# Wiki pages in sidebar order: file name (in docs/) and the title shown in the sidebar.
-WIKI = [
-    ("Home", "Overview"),
-    ("Getting-started", "Getting started"),
-    ("Other-cameras", "Other cameras"),
-    ("Amcrest-IP4M-1041B", "Amcrest IP4M-1041B"),
-    ("Live-view", "Live view"),
-    ("Listening-and-talk", "Listening and talk"),
-    ("Motion-recording", "Motion recording"),
-    ("Troubleshooting", "Troubleshooting"),
-    ("Developer-guide", "Developer guide"),
-    ("Architecture", "Architecture"),
-    ("Building-and-testing", "Building and testing"),
-    ("Releasing", "Releasing"),
+# The wiki's two parts, with their pages in reading order: file name (in docs/) and the title shown in
+# the sidebar. A new page in docs/ goes in here, and in the list in docs/Home.md.
+WIKI_PARTS = [
+    ("User guide", [
+        ("Home", "Overview"),
+        ("Getting-started", "Getting started"),
+        ("Live-view", "Live view"),
+        ("Listening-and-talk", "Listening and talk"),
+        ("Motion-recording", "Motion recording"),
+        ("Settings", "Settings"),
+        ("Amcrest-IP4M-1041B", "Amcrest IP4M-1041B"),
+        ("Other-cameras", "Other cameras"),
+        ("Updates-and-data", "Updates and your data"),
+        ("Troubleshooting", "Troubleshooting"),
+    ]),
+    ("Developer guide", [
+        ("Developer-guide", "Start here"),
+        ("Architecture", "Code map"),
+        ("How-it-works", "How it works"),
+        ("Making-changes", "Making changes"),
+        ("Talking-to-cameras", "Talking to cameras"),
+        ("Finding-problems", "Finding problems"),
+        ("Building-and-testing", "Building and testing"),
+        ("Releasing", "Releasing"),
+        ("Upkeep", "Upkeep"),
+        ("Your-own-version", "Your own version"),
+        ("Glossary", "Glossary"),
+    ]),
 ]
+WIKI = [p for _, pages in WIKI_PARTS for p in pages]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -238,33 +253,50 @@ def build_privacy():
     page("privacy.html", "Privacy · Vigil", body)
 
 
+def wiki_href(name):
+    return "index.html" if name == "Home" else f"{name}.html"
+
+
+def wiki_nav(current):
+    """The sidebar: each part with its pages, the current page marked."""
+    out = []
+    for part, pages in WIKI_PARTS:
+        out.append(f'<p class="eyebrow">{html.escape(part)}</p>')
+        for name, label in pages:
+            mark = ' aria-current="page"' if name == current else ""
+            out.append(f'<a href="{wiki_href(name)}"{mark}>{html.escape(label)}</a>')
+    return "\n    ".join(out)
+
+
+def wiki_pager(name):
+    """Links to the previous and next page of the same part."""
+    pages = next(pages for _, pages in WIKI_PARTS if name in dict(pages))
+    i = [n for n, _ in pages].index(name)
+    links = []
+    if i > 0:
+        links.append(f'<a href="{wiki_href(pages[i - 1][0])}">← {html.escape(pages[i - 1][1])}</a>')
+    if i < len(pages) - 1:
+        links.append(f'<a class="next" href="{wiki_href(pages[i + 1][0])}">{html.escape(pages[i + 1][1])} →</a>')
+    return f'<nav class="pager" aria-label="Previous and next page">{"".join(links)}</nav>'
+
+
 def build_wiki():
-    nav = []
     for name, label in WIKI:
-        href = "index.html" if name == "Home" else f"{name}.html"
-        nav.append((name, f'<a href="{href}"{{cur_{name}}}>{html.escape(label)}</a>'))
-    for name, label in WIKI:
-        src = ROOT / "docs" / f"{name}.md"
-        if not src.exists():
-            continue
-        text = src.read_text()
+        text = (ROOT / "docs" / f"{name}.md").read_text()
         title = first_heading(text, label)
-        content = fix_links(md(text), True)
-        side = "\n".join(link.replace("{cur_" + n + "}", ' aria-current="page"' if n == name else "") for n, link in nav)
-        edit = f'{REPO_URL}/edit/main/docs/{name}.md'
         body = f'''
 <div class="wrap wiki">
-  <nav class="wiki-nav" aria-label="Wiki pages">
-    <p class="eyebrow">Wiki</p>
-    {side}
+  <a class="all-pages" href="#wiki-pages">All wiki pages ↓</a>
+  <nav class="wiki-nav" id="wiki-pages" aria-label="Wiki pages">
+    {wiki_nav(name)}
   </nav>
   <article class="prose">
-    {content}
-    <p class="edit"><a href="{edit}">Edit this page on GitHub</a></p>
+    {fix_links(md(text), True)}
+    {wiki_pager(name)}
+    <p class="edit"><a href="{REPO_URL}/edit/main/docs/{name}.md">Edit this page on GitHub</a></p>
   </article>
 </div>'''
-        out = "wiki/index.html" if name == "Home" else f"wiki/{name}.html"
-        page(out, f"{title} · Vigil wiki", body, "wiki")
+        page(f"wiki/{wiki_href(name)}", f"{title} · Vigil wiki", body, "wiki")
 
 
 def main():
